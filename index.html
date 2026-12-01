@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Академия бариста</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: phone-frame prototype on a pale blue stage with a screen index on the left; on phones the app goes full-bleed */
+/* Layout: one-column app; phone frame on wide screens, full-bleed inside Telegram and on phones */
 :root{
   --page:#E9EFF7; --bg:#F3F6FA; --surface:#FFFFFF;
   --ink:#16202E; --ink-2:#5B687B; --ink-3:#97A2B2; --line:#E3E9F1;
@@ -17,70 +20,48 @@
   --glass:rgba(255,255,255,.64); --glass-line:rgba(255,255,255,.9);
   --shadow:0 10px 30px rgba(32,64,112,.10);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;
-  --top:50px;
+  --top:0px; --bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
 }
 html{height:100%;box-sizing:border-box}
 *,*::before,*::after{box-sizing:inherit}
-body{height:100%;background:var(--page);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;font-size:15px}
+[hidden]{display:none!important}
+body{margin:0;height:100%;background:var(--page);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;font-size:15px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-input,textarea{font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
-.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-
-/* index panel */
-.index{width:270px;flex:none;display:flex;flex-direction:column;gap:10px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-mark{width:44px;height:44px;border-radius:14px;background:var(--surface);color:var(--blue-ink);display:grid;place-items:center;box-shadow:var(--shadow)}
-.brand b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}
-.brand span{font-size:13px;color:var(--ink-2)}
-.index p{margin:4px 0 6px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
-.idx-h{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-top:10px}
-.idx-list{display:flex;flex-direction:column;gap:2px}
-.idx-list button{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:12px;font-size:14px;color:var(--ink);text-align:left}
-.idx-list button:hover{background:rgba(255,255,255,.6)}
-.idx-list button.on{background:var(--surface);color:var(--blue-ink);font-weight:600;box-shadow:0 2px 10px rgba(32,64,112,.06)}
-.idx-list .ic{color:var(--ink-3)}
-.idx-list button.on .ic{color:var(--blue-ink)}
-
-/* device */
-.device{position:relative;width:390px;height:min(844px,calc(100vh - 48px));min-height:640px;border-radius:56px;background:var(--bg);box-shadow:0 0 0 10px #fff,0 0 0 11px var(--line),0 40px 80px rgba(32,64,112,.18);overflow:hidden;flex:none;isolation:isolate}
-.statusbar{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-weight:600;font-size:16px;z-index:30;letter-spacing:-.01em}
-.statusbar .sb-r{display:flex;gap:6px;align-items:center}
-.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#0E1117;z-index:31}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.device{position:relative;width:390px;height:min(844px,calc(100vh - 48px));min-height:600px;border-radius:48px;background:var(--bg);box-shadow:0 0 0 10px #fff,0 0 0 11px var(--line),0 40px 80px rgba(32,64,112,.18);overflow:hidden;isolation:isolate}
+@media (max-width:820px){
+  .stage{display:block;padding:0}
+  .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}
+}
+html.tgm{--top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));--bottom:max(var(--tg-safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px))}
+html.tgm,html.tgm body{overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+html.tgm .stage{display:block;padding:0}
+html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}
 
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--glass-line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9)}
-
-.tg{position:absolute;top:0;left:0;right:0;padding-top:var(--top);z-index:20;background:rgba(243,246,250,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
-.tg-in{height:54px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px}
-.tg-btn{justify-self:start;display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 10px;border-radius:19px;font-size:15px;font-weight:500;color:var(--blue-ink)}
-.tg-title{text-align:center;line-height:1.15}
-.tg-title b{display:block;font-size:15.5px;font-weight:600}
-.tg-title span{font-size:12px;color:var(--ink-3)}
-.tg-more{justify-self:end;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
-
-.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--top) + 66px) 16px 120px;scrollbar-width:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--top) + 18px) 16px calc(120px + var(--bottom));scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .view{display:flex;flex-direction:column;gap:12px}
-
-.tabbar{position:absolute;left:14px;right:14px;bottom:20px;height:66px;border-radius:33px;display:grid;grid-template-columns:repeat(4,1fr);padding:5px;z-index:20}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px;color:var(--ink-2);font-size:10.5px;font-weight:500}
+.tabbar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--bottom));height:66px;border-radius:33px;display:grid;padding:5px;z-index:20}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px;color:var(--ink-2);font-size:10.5px;font-weight:500;position:relative;min-width:0}
 .tab.on{color:var(--blue-ink);background:rgba(58,123,218,.12);font-weight:600}
-.actionbar{position:absolute;left:16px;right:16px;bottom:22px;display:flex;gap:10px;z-index:20}
+.tab .cnt{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--blue);color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.actionbar{position:absolute;left:16px;right:16px;bottom:calc(14px + var(--bottom));display:flex;gap:10px;z-index:20}
 .actionbar .btn{flex:1}
 
-/* type */
 .lt{font-size:32px;font-weight:700;letter-spacing:-.025em;margin:2px 4px 0;line-height:1.1;text-wrap:balance}
 .lt.md{font-size:27px}
 .sub{font-size:14px;color:var(--ink-2);margin:-6px 4px 2px}
-.h2{display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 0;font-size:20px;font-weight:700;letter-spacing:-.015em}
+.h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 4px 0;font-size:20px;font-weight:700;letter-spacing:-.015em}
 .h2 button{font-size:15px;font-weight:500;color:var(--blue-ink)}
 .h3{margin:10px 4px -2px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .cap{font-size:13px;color:var(--ink-2);line-height:1.45}
 .num{font-variant-numeric:tabular-nums}
 
-/* surfaces */
 .card{background:var(--surface);border-radius:24px;padding:16px}
 .group{background:var(--surface);border-radius:22px;overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:54px;position:relative}
@@ -91,24 +72,21 @@ input,textarea{font:inherit;color:inherit}
 .ib.bad{background:var(--bad-soft);color:var(--bad)}
 .ib.mute{background:var(--bg);color:var(--ink-3)}
 .rt{flex:1;min-width:0}
-.r1{font-size:15px;font-weight:500;line-height:1.3}
-.r2{font-size:13px;color:var(--ink-2);margin-top:2px;line-height:1.35}
+.r1{font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.r2{font-size:13px;color:var(--ink-2);margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
 .r2.top{margin:0 0 1px;font-size:12.5px}
 .chev{color:var(--ink-3);display:flex;flex:none}
 .tap{cursor:pointer;transition:background .15s}
 .tap:active,.tap:hover{background:#F8FAFD}
-.muted .r1{color:var(--ink-3)}
 
 .badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:600;background:var(--bg);color:var(--ink-2);flex:none;white-space:nowrap}
 .badge.blue{background:var(--blue-soft);color:var(--blue-ink)}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
 .badge.bad{background:var(--bad-soft);color:var(--bad)}
-
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:var(--surface);border-radius:20px;padding:14px 12px 12px}
+.stat{background:var(--surface);border-radius:20px;padding:14px 12px 12px;min-width:0}
 .stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--ink-2);line-height:1.3;display:block;margin-top:2px}
-
 .bar{height:6px;border-radius:3px;background:var(--blue-soft);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
 .bar.thin{height:4px}
@@ -116,95 +94,67 @@ input,textarea{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 20px;border-radius:26px;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .btn-p{background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(58,123,218,.25)}
 .btn-s{background:var(--blue-soft);color:var(--blue-ink)}
-.btn-g{color:var(--blue-ink)}
 .btn-ok{background:var(--ok-soft);color:var(--ok)}
+.btn-danger{background:var(--bad-soft);color:var(--bad)}
 .btn.sm{height:40px;font-size:15px;padding:0 16px;border-radius:20px}
+.btn.xs{height:32px;font-size:13px;padding:0 12px;border-radius:16px}
 .btn[disabled]{opacity:.45;cursor:default;box-shadow:none}
 .btn.full{width:100%}
+.link-btn{display:inline-flex;align-items:center;gap:6px;height:36px;font-size:14.5px;font-weight:500;color:var(--blue-ink)}
 
 .seg{display:flex;background:rgba(116,128,148,.12);border-radius:14px;padding:3px}
-.seg button{flex:1;height:34px;border-radius:11px;font-size:14px;font-weight:500}
+.seg button{flex:1;height:34px;border-radius:11px;font-size:14px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .seg button.on{background:#fff;box-shadow:0 2px 8px rgba(30,50,90,.12);font-weight:600}
-
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips.x{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
 .chips.x::-webkit-scrollbar{display:none}
 .chip{height:36px;padding:0 15px;border-radius:18px;background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line)}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip.add{color:var(--blue-ink);border-style:dashed;border-color:var(--blue-mid)}
 
-/* profile */
 .phead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 0 4px}
-.ava-wrap{position:relative;margin-bottom:8px}
-.ava{width:92px;height:92px;border-radius:50%;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-size:31px;font-weight:600;letter-spacing:.01em;border:3px solid #fff;box-shadow:0 6px 18px rgba(32,64,112,.10)}
-.ava.s{width:36px;height:36px;font-size:13px;border:0;box-shadow:none;flex:none}
-.ava-edit{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--blue-ink)}
+.ava{width:92px;height:92px;border-radius:50%;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-size:31px;font-weight:600;border:3px solid #fff;box-shadow:0 6px 18px rgba(32,64,112,.10);margin-bottom:8px;overflow:hidden;flex:none}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.s{width:36px;height:36px;font-size:13px;border:0;box-shadow:none;margin:0}
 .pname{font-size:25px;font-weight:700;letter-spacing:-.02em}
 .prole{font-size:15px;color:var(--ink-2)}
 .ploc{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;color:var(--ink-2);margin-top:4px;background:var(--surface);padding:6px 12px;border-radius:14px}
-.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.prog-top b{font-size:16px;font-weight:600}
-.prog-top span{font-size:15px;font-weight:600;color:var(--blue-ink)}
 
-/* learn */
 .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:rgba(116,128,148,.10);color:var(--ink-3)}
 .search input{border:0;background:none;outline:none;flex:1;min-width:0;font-size:16px;color:var(--ink)}
-.search input::placeholder{color:var(--ink-3)}
-.assign{display:flex;flex-direction:column;gap:12px}
-.assign-top{display:flex;gap:12px;align-items:flex-start}
-.assign-ttl{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
 .topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .topic{background:var(--surface);border-radius:20px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1.5px solid transparent;min-width:0}
 .topic .ib{width:34px;height:34px}
-.topic b{font-size:13px;font-weight:600;line-height:1.2}
+.topic b{font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
 .topic span{font-size:11.5px;color:var(--ink-2)}
 .topic.on{border-color:var(--blue);background:var(--blue-soft)}
 .topic.on .ib{background:#fff}
 
-/* lesson */
-.media{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:26px;background:var(--blue-soft);display:grid;place-items:center;overflow:hidden;color:var(--blue-mid)}
-.media .big{position:absolute;right:-18px;bottom:-26px}
-.play{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;color:var(--blue-ink)}
-.media .dur{position:absolute;left:14px;bottom:14px;height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.media{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:26px;background:var(--blue-soft);display:grid;place-items:center;overflow:hidden;color:var(--blue-ink)}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.play{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;color:var(--blue-ink)}
 .media .tp{position:absolute;left:14px;top:14px;height:28px;padding:0 10px;border-radius:14px;font-size:12.5px;font-weight:600;color:var(--blue-ink);display:flex;align-items:center;gap:5px}
-.doc{width:118px;height:150px;background:#fff;border-radius:10px;box-shadow:0 10px 24px rgba(32,64,112,.12);padding:14px 12px;display:flex;flex-direction:column;gap:7px}
-.doc i{display:block;height:5px;border-radius:3px;background:var(--line)}
-.doc i:first-child{height:8px;width:70%;background:var(--blue-mid)}
-.l-ttl{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.18;margin:4px 4px 0;text-wrap:balance}
+.l-ttl{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.18;margin:4px 4px 0;text-wrap:balance;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px}
-.author{display:flex;gap:10px;align-items:center;margin:0 4px}
-.prose{font-size:15.5px;line-height:1.55;color:var(--ink);margin:0 4px}
-.prose p{margin:0 0 12px}
-.params{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.param{background:var(--surface);border-radius:18px;padding:12px 14px}
-.param span{font-size:12.5px;color:var(--ink-2)}
-.param b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
-.steps{list-style:none;margin:0;padding:6px 0;background:var(--surface);border-radius:22px;counter-reset:s}
-.steps li{display:flex;gap:12px;padding:10px 16px;font-size:15px;line-height:1.4;counter-increment:s}
-.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue-ink);font-size:13px;font-weight:600;display:grid;place-items:center;flex:none}
+.prose{font-size:15.5px;line-height:1.55;margin:0 4px;overflow-wrap:anywhere}
+.prose p{margin:0 0 12px;white-space:pre-line}
 
-/* news */
 .ncard{background:var(--surface);border-radius:26px;overflow:hidden;cursor:pointer}
-.nimg{aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;color:var(--blue-ink);position:relative}
-.nimg.t1{background:var(--blue-soft)} .nimg.t2{background:#DFEAF9} .nimg.t3{background:#EEF3FA}
+.nimg{aspect-ratio:16/9;max-width:100%;display:grid;place-items:center;color:var(--blue-ink);background:var(--blue-soft);position:relative;overflow:hidden}
+.nimg img{width:100%;height:100%;object-fit:cover;display:block}
 .nimg .pin{position:absolute;left:14px;top:14px;height:28px;padding:0 10px;border-radius:14px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;color:var(--blue-ink)}
 .nbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
-.nmeta{font-size:12.5px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
-.nmeta .dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
-.nttl{font-size:18px;font-weight:650;font-weight:600;letter-spacing:-.01em;line-height:1.28}
+.nmeta{font-size:12.5px;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex:none}
+.nttl{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.28;overflow-wrap:anywhere}
 .nlead{font-size:14px;color:var(--ink-2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nrow{display:flex;gap:14px;padding:14px;align-items:flex-start}
-.nthumb{width:76px;height:76px;border-radius:18px;display:grid;place-items:center;flex:none;color:var(--blue-ink)}
-.nrow .nttl{font-size:15.5px}
+.nrow{display:flex;gap:14px;padding:14px 16px;align-items:flex-start;cursor:pointer}
 .nrow+.nrow{border-top:1px solid var(--line)}
-[hidden]{display:none!important}
 
-/* tests */
-.hero{display:flex;flex-direction:column;gap:12px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;color:var(--ink-2)}
 .facts span{display:inline-flex;gap:6px;align-items:center}
 .note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:rgba(232,240,251,.7);color:var(--ink-2);font-size:13px;line-height:1.45}
 .note .ic{color:var(--blue-ink);flex:none;margin-top:1px}
-
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px}
 .qhead b{font-size:14px;font-weight:600;color:var(--ink-2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .timer{display:inline-flex;gap:6px;align-items:center;height:34px;padding:0 13px;border-radius:17px;background:var(--surface);font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;flex:none}
@@ -214,14 +164,12 @@ input,textarea{font:inherit;color:inherit}
 .segs i.d{background:var(--blue);opacity:1}
 .segs i.c{background:var(--blue);opacity:.5}
 .qn{font-size:13.5px;color:var(--blue-ink);font-weight:600;margin:10px 4px 0}
-.qt{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0 4px 6px;text-wrap:balance}
-.situ{background:var(--surface);border-radius:18px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:var(--ink-2);border-left:0}
+.qt{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0 4px 6px;text-wrap:balance;overflow-wrap:anywhere}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;gap:14px;align-items:center;padding:15px 16px;border-radius:20px;background:var(--surface);border:1.5px solid transparent;font-size:16px;line-height:1.35;text-align:left;width:100%}
 .opt .l{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--ink-2);flex:none}
 .opt.on{border-color:var(--blue);background:var(--blue-soft)}
 .opt.on .l{background:var(--blue);border-color:var(--blue);color:#fff}
-
 .result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
 .ring{position:relative;width:168px;height:168px;margin-bottom:8px}
 .ring svg{transform:rotate(-90deg)}
@@ -230,763 +178,883 @@ input,textarea{font:inherit;color:inherit}
 .ring-c span{font-size:13px;color:var(--ink-2)}
 .res-ttl{font-size:24px;font-weight:700;letter-spacing:-.02em}
 
-/* upload */
 .field{background:var(--surface);border-radius:18px;padding:11px 16px;display:block}
 .field:focus-within{box-shadow:0 0 0 2px var(--blue-mid)}
 .fl{font-size:12.5px;color:var(--ink-2);margin-bottom:3px;display:block}
 .field input,.field textarea{border:0;outline:none;background:none;width:100%;font-size:16px;padding:0}
-.field textarea{min-height:84px;resize:none;line-height:1.45;display:block}
-.drop{border:1.5px dashed var(--blue-mid);border-radius:22px;background:rgba(232,240,251,.55);padding:20px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;color:var(--ink-2);font-size:13px}
+.field textarea{min-height:84px;resize:vertical;line-height:1.45;display:block}
+.field textarea.tall{min-height:180px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:1.5px dashed var(--blue-mid);border-radius:22px;background:rgba(232,240,251,.55);padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;color:var(--ink-2);font-size:13px}
 .drop b{color:var(--blue-ink);font-size:15px;font-weight:600;margin-top:6px}
-.fup{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
-.fup .r1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3);flex:none}
+.x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-3);flex:none}
 .x:hover{background:var(--bg)}
 .tgl{width:51px;height:31px;border-radius:16px;background:#E2E7EE;position:relative;transition:background .2s;flex:none}
 .tgl::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.16);transition:transform .2s}
 .tgl.on{background:var(--blue)}
 .tgl.on::after{transform:translateX(20px)}
-.date-in{border:0;background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--blue-ink);font-weight:500;outline:none}
-.reach{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-2);margin:0 4px}
+.date-in{border:0;background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--blue-ink);font-weight:500;outline:none;max-width:150px}
+.qcard{background:var(--surface);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.qcard-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--blue-ink)}
+.qcard textarea{border:0;background:var(--bg);border-radius:14px;padding:10px 12px;font-size:15.5px;outline:none;resize:vertical;min-height:58px;width:100%;line-height:1.4}
+.optrow{display:flex;gap:10px;align-items:center}
+.optrow input{flex:1;min-width:0;border:0;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;outline:none}
+.radio{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;color:transparent}
+.radio.on{background:var(--ok);border-color:var(--ok);color:#fff}
 
-/* toast + sheet */
-.toast{position:absolute;left:50%;top:calc(var(--top) + 64px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40;padding:10px 16px;border-radius:22px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 40px)}
+.empty{background:var(--surface);border-radius:24px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.empty .ib{width:52px;height:52px;border-radius:16px;margin-bottom:4px}
+.empty b{font-size:17px;font-weight:600}
+.empty p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.45;max-width:290px}
+.empty .btn{margin-top:8px}
+.gate{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:14vh 8px 0}
+.gate .ib{width:64px;height:64px;border-radius:20px;margin-bottom:6px}
+.gate h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.gate p{margin:0;font-size:15px;color:var(--ink-2);line-height:1.5;max-width:300px}
+.idbox{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:10px 14px;margin-top:6px;font-variant-numeric:tabular-nums;font-weight:600;user-select:all}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--blue-soft);border-top-color:var(--blue);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:absolute;left:50%;top:calc(var(--top) + 12px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;padding:10px 16px;border-radius:22px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 40px)}
 .toast .ic{color:var(--blue-ink);flex:none}
+.toast.err .ic{color:var(--bad)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.sheet-wrap{position:absolute;inset:0;z-index:50;background:rgba(22,32,46,.22);display:flex;align-items:flex-end;padding:10px}
-.sheet{width:100%;border-radius:34px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.88)}
+.sheet-wrap{position:absolute;inset:0;z-index:50;background:rgba(22,32,46,.22);display:flex;align-items:flex-end;padding:10px 10px calc(10px + var(--bottom))}
+.sheet{width:100%;border-radius:34px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.92)}
 .sheet h3{margin:0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .sheet p{margin:0 4px 10px;font-size:14.5px;color:var(--ink-2);line-height:1.45}
-.btn-danger{background:var(--bad-soft);color:var(--bad)}
-
-@media (max-width:820px){
-  :root{--top:0px}
-  .index{display:none}
-  .stage{display:block;padding:0;min-height:0;height:100%}
-  .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}
-  .statusbar,.island{display:none}
-  .tabbar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-  .actionbar{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-  .scroll{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-}
-@media (max-width:360px){
-  .topics{grid-template-columns:repeat(2,1fr)}
-  .stat b{font-size:21px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sheet .field{background:var(--bg);margin-bottom:6px}
+@media (max-width:360px){.topics{grid-template-columns:repeat(2,1fr)}.stat b{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
 </style>
 </head>
 <body>
-
 <div class="stage">
-  <aside class="index" aria-label="Экраны прототипа">
-    <div class="brand">
-      <div class="brand-mark" id="brandMark"></div>
-      <div><b>Академия бариста</b><span>Telegram Mini App · прототип</span></div>
-    </div>
-    <p>Кликабельный макет: нажимайте элементы прямо в телефоне или переходите к экранам из списка. Данные условные.</p>
-    <div class="idx-h">Роль</div>
-    <div id="idxRole"></div>
-    <div class="idx-h">Экраны бариста</div>
-    <div class="idx-list" id="idxB"></div>
-    <div class="idx-h">Экраны тренера</div>
-    <div class="idx-list" id="idxT"></div>
-  </aside>
-
   <div class="device" id="device">
-    <div class="island"></div>
-    <div class="statusbar"><span class="num">9:41</span><span class="sb-r" id="sbIcons"></span></div>
-    <div class="tg"><div class="tg-in" id="tg"></div></div>
     <main class="scroll" id="scroll"></main>
-    <nav class="tabbar glass" id="tabbar" aria-label="Разделы"></nav>
+    <nav class="tabbar glass" id="tabbar" aria-label="Разделы" hidden></nav>
     <div class="actionbar" id="actionbar" hidden></div>
     <div class="toast glass" id="toast" role="status"></div>
     <div class="sheet-wrap" id="sheet" hidden></div>
   </div>
 </div>
+<input type="file" id="file-in" multiple hidden accept="application/pdf,image/*">
+<input type="file" id="img-in" hidden accept="image/*">
 
 <script>
-/* ---------- icons (linear, 24px grid) ---------- */
+/* ---------- icons ---------- */
 const I={
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   book:'<path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v12.5a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 4.5h-6A3.5 3.5 0 0 0 12 8v12.5a2.5 2.5 0 0 1 2.5-2.5h7z"/>',
   news:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8.5h10M7 12h10M7 15.5h6"/>',
   exam:'<rect x="5" y="3.5" width="14" height="17.5" rx="2.5"/><path d="M9 3.5h6v3H9z"/><path d="m9 13.5 2 2 4-4"/>',
-  chevL:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+  userPlus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
-  more:'<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   play:'<path d="M8 5.5v13l11-6.5z"/>',
   text:'<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>',
   file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5 20"/>',
   upload:'<path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   download:'<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   checkC:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
-  xC:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/>',
   phone:'<path d="M5 4h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   send:'<path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 4-4"/>',
   pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
-  cake:'<path d="M4 20.5h16M5 20.5v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 15.5c2 1.3 3.5 1.3 4.7 0 1.3 1.3 3.3 1.3 4.6 0 1.2 1.3 2.7 1.3 4.7 0M12 11.5V8"/><path d="M12 4.5v.5"/>',
-  mentor:'<path d="M22 9.5 12 5 2 9.5 12 14z"/><path d="M6 11.5v4.5c3.3 2.2 8.7 2.2 12 0v-4.5M22 9.5v5"/>',
-  shift:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   award:'<circle cx="12" cy="9" r="5.5"/><path d="M8.7 13.5 7.5 21l4.5-2.5 4.5 2.5-1.2-7.5"/>',
+  badge:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><circle cx="12" cy="10" r="2.8"/><path d="M8 17a4 4 0 0 1 8 0"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   coffee:'<path d="M4 9h12.5v5.5A5.5 5.5 0 0 1 11 20h-1.5A5.5 5.5 0 0 1 4 14.5z"/><path d="M16.5 10.5h1.8a2.6 2.6 0 0 1 0 5.2h-2.1"/><path d="M8 3.5v2.5M12 3.5v2.5"/>',
-  drop:'<path d="M12 3.5s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/>',
-  flask:'<path d="M9.5 3.5h5M10.5 3.5v6L5.3 18.3A1.8 1.8 0 0 0 6.9 21h10.2a1.8 1.8 0 0 0 1.6-2.7L13.5 9.5v-6"/><path d="M7.5 15h9"/>',
-  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
-  shield:'<path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
-  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  store:'<path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.7 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.7 0"/><path d="M5 12v8.5h14V12M10 20.5v-5h4v5"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   pinT:'<path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5"/>',
   lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/>',
-  camera:'<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.3"/>',
-  video:'<rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10.5 5.5-3v9l-5.5-3"/>',
-  image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-5-5L5 20"/>',
-  store:'<path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.7 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.7 0"/><path d="M5 12v8.5h14V12M10 20.5v-5h4v5"/>',
-  chart:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/>',
   edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   refresh:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/>',
-  trophy:'<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4.5M16.5 6h3a3 3 0 0 1-3 4.5M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z"/>',
-  signal:'<path d="M4 19v-2M9 19v-5M14 19v-8M19 19V8" stroke-width="2.6"/>',
-  wifi:'<path d="M3 9.5a13 13 0 0 1 18 0M6 13a8 8 0 0 1 12 0M9.2 16.4a3.5 3.5 0 0 1 5.6 0" stroke-width="2.2"/>',
-  battery:'<rect x="2.5" y="7" width="17" height="10" rx="3"/><rect x="4.5" y="9" width="11.5" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3"/>'
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'
 };
-const ic=(n,s=22,w=1.7)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ic=(n,s=22,w=1.7)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- data ---------- */
-const TOPICS=[
-  {id:'espresso',name:'Эспрессо',icon:'coffee'},
-  {id:'milk',name:'Молочные напитки',icon:'drop'},
-  {id:'alt',name:'Альтернатива',icon:'flask'},
-  {id:'service',name:'Сервис',icon:'users'},
-  {id:'sanit',name:'Санитария',icon:'shield'},
-  {id:'recipes',name:'Рецептуры',icon:'list'}
-];
-const topicOf=id=>TOPICS.find(t=>t.id===id)||TOPICS[0];
-const TL={video:'Видео',text:'Текст',pdf:'PDF'}, TI={video:'play',text:'text',pdf:'file'};
+/* ---------- Telegram ---------- */
+const TG=window.Telegram&&window.Telegram.WebApp;
+const IN_TG=!!(TG&&TG.initData);
+const tgTry=f=>{try{return f()}catch(e){}};
+function haptic(kind,arg){
+  if(!IN_TG)return;
+  tgTry(()=>{const h=TG.HapticFeedback; if(kind==='sel')h.selectionChanged(); else if(kind==='imp')h.impactOccurred(arg||'light'); else h.notificationOccurred(arg)});
+}
+function openUrl(url){
+  if(!url)return;
+  if(IN_TG){ if(/^https?:\/\/t\.me\//i.test(url))tgTry(()=>TG.openTelegramLink(url)); else tgTry(()=>TG.openLink(url)); }
+  else window.open(url,'_blank','noopener');
+}
 
-const MATERIALS=[
-  {id:1,t:'Экстракция эспрессо: доза, выход, время',topic:'espresso',type:'video',dur:'12 мин',len:'12:40',status:'done',views:212,compl:94,date:'18 ноября',
-   desc:'Разбираем, как три параметра рецепта влияют на вкус и почему в сети принято соотношение 1:2. В конце урока дегустация недо- и переэкстрагированных шотов.',
-   params:[['Доза','18 г'],['Выход','36 г'],['Время','27–30 с'],['Температура','93 °C']],
-   steps:['Взвесьте дозу молотого кофе прямо в холдере','Распределите и темперуйте ровно, без перекоса','Запустите пролив и остановите на 36 г в чашке','Сверьте время и при необходимости скорректируйте помол'],
-   files:[['Рецептурная карта эспрессо.pdf','1,2 МБ'],['Чек-лист настройки помола.pdf','480 КБ']]},
-  {id:2,t:'Утренняя настройка кофемолки',topic:'espresso',type:'text',dur:'6 мин',status:'progress',pct:60,views:188,compl:81,date:'10 ноября',
-   desc:'Порядок действий перед открытием: прогрев, сброс первых граммов, контрольные шоты и запись параметров в журнал смены.',
-   params:[['Сброс','15 г'],['Контрольных шотов','2'],['Отклонение','±2 с'],['Журнал','каждое утро']],
-   steps:['Включите кофемолку и машину за 30 минут до открытия','Сбросьте первые 15 г помола','Сделайте два контрольных шота и запишите время','Внесите итоговую настройку в журнал смены']},
-  {id:3,t:'Текстурирование молока',topic:'milk',type:'video',dur:'9 мин',len:'9:05',status:'done',views:201,compl:90,date:'4 ноября',
-   desc:'Как получить плотную глянцевую микропену без крупных пузырей. Положение питчера, фаза аэрации и фаза закручивания.',
-   params:[['Капучино','60–65 °C'],['Флэт уайт','55–60 °C'],['Аэрация','3–5 с'],['Питчер','на 1/3']],
-   steps:['Продуйте паровую трубку','Погрузите носик на 1 см и введите воздух 3–5 секунд','Опустите питчер ниже и закрутите молоко воронкой','Остановите нагрев на 60–65 °C, постучите и покрутите питчер']},
-  {id:4,t:'Латте-арт: розетта',topic:'milk',type:'video',dur:'15 мин',len:'15:12',status:'progress',pct:40,assigned:true,due:'до 5 декабря',views:96,compl:42,date:'25 ноября',
-   desc:'Пошаговый разбор розетты: высота наливания, ритм покачивания и финальная протяжка. Урок назначен всем бариста второго уровня.',
-   steps:['Налейте основу с высоты 8–10 см до половины чашки','Опустите носик питчера к поверхности','Покачивайте питчер, отступая назад','Завершите тонкой протяжкой через центр рисунка'],
-   files:[['Схема розетты.pdf','820 КБ']]},
-  {id:5,t:'Растительное молоко: особенности',topic:'milk',type:'pdf',dur:'4 стр.',status:'new',views:64,compl:35,date:'27 ноября',
-   desc:'Овсяное, миндальное и кокосовое молоко в нашем меню: температура, поведение пены и совместимость с сиропами.',
-   steps:['Овсяное взбивайте до 55–60 °C','Миндальное не перегревайте: расслаивается выше 60 °C','Кокосовое подходит для холодных напитков'],
-   files:[['Растительное молоко.pdf','2,4 МБ']]},
-  {id:6,t:'Воронка V60: рецепт сети',topic:'alt',type:'video',dur:'8 мин',len:'8:20',status:'new',views:77,compl:38,date:'21 ноября',
-   desc:'Стандартный рецепт пуровера для зала: помол, температура воды, этапы пролива и время.',
-   params:[['Кофе','15 г'],['Вода','250 мл'],['Температура','94 °C'],['Время','2:45–3:15']],
-   steps:['Промойте фильтр горячей водой','Сделайте пре-инфузию 40 мл на 30 секунд','Доливайте спиралью до 250 мл','Дайте стечь и проверьте общее время']},
-  {id:7,t:'Аэропресс и батч-брю',topic:'alt',type:'text',dur:'7 мин',status:'new',views:41,compl:22,date:'15 ноября',
-   desc:'Когда предлагать гостю аэропресс, а когда батч-брю, и как держать батч свежим в течение смены.',
-   steps:['Батч-брю храните не дольше 40 минут','Аэропресс готовьте по карте рецепта','Предлагайте альтернативу гостям, которые берут американо']},
-  {id:8,t:'Стандарты приветствия гостя',topic:'service',type:'video',dur:'7 мин',len:'7:30',status:'done',views:230,compl:97,date:'2 октября',
-   desc:'Первые 10 секунд контакта: зрительный контакт, приветствие и уточнение заказа.',
-   steps:['Поприветствуйте гостя в течение 5 секунд','Уточните размер и молоко','Назовите время ожидания','Повторите заказ перед оплатой']},
-  {id:9,t:'Работа с жалобами гостей',topic:'service',type:'pdf',dur:'6 стр.',status:'new',views:58,compl:30,date:'20 ноября',
-   desc:'Алгоритм, если гость недоволен напитком или обслуживанием. Что можно предложить без согласования с управляющим.',
-   steps:['Выслушайте гостя, не перебивая','Извинитесь и предложите переделать напиток','Зафиксируйте случай в журнале смены'],
-   files:[['Алгоритм работы с жалобами.pdf','1,1 МБ']]},
-  {id:10,t:'Чистка кофемашины и холдеров',topic:'sanit',type:'video',dur:'10 мин',len:'10:02',status:'done',views:219,compl:95,date:'12 сентября',
-   desc:'Ежедневная обратная промывка, замачивание холдеров и чистка паровых трубок в конце смены.',
-   steps:['Сделайте обратную промывку с чистящим средством','Замочите холдеры и сетки на 20 минут','Протрите и продуйте паровые трубки','Отметьте выполнение в чек-листе']},
-  {id:11,t:'График уборки зоны бара',topic:'sanit',type:'pdf',dur:'Чек-лист',status:'done',views:180,compl:88,date:'1 сентября',
-   desc:'Ежечасные, ежедневные и еженедельные задачи по чистоте бара с ответственными по сменам.',
-   steps:['Каждый час: протереть стойку и питчеры','В конце дня: холодильники и кофемолка','Раз в неделю: декальцинация бойлера'],files:[['График уборки бара.pdf','360 КБ']]},
-  {id:12,t:'Зимнее меню: рецептурные карты',topic:'recipes',type:'pdf',dur:'12 стр.',status:'new',views:38,compl:12,date:'30 ноября',
-   desc:'Четыре новых напитка зимнего меню: граммовки, порядок сборки и подача.',
-   steps:['Изучите граммовки каждого напитка','Отработайте сборку на смене до 10 декабря','Сдайте мини-тест по меню'],files:[['Зимнее меню 2026.pdf','5,6 МБ']]}
-];
+/* ---------- data layer (Supabase) ---------- */
+const CFG=window.APP_CONFIG||{};
+function supabaseDb(){
+  const base=String(CFG.supabaseUrl).replace(/\/+$/,'');
+  const sb=window.supabase.createClient(base,CFG.supabaseKey,{auth:{persistSession:false,autoRefreshToken:true}});
+  const ok=({data,error})=>{if(error)throw error;return data};
+  const match=(q,m)=>{for(const k in m)q=q.eq(k,m[k]);return q};
+  return {
+    async auth(initData){
+      const r=await fetch(base+'/functions/v1/tg-auth',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey},body:JSON.stringify({initData})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error==='invalid_init_data'?'Telegram не подтвердил вход. Откройте приложение заново из бота.':(j.message||j.error||('Ошибка сервера '+r.status)));
+      ok(await sb.auth.setSession(j.session));
+      return j.member;
+    },
+    async list(t,order){let q=sb.from(t).select('*'); if(order)q=q.order(order[0],{ascending:!!order[1]}); return ok(await q)},
+    async insert(t,row){return ok(await sb.from(t).insert(row).select().single())},
+    async update(t,m,patch){return ok(await match(sb.from(t).update(patch),m).select())},
+    async upsert(t,row,onConflict){return ok(await sb.from(t).upsert(row,{onConflict}).select())},
+    async remove(t,m){return ok(await match(sb.from(t).delete(),m))},
+    async rpc(fn,args){return ok(await sb.rpc(fn,args))},
+    async upload(file){
+      const ext=((file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,''))||'bin';
+      const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+      const path=`${new Date().toISOString().slice(0,7)}/${id}.${ext}`;
+      ok(await sb.storage.from('files').upload(path,file,{contentType:file.type||undefined}));
+      return {name:file.name,path,size:file.size};
+    },
+    async fileUrl(path){return ok(await sb.storage.from('files').createSignedUrl(path,3600)).signedUrl},
+    async removeFiles(paths){if(paths&&paths.length)await sb.storage.from('files').remove(paths)}
+  };
+}
+const db=window.__MOCK_DB||(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey?supabaseDb():null);
 
-const NEWS=[
-  {id:1,cat:'Компания',time:'2 часа назад',date:'1 декабря',pinned:true,icon:'coffee',tone:'t1',views:342,unread:true,rel:12,
-   t:'Зимнее меню: четыре новых напитка с 10 декабря',
-   lead:'Пряный раф, апельсиновый флэт уайт, какао с кардамоном и безалкогольный глинтвейн. Рецептурные карты уже в разделе обучения.',
-   body:['С 10 декабря во всех кофейнях сети стартует зимнее меню. В него вошли четыре напитка, которые мы тестировали на трёх точках в ноябре.','Рецептурные карты и видео сборки уже доступны в разделе «Обучение». До старта продаж каждый бариста должен отработать напитки на смене и сдать короткий тест по меню.','Сиропы и специи поступят на точки 6–8 декабря. Если поставка задерживается, сообщите управляющему.']},
-  {id:2,cat:'Обучение',time:'вчера',date:'30 ноября',icon:'trophy',tone:'t2',views:286,unread:true,
-   t:'Открыта запись на внутренний чемпионат по латте-арту',
-   lead:'Отбор пройдёт 14 декабря в учебном центре. Победитель поедет на городской чемпионат от сети.',
-   body:['Внутренний чемпионат проводится второй год подряд. Участвовать могут бариста с уровнем 2 и выше.','Формат: два свободных рисунка и одна обязательная фигура (розетта). Судьи оценивают контраст, симметрию и скорость.','Чтобы записаться, нажмите «Ознакомлен(а)» и напишите тренеру своей точки до 8 декабря.']},
-  {id:3,cat:'Точки',time:'28 ноября',date:'28 ноября',icon:'store',tone:'t3',views:198,
-   t:'Новая кофейня на Сатпаева, 3 открывается 20 декабря',
-   lead:'Ищем двух старших бариста и трёх стажёров. Переводы с других точек приоритетны.',
-   body:['Новая точка рассчитана на 40 посадочных мест и работает с 7:30 до 22:00.','Бариста, которые хотят перейти на новую точку, могут оставить заявку у управляющего до 10 декабря.']},
-  {id:4,cat:'Обучение',time:'25 ноября',date:'25 ноября',icon:'shield',tone:'t2',views:254,rel:10,
-   t:'Обновлены стандарты санитарии бара',
-   lead:'Холдеры теперь замачиваем 20 минут вместо 10. Чек-лист конца смены дополнен.',
-   body:['После проверки качества мы обновили стандарт ежедневной чистки. Главное изменение: время замачивания холдеров и сеток увеличено до 20 минут.','Обновлённый урок и чек-лист доступны в разделе «Обучение» → «Санитария».']},
-  {id:5,cat:'Компания',time:'22 ноября',date:'22 ноября',icon:'chart',tone:'t1',views:301,
-   t:'Итоги ноября: лучшая точка по скорости обслуживания',
-   lead:'Кофейня на Достык, 10 держит среднее время заказа 2 минуты 40 секунд. Спасибо команде!',
-   body:['По итогам ноября кофейня на Достык, 10 показала лучшее время обслуживания в сети: в среднем 2 минуты 40 секунд от заказа до выдачи.','Команда точки получает бонус и проведёт открытый мастер-класс по организации рабочего места.']}
-];
-
-const QUESTIONS=[
-  {q:'Какое соотношение кофе к напитку принято для эспрессо в нашей сети?',o:['1:1','1:2','1:3','1:4'],c:1},
-  {q:'Какое время экстракции считается нормой для двойного эспрессо?',o:['15–18 секунд','20–23 секунды','27–30 секунд','35–40 секунд'],c:2},
-  {q:'До какой температуры нагревают молоко для капучино?',o:['45–50 °C','60–65 °C','75–80 °C','85–90 °C'],c:1},
-  {q:'Что нужно сделать в этой ситуации?',situ:'Пролив двойного эспрессо занял 17 секунд при выходе 36 г. Вкус кислый и водянистый.',o:['Сделать помол крупнее','Сделать помол мельче','Уменьшить дозу','Повысить температуру воды'],c:1},
-  {q:'Как часто делают обратную промывку группы с чистящим средством?',o:['Раз в неделю','В конце каждого дня','Раз в месяц','Только при поломке'],c:1},
-  {q:'Гость недоволен напитком. Что делать в первую очередь?',o:['Объяснить, что напиток по рецепту','Извиниться и предложить переделать','Сразу позвать управляющего','Пообещать скидку в следующий раз'],c:1}
-];
-const TESTS=[
-  {id:'lvl3',t:'Аттестация на 3 уровень',sub:'Эспрессо, молоко, санитария, сервис',icon:'award',min:5,pass:80,due:'до 12 декабря',req:true},
-  {id:'esp',t:'Эспрессо: продвинутый',sub:'6 вопросов · 5 мин',icon:'coffee',min:5,pass:80},
-  {id:'menu',t:'Зимнее меню',sub:'6 вопросов · 5 мин · до 10 декабря',icon:'list',min:5,pass:80,req:true},
-  {id:'service',t:'Сервис и стандарты',sub:'6 вопросов · 5 мин',icon:'users',min:5,pass:80},
-  {id:'alt',t:'Альтернативные методы',sub:'Откроется после урока «Воронка V60»',icon:'flask',locked:true}
-];
-const DONE_TESTS=[['Эспрессо: базовый','14 октября',96],['Молочные напитки','2 ноября',90],['Санитария: вводный','18 сентября',100]];
-const TEAM=[['Дана Ахметова','Абая, 52','ДА',68],['Тимур Жанов','Достык, 10','ТЖ',84],['Мария Ким','Абая, 52','МК',52],['Арман Сейтов','Сатпаева, 3','АС',31]];
-const TEAM_RESULTS=[['Тимур Жанов','ТЖ','Аттестация на 3 уровень',92,'сегодня'],['Мария Ким','МК','Санитария бара',100,'сегодня'],['Арман Сейтов','АС','Эспрессо: базовый',67,'вчера'],['Дана Ахметова','ДА','Молочные напитки',90,'2 ноября']];
+/* ---------- constants ---------- */
+const ROLE_L={barista:'Бариста',trainer:'Тренер',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
+const FMT_L={video:'Видео',text:'Текст',pdf:'PDF'}, FMT_I={video:'play',text:'text',pdf:'file'};
+const NEWS_CATS=['Компания','Обучение','Кофейни'];
+const MAX_FILE=50*1024*1024;
 
 /* ---------- state ---------- */
-const S={
-  role:'barista', tab:'profile', stack:[], topic:null, q:'', newsCat:'Все', ack:{}, quiz:null, last:null,
-  up:{title:'Латте-арт: тюльпан в три слоя',topic:'milk',format:'video',
-      desc:'Разбираем тюльпан из трёх слоёв: подготовка основы, отсечки и финальная протяжка. Перед уроком повторите розетту.',
-      files:[{n:'tulip_3_layers.mp4',s:'248 МБ',k:'video',p:100},{n:'Схема тюльпана.pdf',s:'1,8 МБ',k:'pdf',p:100}],
-      levels:['Уровень 2'],points:['Абая, 52','Достык, 10'],due:'2026-12-15',req:true,test:true,notify:true}
-};
-let timerId=null, toastId=null, navFlag=true;
+const D={members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
+const S={gate:{kind:'loading'},me:null,tab:'profile',stack:[],topic:null,q:'',newsCat:'Все',teamSeg:'req',form:null,quiz:null,last:null,busy:false};
+let timerId=null,toastId=null,navFlag=true;
+const imgCache={};
 
 /* ---------- helpers ---------- */
-const cur=()=>S.stack[S.stack.length-1]||{name:rootName()};
-function rootName(){
-  if(S.tab==='profile')return 'profile';
-  if(S.tab==='learn')return S.role==='trainer'?'tlearn':'learn';
-  if(S.tab==='news')return 'news';
-  return S.role==='trainer'?'ttests':'tests';
-}
+const role=()=>S.me&&S.me.role;
+const isTrainer=()=>['trainer','admin'].includes(role());
+const isAdmin=()=>role()==='admin';
+const cur=()=>S.stack[S.stack.length-1]||{name:S.tab};
 const tapAttrs=(a,extra='')=>`data-a="${a}" ${extra} tabindex="0" role="button"`;
-const kv=(icon,label,val)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r2 top">${label}</div><div class="r1">${val}</div></div></div>`;
-const roleSeg=()=>`<div class="seg"><button data-a="role" data-v="barista" class="${S.role==='barista'?'on':''}">Бариста</button><button data-a="role" data-v="trainer" class="${S.role==='trainer'?'on':''}">Тренер</button></div>`;
-function stBadge(m){
-  if(m.status==='done')return `<span class="badge ok">${ic('check',13,2.4)}Пройдено</span>`;
-  if(m.status==='progress')return `<span class="badge blue num">${m.pct}%</span>`;
-  return `<span class="badge blue">Новое</span>`;
-}
-const scoreBadge=v=>`<span class="badge ${v>=80?'ok':'bad'} num">${v}%</span>`;
-const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function reach(){
-  const lv={'Все бариста':18,'Стажёры':4,'Уровень 1':6,'Уровень 2':5,'Уровень 3':3};
-  let n=S.up.levels.includes('Все бариста')?18:S.up.levels.reduce((a,l)=>a+(lv[l]||0),0);
-  return Math.round(n*(S.up.points.length||3)/3);
-}
+const fullName=m=>m?([m.first_name,m.last_name].filter(Boolean).join(' ')||(m.username?'@'+m.username:'Без имени')):'—';
+const initials=m=>{const s=((m&&m.first_name||'')[0]||'')+((m&&m.last_name||'')[0]||'');return (s||(m&&m.username||'?')[0]||'?').toUpperCase()};
+const avatar=(m,cls='')=>`<div class="ava ${cls}">${m&&m.photo_url?`<img src="${esc(m.photo_url)}" alt="" referrerpolicy="no-referrer">`:esc(initials(m))}</div>`;
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)};
+const fmtDate=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
+const fmtDateY=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+const fmtSec=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(b/1024))+' КБ';
+const topicName=id=>(D.topics.find(t=>t.id===id)||{}).name||'Без темы';
+const memberById=id=>D.members.find(m=>m.tg_id===id);
+const myId=()=>S.me&&S.me.tg_id;
+function tenure(d){
+  if(!d)return '';
+  const s=new Date(d),n=new Date(); let m=(n.getFullYear()-s.getFullYear())*12+n.getMonth()-s.getMonth(); if(n.getDate()<s.getDate())m--;
+  if(m<1)return 'меньше месяца';
+  const y=Math.floor(m/12),r=m%12;
+  return [y?`${y} ${plural(y,'год','года','лет')}`:'',r?`${r} ${plural(r,'месяц','месяца','месяцев')}`:''].filter(Boolean).join(' ');
+}
+function setPath(o,p,v){const k=p.split('.');let c=o;for(let i=0;i<k.length-1;i++)c=c[k[i]];c[k[k.length-1]]=v}
+function getPath(o,p){return p.split('.').reduce((c,k)=>c==null?c:c[k],o)}
+const kv=(icon,label,val)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r2 top">${label}</div><div class="r1">${val||'<span style="color:var(--ink-3)">Не указано</span>'}</div></div></div>`;
+const empty=(icon,title,text,btn='')=>`<div class="empty"><span class="ib">${ic(icon,26)}</span><b>${title}</b>${text?`<p>${text}</p>`:''}${btn}</div>`;
+const field=(label,path,ph='',type='text')=>`<label class="field"><span class="fl">${label}</span><input type="${type}" data-f="${path}" value="${esc(getPath(S.form,path)??'')}" placeholder="${esc(ph)}"></label>`;
+const area=(label,path,ph='',cls='')=>`<label class="field"><span class="fl">${label}</span><textarea class="${cls}" data-f="${path}" placeholder="${esc(ph)}">${esc(getPath(S.form,path)??'')}</textarea></label>`;
+const tglRow=(icon,title,sub,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${getPath(S.form,path)?'on':''}" data-a="f-tgl" data-f="${path}" role="switch" aria-checked="${!!getPath(S.form,path)}" aria-label="${esc(title)}"></button></div>`;
+const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div></div><input class="date-in" type="date" data-f="${path}" value="${esc(getPath(S.form,path)||'')}">${getPath(S.form,path)?`<button class="x" data-a="f-clear" data-f="${path}" aria-label="Очистить дату">${ic('x',15)}</button>`:''}</div>`;
+const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
+const done=(mid,uid=myId())=>D.progress.some(p=>p.material_id===mid&&p.member_id===uid);
+function bestAttempts(uid){
+  const best={};
+  D.attempts.filter(a=>a.member_id===uid).forEach(a=>{if(!best[a.test_id]||a.score_pct>best[a.test_id].score_pct)best[a.test_id]=a});
+  return best;
+}
+const staffMembers=()=>D.members.filter(m=>['barista','trainer','admin'].includes(m.role));
+const baristas=()=>D.members.filter(m=>m.role==='barista');
+const errMsg=e=>(e&&(e.message||e.error_description||e.hint))||'Неизвестная ошибка';
+
+/* ---------- loading ---------- */
+async function loadAll(){
+  const tr=isTrainer();
+  const r=await Promise.all([
+    db.list('members',['created_at',false]), db.list('locations',['name',true]), db.list('topics',['name',true]),
+    db.list('materials',['created_at',false]), db.list('progress'), db.list('news',['created_at',false]),
+    db.list('news_reads'), db.list('tests',['created_at',false]), tr?db.list('test_keys'):Promise.resolve([]),
+    db.list('attempts',['created_at',false])
+  ]);
+  [D.members,D.locations,D.topics,D.materials,D.progress,D.news,D.reads,D.tests,D.keys,D.attempts]=r;
+  const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
+}
+async function boot(){
+  stopTimer(); S.stack=[]; sheet('');
+  if(!db){ return gate(window.__MOCK_DB||window.supabase?'setup':'offline') }
+  if(!IN_TG&&!window.__MOCK_DB){ return gate('notg') }
+  gate('loading');
+  try{
+    S.me=await db.auth(IN_TG?TG.initData:'');
+    if(S.me.role==='pending')return gate('pending');
+    if(S.me.role==='blocked')return gate('blocked');
+    await loadAll();
+    if(S.me.role==='pending')return gate('pending');
+    if(S.me.role==='blocked')return gate('blocked');
+    S.gate=null; S.tab='profile'; navFlag=true; render();
+  }catch(e){ console.error(e); gate('error',errMsg(e)) }
+}
+function gate(kind,msg){S.gate={kind,msg};navFlag=true;render()}
+async function run(fn,okMsg){
+  if(S.busy)return; S.busy=true; renderActions();
+  try{ await fn(); if(okMsg){toast(okMsg);haptic('note','success')} }
+  catch(e){ console.error(e); toast(errMsg(e),true); haptic('note','error') }
+  finally{ S.busy=false; render() }
+}
+
+/* ---------- gate screens ---------- */
+function vGate(){
+  const g=S.gate, m=S.me;
+  const map={
+    loading:()=>`<div class="gate"><div class="spin"></div><p>Входим через Telegram…</p></div>`,
+    setup:()=>`<div class="gate"><span class="ib">${ic('settings',30)}</span><h1>Приложение не подключено</h1><p>Заполните адрес и ключ Supabase в файле config.js. Порядок действий описан в SETUP.md.</p></div>`,
+    offline:()=>`<div class="gate"><span class="ib">${ic('alert',30)}</span><h1>Нет соединения</h1><p>Не удалось загрузить приложение. Проверьте интернет и откройте его снова.</p><button class="btn btn-s sm" data-a="reload">${ic('refresh',18)}Обновить</button></div>`,
+    notg:()=>`<div class="gate"><span class="ib">${ic('send',30)}</span><h1>Откройте через Telegram</h1><p>Академия бариста работает внутри Telegram. Откройте бота компании и нажмите кнопку приложения.</p></div>`,
+    pending:()=>`<div class="gate">${avatar(m)}<h1>Заявка отправлена</h1><p>${esc(fullName(m))}, администратор скоро откроет вам доступ. После этого здесь появятся обучение, новости и тесты.</p><div class="idbox">${ic('badge',18)}Telegram ID: ${esc(m&&m.tg_id)}</div><button class="btn btn-s sm" style="margin-top:8px" data-a="retry">${ic('refresh',18)}Проверить доступ</button></div>`,
+    blocked:()=>`<div class="gate"><span class="ib bad">${ic('lock',30)}</span><h1>Доступ закрыт</h1><p>Если это ошибка, обратитесь к администратору академии.</p></div>`,
+    error:()=>`<div class="gate"><span class="ib bad">${ic('alert',30)}</span><h1>Не удалось войти</h1><p>${esc(g.msg||'')}</p><button class="btn btn-s sm" data-a="retry">${ic('refresh',18)}Попробовать снова</button></div>`
+  };
+  return (map[g.kind]||map.error)();
+}
 
 /* ---------- views ---------- */
 const V={};
 
-V.profile=()=>S.role==='barista'?`
+V.profile=()=>{
+  const m=S.me, loc=D.locations.find(l=>l.id===m.location_id);
+  const myDone=D.progress.filter(p=>p.member_id===m.tg_id);
+  const best=bestAttempts(m.tg_id), bestList=Object.values(best);
+  const passed=bestList.filter(a=>{const t=D.tests.find(x=>x.id===a.test_id);return a.score_pct>=(t?t.pass_pct:80)}).length;
+  const avg=bestList.length?Math.round(bestList.reduce((s,a)=>s+a.score_pct,0)/bestList.length):0;
+  const pending=D.members.filter(x=>x.role==='pending').length;
+  const stats=role()==='barista'
+    ?`<div class="stat"><b>${myDone.length}</b><span>${plural(myDone.length,'урок пройден','урока пройдено','уроков пройдено')}</span></div><div class="stat"><b>${passed}</b><span>${plural(passed,'тест сдан','теста сдано','тестов сдано')}</span></div><div class="stat"><b>${bestList.length?avg+'%':'—'}</b><span>средний балл</span></div>`
+    :`<div class="stat"><b>${D.materials.length}</b><span>материалов</span></div><div class="stat"><b>${D.tests.length}</b><span>тестов</span></div><div class="stat"><b>${staffMembers().length}</b><span>в команде</span></div>`;
+  const required=D.materials.filter(x=>x.required);
+  const reqDone=required.filter(x=>done(x.id)).length;
+  return `
 <div class="view">
-  ${roleSeg()}
   <div class="phead">
-    <div class="ava-wrap"><div class="ava">ДА</div><button class="ava-edit glass" data-a="toast" data-msg="Фото можно загрузить из галереи Telegram" aria-label="Изменить фото">${ic('camera',16)}</button></div>
-    <div class="pname">Дана Ахметова</div>
-    <div class="prole">Бариста · 2 уровень</div>
-    <div class="ploc">${ic('pin',15)}Кофейня на Абая, 52</div>
+    ${avatar(m)}
+    <div class="pname">${esc(fullName(m))}</div>
+    <div class="prole">${[ROLE_L[m.role],m.level].filter(Boolean).map(esc).join(' · ')}</div>
+    ${loc?`<div class="ploc">${ic('pin',15)}${esc(loc.name)}</div>`:''}
   </div>
-  <div class="card">
-    <div class="prog-top"><b>Путь к 3 уровню</b><span class="num">68%</span></div>
-    <div class="bar"><i style="width:68%"></i></div>
-    <div class="cap" style="margin-top:10px">Осталось 2 урока и аттестация на 3 уровень до 12 декабря</div>
-  </div>
-  <div class="stats">
-    <div class="stat"><b>12</b><span>уроков пройдено</span></div>
-    <div class="stat"><b>5</b><span>аттестаций сдано</span></div>
-    <div class="stat"><b>94%</b><span>средний балл</span></div>
-  </div>
+  ${isAdmin()&&pending?`<div class="card tap" ${tapAttrs('tab','data-v="team"')} style="display:flex;gap:12px;align-items:center"><span class="ib">${ic('userPlus',18)}</span><div class="rt"><div class="r1">${pending} ${plural(pending,'заявка','заявки','заявок')} на доступ</div><div class="r2">Назначьте роль новым сотрудникам</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}
+  ${role()==='barista'&&required.length?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font-size:16px;font-weight:600">Обязательное обучение</b><span class="num" style="font-weight:600;color:var(--blue-ink)">${reqDone} из ${required.length}</span></div><div class="bar"><i style="width:${Math.round(reqDone/required.length*100)}%"></i></div></div>`:''}
+  <div class="stats">${stats}</div>
   <div class="h2">Личная информация</div>
   <div class="group">
-    ${kv('phone','Телефон','+7 701 555 24 18')}
-    ${kv('send','Telegram','@dana_coffee')}
-    ${kv('cal','Стаж','1 год 4 месяца, с августа 2025')}
-    ${kv('shift','График','5/2, утренние смены')}
-    ${kv('mentor','Наставник','Ерлан Касымов')}
-    ${kv('cake','День рождения','14 марта')}
+    ${kv('phone','Телефон',esc(m.phone))}
+    ${kv('send','Telegram',m.username?'@'+esc(m.username):'')}
+    ${kv('badge','Должность',esc(m.position))}
+    ${kv('store','Кофейня',loc?esc(loc.name)+(loc.address?', '+esc(loc.address):''):'')}
+    ${kv('cal','Стаж',m.hired_at?`${tenure(m.hired_at)}, с ${fmtDateY(m.hired_at)}`:'')}
   </div>
-  <div class="h2">Пройденные уроки <button data-a="tab" data-v="learn">Все 12</button></div>
-  <div class="group">
-    ${MATERIALS.filter(m=>m.status==='done').slice(0,4).map(m=>`<div class="row tap" ${tapAttrs('lesson',`data-id="${m.id}"`)}><span class="ib ok">${ic('check',18,2)}</span><div class="rt"><div class="r1">${m.t}</div><div class="r2">${topicOf(m.topic).name} · ${m.date}</div></div><span class="chev">${ic('chevR',18)}</span></div>`).join('')}
-  </div>
-  <div class="h2">Аттестации <button data-a="tab" data-v="tests">Все</button></div>
-  <div class="group">
-    ${DONE_TESTS.map(t=>`<div class="row"><span class="ib">${ic('award',18)}</span><div class="rt"><div class="r1">${t[0]}</div><div class="r2">${t[1]}</div></div>${scoreBadge(t[2])}</div>`).join('')}
-  </div>
-</div>`:`
-<div class="view">
-  ${roleSeg()}
-  <div class="phead">
-    <div class="ava-wrap"><div class="ava">ЕК</div><button class="ava-edit glass" data-a="toast" data-msg="Фото можно загрузить из галереи Telegram" aria-label="Изменить фото">${ic('camera',16)}</button></div>
-    <div class="pname">Ерлан Касымов</div>
-    <div class="prole">Тренер-наставник</div>
-    <div class="ploc">${ic('store',15)}3 кофейни · 18 бариста</div>
-  </div>
-  <div class="stats">
-    <div class="stat"><b>${24+pubCount()}</b><span>материалов загружено</span></div>
-    <div class="stat"><b>18</b><span>бариста в команде</span></div>
-    <div class="stat"><b>87%</b><span>средний балл команды</span></div>
-  </div>
-  <div class="h2">Личная информация</div>
-  <div class="group">
-    ${kv('phone','Телефон','+7 702 330 71 05')}
-    ${kv('send','Telegram','@erlan_trainer')}
-    ${kv('store','Кофейни','Абая, 52 · Достык, 10 · Сатпаева, 3')}
-    ${kv('award','Квалификация','Тренер с 2022 года, сертификат SCA Barista')}
-  </div>
-  <div class="h2">Команда <button data-a="tab" data-v="tests">Результаты</button></div>
-  <div class="group">
-    ${TEAM.map(p=>`<div class="row"><div class="ava s">${p[2]}</div><div class="rt"><div class="r1">${p[0]}</div><div class="r2">${p[1]}</div><div class="bar thin" style="margin-top:7px"><i style="width:${p[3]}%"></i></div></div><span class="badge num">${p[3]}%</span></div>`).join('')}
-  </div>
+  <div class="cap" style="margin:0 4px">Данные профиля заполняет администратор.</div>
+  ${role()==='barista'?`
+  <div class="h2">Пройденные уроки</div>
+  ${myDone.length?`<div class="group">${myDone.map(p=>{const x=D.materials.find(y=>y.id===p.material_id);return x?`<div class="row tap" ${tapAttrs('go',`data-v="lesson" data-id="${x.id}"`)}><span class="ib ok">${ic('check',18,2)}</span><div class="rt"><div class="r1">${esc(x.title)}</div><div class="r2">${esc(topicName(x.topic_id))} · ${fmtDate(p.completed_at)}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}).join('')}</div>`:empty('book','Пока нет пройденных уроков','Откройте раздел «Обучение» и начните с обязательных материалов.')}
+  <div class="h2">Результаты тестов</div>
+  ${bestList.length?`<div class="group">${bestList.map(a=>{const t=D.tests.find(x=>x.id===a.test_id);return `<div class="row"><span class="ib">${ic('award',18)}</span><div class="rt"><div class="r1">${esc(t?t.title:'Тест удалён')}</div><div class="r2">${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:empty('exam','Тесты ещё не сданы','Результаты появятся здесь после первой попытки.')}`:''}
 </div>`;
+};
 
+/* learn */
 V.learn=()=>{
-  const list=MATERIALS.filter(m=>!S.topic||m.topic===S.topic);
-  const a=MATERIALS.find(m=>m.assigned);
+  const tr=isTrainer();
+  const addBtn=tr?`<button class="btn btn-p full" data-a="mat-new">${ic('plus',20)}Добавить материал</button>`:'';
+  if(!D.materials.length)return `<div class="view"><div class="lt">Обучение</div>${empty('book','Материалов пока нет',tr?'Добавьте первый урок: видео по ссылке, текст или PDF.':'Тренер скоро добавит первые уроки.',tr?`<button class="btn btn-p sm" data-a="mat-new">${ic('plus',18)}Добавить материал</button>`:'')}</div>`;
+  const list=D.materials.filter(m=>!S.topic||m.topic_id===S.topic);
+  const todo=role()==='barista'?D.materials.filter(m=>m.required&&!done(m.id)):[];
+  const usedTopics=D.topics.filter(t=>D.materials.some(m=>m.topic_id===t.id));
   return `
 <div class="view">
   <div class="lt">Обучение</div>
+  ${addBtn}
   <label class="search">${ic('search',18)}<input id="q" type="search" placeholder="Поиск по материалам" value="${esc(S.q)}" aria-label="Поиск по материалам"></label>
-  <div class="card assign">
-    <div class="assign-top">
-      <span class="ib">${ic('play',18)}</span>
-      <div class="rt"><span class="badge blue" style="margin-bottom:6px">Назначено тренером · ${a.due}</span><div class="assign-ttl">${a.t}</div><div class="r2">Видео · ${a.dur} · ${topicOf(a.topic).name}</div></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><i style="width:${a.pct}%"></i></div><span class="cap num">${a.pct}%</span></div>
-    <button class="btn btn-p sm" data-a="lesson" data-id="${a.id}">Продолжить урок</button>
-  </div>
-  <div class="h2">Темы ${S.topic?`<button data-a="topic" data-v="">Все темы</button>`:''}</div>
-  <div class="topics">
-    ${TOPICS.map(t=>{const n=MATERIALS.filter(m=>m.topic===t.id).length;return `<button class="topic ${S.topic===t.id?'on':''}" data-a="topic" data-v="${t.id}"><span class="ib">${ic(t.icon,18)}</span><b>${t.name}</b><span>${n} ${plural(n,'материал','материала','материалов')}</span></button>`}).join('')}
-  </div>
-  <div class="h2">${S.topic?topicOf(S.topic).name:'Все материалы'} <span class="cap num">${list.length}</span></div>
-  <div class="group" id="mlist">
-    ${list.map(m=>`<div class="row tap" ${tapAttrs('lesson',`data-id="${m.id}"`)} data-s="${esc(m.t.toLowerCase())}"><span class="ib">${ic(TI[m.type],18)}</span><div class="rt"><div class="r1">${esc(m.t)}</div><div class="r2">${TL[m.type]} · ${m.dur}</div></div>${stBadge(m)}</div>`).join('')}
-  </div>
+  ${todo.length?`<div class="h2">Обязательно пройти</div><div class="group">${todo.map(matRow).join('')}</div>`:''}
+  ${usedTopics.length?`<div class="h2">Темы ${S.topic?`<button data-a="topic" data-v="">Все темы</button>`:''}</div>
+  <div class="topics">${usedTopics.map(t=>{const n=D.materials.filter(m=>m.topic_id===t.id).length;return `<button class="topic ${S.topic===t.id?'on':''}" data-a="topic" data-v="${t.id}"><span class="ib">${ic('layers',18)}</span><b>${esc(t.name)}</b><span>${n} ${plural(n,'материал','материала','материалов')}</span></button>`}).join('')}</div>`:''}
+  <div class="h2">${S.topic?esc(topicName(S.topic)):'Все материалы'} <span class="cap num">${list.length}</span></div>
+  <div class="group" id="mlist">${list.map(matRow).join('')}</div>
 </div>`;
 };
+function matRow(m){
+  let end;
+  if(isTrainer()){const n=D.progress.filter(p=>p.material_id===m.id).length;end=`<span class="badge num">${n} ${plural(n,'прошёл','прошли','прошли')}</span>`}
+  else end=done(m.id)?`<span class="badge ok">${ic('check',13,2.4)}Пройдено</span>`:(m.required?`<span class="badge blue">Обязательно</span>`:'');
+  return `<div class="row tap" ${tapAttrs('go',`data-v="lesson" data-id="${m.id}"`)} data-s="${esc((m.title+' '+(m.description||'')).toLowerCase())}"><span class="ib">${ic(FMT_I[m.format]||'file',18)}</span><div class="rt"><div class="r1">${esc(m.title)}</div><div class="r2">${FMT_L[m.format]||''} · ${esc(topicName(m.topic_id))}${m.due_date?' · до '+fmtDate(m.due_date):''}</div></div>${end}</div>`;
+}
 
 V.lesson=(id)=>{
-  const m=MATERIALS.find(x=>x.id==id)||MATERIALS[0]; const tp=topicOf(m.topic);
-  const media=m.type==='video'
-    ?`<div class="media"><span class="big">${ic(tp.icon,190,1.1)}</span><span class="tp glass">${ic(tp.icon,14)}${tp.name}</span><button class="play glass" data-a="toast" data-msg="Видео откроется в плеере Telegram" aria-label="Смотреть видео">${ic('play',28,1.8)}</button><span class="dur glass">${m.len||m.dur}</span></div>`
-    :m.type==='pdf'
-    ?`<div class="media"><span class="tp glass">${ic('file',14)}PDF · ${m.dur}</span><div class="doc"><i></i><i></i><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i><i></i><i style="width:75%"></i></div></div>`
-    :'';
+  const m=D.materials.find(x=>x.id===id);
+  if(!m)return empty('alert','Материал не найден','Возможно, его удалили.');
+  const files=m.files||[];
+  const media=m.format==='video'&&m.video_url
+    ?`<div class="media"><span class="tp glass">${ic('play',14)}Видео</span><button class="play glass" data-a="open-url" data-url="${esc(m.video_url)}" aria-label="Смотреть видео">${ic('play',28,1.8)}</button></div>`:'';
+  const doneBy=isTrainer()?D.progress.filter(p=>p.material_id===m.id).map(p=>memberById(p.member_id)).filter(Boolean):[];
+  const total=baristas().length;
   return `
 <div class="view">
   ${media}
-  <div class="l-ttl">${esc(m.t)}</div>
-  <div class="meta"><span class="badge blue">${ic(tp.icon,13)}${tp.name}</span><span class="badge">${ic(TI[m.type],13)}${TL[m.type]} · ${m.dur}</span>${m.due?`<span class="badge">${ic('cal',13)}${m.due}</span>`:''}${stBadge(m)}</div>
-  <div class="author"><div class="ava s">ЕК</div><div class="rt"><div class="r1">Ерлан Касымов</div><div class="r2">Тренер · опубликовано ${m.date}</div></div></div>
-  <div class="prose"><p>${esc(m.desc)}</p></div>
-  ${m.params?`<div class="h2">Параметры</div><div class="params">${m.params.map(p=>`<div class="param"><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>`:''}
-  ${m.steps?`<div class="h2">Порядок действий</div><ol class="steps">${m.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
-  ${m.files?`<div class="h2">Файлы к уроку</div><div class="group">${m.files.map(f=>`<div class="row tap" ${tapAttrs('toast','data-msg="Файл откроется в Telegram"')}><span class="ib">${ic(/\.mp4$/.test(f[0])?'video':'file',18)}</span><div class="rt"><div class="r1">${esc(f[0])}</div><div class="r2">${f[1]}</div></div><span class="chev">${ic('download',18)}</span></div>`).join('')}</div>`:''}
-  ${S.role==='trainer'?`<div class="h2">Статистика</div><div class="stats"><div class="stat"><b>${m.views}</b><span>просмотров</span></div><div class="stat"><b>${m.compl}%</b><span>прошли урок</span></div><div class="stat"><b>4,8</b><span>оценка из 5</span></div></div>`:''}
+  <div class="l-ttl">${esc(m.title)}</div>
+  <div class="meta"><span class="badge blue">${ic('layers',13)}${esc(topicName(m.topic_id))}</span><span class="badge">${ic(FMT_I[m.format]||'file',13)}${FMT_L[m.format]||''}</span>${m.required?'<span class="badge blue">Обязательно</span>':''}${m.due_date?`<span class="badge">${ic('cal',13)}до ${fmtDate(m.due_date)}</span>`:''}${!isTrainer()&&done(m.id)?`<span class="badge ok">${ic('check',13,2.4)}Пройдено</span>`:''}</div>
+  ${m.description?`<div class="prose"><p>${esc(m.description)}</p></div>`:''}
+  ${m.format==='video'&&m.video_url?`<button class="link-btn" style="margin:0 4px" data-a="open-url" data-url="${esc(m.video_url)}">${ic('link',17)}Открыть видео</button>`:''}
+  ${m.body?`<div class="h2">Материал урока</div><div class="card prose" style="margin:0">${m.body.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}
+  ${files.length?`<div class="h2">Файлы</div><div class="group">${files.map(f=>`<div class="row tap" ${tapAttrs('open-file',`data-path="${esc(f.path)}"`)}><span class="ib">${ic(/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name)?'image':'file',18)}</span><div class="rt"><div class="r1">${esc(f.name)}</div><div class="r2">${fmtSize(f.size||0)}</div></div><span class="chev">${ic('download',18)}</span></div>`).join('')}</div>`:''}
+  ${isTrainer()?`<div class="h2">Прошли урок <span class="cap num">${doneBy.length} из ${total}</span></div>${doneBy.length?`<div class="group">${doneBy.map(p=>`<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div></div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Пока никто не отметил урок пройденным.</div>`}`:''}
 </div>`;
 };
-const lessonActions=(id)=>{
-  const m=MATERIALS.find(x=>x.id==id)||MATERIALS[0];
-  if(S.role==='trainer')return `<button class="btn btn-s glass" data-a="toast" data-msg="Редактор материала откроется в полной версии">${ic('edit',18)}Изменить</button><button class="btn btn-p" data-a="toast" data-msg="Напоминание отправлено 6 бариста">${ic('send',18)}Напомнить</button>`;
-  return m.status==='done'
-    ?`<button class="btn btn-ok" disabled style="opacity:1">${ic('check',18,2.2)}Пройдено</button><button class="btn btn-p" data-a="start" data-id="esp">Пройти тест</button>`
-    :`<button class="btn btn-s glass" data-a="start" data-id="esp">Тест по уроку</button><button class="btn btn-p" data-a="complete" data-id="${m.id}">Отметить пройденным</button>`;
+function lessonActions(id){
+  const m=D.materials.find(x=>x.id===id); if(!m)return '';
+  if(isTrainer())return `<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="mat-del" data-id="${m.id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="mat-edit" data-id="${m.id}">${ic('edit',18)}Изменить</button>`;
+  return done(m.id)?`<button class="btn btn-ok" disabled style="opacity:1">${ic('check',18,2.2)}Урок пройден</button>`:`<button class="btn btn-p" data-a="complete" data-id="${m.id}" ${S.busy?'disabled':''}>Отметить пройденным</button>`;
+}
+
+V.matEdit=()=>{
+  const f=S.form;
+  return `
+<div class="view">
+  <div class="lt md">${f.id?'Изменить материал':'Новый материал'}</div>
+  ${field('Название','title','Например, «Настройка помола»')}
+  <div class="h3">Тема</div>
+  <div class="chips">${D.topics.map(t=>`<button class="chip ${f.topic_id===t.id?'on':''}" data-a="f-set" data-f="topic_id" data-v="${t.id}">${esc(t.name)}</button>`).join('')}<button class="chip add" data-a="topic-new">${ic('plus',15)}Новая тема</button></div>
+  <div class="h3">Формат</div>
+  <div class="seg">${['video','text','pdf'].map(x=>`<button class="${f.format===x?'on':''}" data-a="f-set" data-f="format" data-v="${x}">${FMT_L[x]}</button>`).join('')}</div>
+  ${area('Краткое описание','description','Чему научит урок')}
+  ${f.format==='video'?`${field('Ссылка на видео','video_url','https://youtu.be/… или https://t.me/…','url')}<div class="cap" style="margin:-4px 4px 0">Загрузите видео на YouTube (доступ по ссылке) или в закрытый Telegram-канал и вставьте ссылку.</div>`:''}
+  ${area(f.format==='text'?'Текст урока':'Текст урока (необязательно)','body','Пустая строка начинает новый абзац','tall')}
+  <div class="h3">Файлы: PDF и изображения до 50 МБ</div>
+  <label class="drop" for="file-in">${ic('upload',26)}<b>Выбрать файлы</b><span>Можно несколько сразу</span></label>
+  ${f.files.length?`<div class="group">${f.files.map((x,i)=>`<div class="row"><span class="ib">${ic(x.uploading?'upload':'file',18)}</span><div class="rt"><div class="r1">${esc(x.name)}</div><div class="r2">${x.uploading?'Загрузка…':fmtSize(x.size||0)}</div></div>${x.uploading?'':`<button class="x" data-a="f-rm-file" data-v="${i}" aria-label="Удалить файл">${ic('x',16)}</button>`}</div>`).join('')}</div>`:''}
+  <div class="group">
+    ${tglRow('lock','Обязательный материал','Бариста увидят его в списке обязательных','required')}
+    ${dateRow('cal','Пройти до','due_date')}
+  </div>
+</div>`;
 };
 
+/* news */
 V.news=()=>{
-  const cats=['Все','Компания','Обучение','Точки'];
-  const list=NEWS.filter(n=>S.newsCat==='Все'||n.cat===S.newsCat);
+  const adm=isAdmin();
+  if(!D.news.length)return `<div class="view"><div class="lt">Новости</div>${empty('news','Новостей пока нет',adm?'Опубликуйте первую новость для команды.':'Здесь появятся новости компании.',adm?`<button class="btn btn-p sm" data-a="news-new">${ic('plus',18)}Добавить новость</button>`:'')}</div>`;
+  const cats=['Все',...NEWS_CATS.filter(c=>D.news.some(n=>n.category===c))];
+  const list=D.news.filter(n=>S.newsCat==='Все'||n.category===S.newsCat).slice().sort((a,b)=>(b.pinned-a.pinned)||(new Date(b.created_at)-new Date(a.created_at)));
+  const read=id=>D.reads.some(r=>r.news_id===id&&r.member_id===myId());
   const pin=list.find(n=>n.pinned), rest=list.filter(n=>n!==pin);
+  const img=n=>n.image_path?`<img data-img="${esc(n.image_path)}" alt="">`:ic('news',64,1.2);
   return `
 <div class="view">
   <div class="lt">Новости</div>
-  <div class="chips x">${cats.map(c=>`<button class="chip ${S.newsCat===c?'on':''}" data-a="ncat" data-v="${c}">${c}</button>`).join('')}</div>
-  ${pin?`<article class="ncard" ${tapAttrs('newsitem',`data-id="${pin.id}"`)}>
-    <div class="nimg ${pin.tone}"><span class="pin glass">${ic('pinT',14)}Закреплено</span>${ic(pin.icon,76,1.2)}</div>
-    <div class="nbody"><div class="nmeta">${pin.unread&&!S.ack[pin.id]?'<span class="dot"></span>':''}${pin.cat} · ${pin.time}</div><div class="nttl">${pin.t}</div><div class="nlead">${pin.lead}</div></div>
-  </article>`:''}
-  <div class="group">
-    ${rest.map(n=>`<article class="nrow tap" ${tapAttrs('newsitem',`data-id="${n.id}"`)}><div class="nthumb nimg ${n.tone}">${ic(n.icon,30,1.4)}</div><div class="rt"><div class="nmeta">${n.unread&&!S.ack[n.id]?'<span class="dot"></span>':''}${n.cat} · ${n.time}</div><div class="nttl" style="margin-top:3px">${n.t}</div><div class="nlead" style="margin-top:4px">${n.lead}</div></div></article>`).join('')}
-  </div>
+  ${adm?`<button class="btn btn-p full" data-a="news-new">${ic('plus',20)}Добавить новость</button>`:''}
+  ${cats.length>2?`<div class="chips x">${cats.map(c=>`<button class="chip ${S.newsCat===c?'on':''}" data-a="ncat" data-v="${c}">${c}</button>`).join('')}</div>`:''}
+  ${pin?`<article class="ncard" ${tapAttrs('go',`data-v="newsItem" data-id="${pin.id}"`)}><div class="nimg">${img(pin)}<span class="pin glass">${ic('pinT',14)}Закреплено</span></div><div class="nbody"><div class="nmeta">${!read(pin.id)?'<span class="dot"></span>':''}${esc(pin.category||'Новость')} · ${fmtDate(pin.created_at)}</div><div class="nttl">${esc(pin.title)}</div>${pin.body?`<div class="nlead">${esc(pin.body)}</div>`:''}</div></article>`:''}
+  ${rest.length?`<div class="group">${rest.map(n=>`<article class="nrow" ${tapAttrs('go',`data-v="newsItem" data-id="${n.id}"`)}>${n.image_path?`<div class="nimg" style="width:72px;height:72px;border-radius:16px;flex:none;aspect-ratio:auto"><img data-img="${esc(n.image_path)}" alt=""></div>`:''}<div class="rt"><div class="nmeta">${!read(n.id)?'<span class="dot"></span>':''}${esc(n.category||'Новость')} · ${fmtDate(n.created_at)}</div><div class="nttl" style="margin-top:3px;font-size:15.5px">${esc(n.title)}</div>${n.body?`<div class="nlead" style="margin-top:4px">${esc(n.body)}</div>`:''}</div></article>`).join('')}</div>`:''}
 </div>`;
 };
-
-V.newsitem=(id)=>{
-  const n=NEWS.find(x=>x.id==id)||NEWS[0]; const r=n.rel&&MATERIALS.find(m=>m.id===n.rel);
+V.newsItem=(id)=>{
+  const n=D.news.find(x=>x.id===id);
+  if(!n)return empty('alert','Новость не найдена','Возможно, её удалили.');
+  const readers=D.reads.filter(r=>r.news_id===n.id).length;
   return `
 <div class="view">
-  <div class="nmeta" style="margin:0 4px"><span class="badge blue">${n.cat}</span>${n.date}</div>
-  <div class="l-ttl">${n.t}</div>
-  <div class="media" style="aspect-ratio:16/9"><span style="color:var(--blue-ink)">${ic(n.icon,84,1.2)}</span></div>
-  <div class="prose">${n.body.map(p=>`<p>${p}</p>`).join('')}</div>
-  ${r?`<div class="h2">Связанное обучение</div><div class="group"><div class="row tap" ${tapAttrs('lesson',`data-id="${r.id}"`)}><span class="ib">${ic(TI[r.type],18)}</span><div class="rt"><div class="r1">${r.t}</div><div class="r2">${TL[r.type]} · ${r.dur}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
-  <div class="cap" style="display:flex;gap:6px;align-items:center;margin:4px 4px 0">${ic('eye',16)}<span class="num">${n.views+(S.ack[n.id]?1:0)}</span> просмотров · Ерлан Касымов</div>
+  <div class="nmeta" style="margin:0 4px"><span class="badge blue">${esc(n.category||'Новость')}</span>${fmtDateY(n.created_at)}${n.pinned?`<span class="badge">${ic('pinT',13)}Закреплено</span>`:''}</div>
+  <div class="l-ttl">${esc(n.title)}</div>
+  ${n.image_path?`<div class="media" style="aspect-ratio:16/9"><img data-img="${esc(n.image_path)}" alt=""></div>`:''}
+  ${n.body?`<div class="prose">${n.body.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}
+  ${isAdmin()?`<div class="cap" style="display:flex;gap:6px;align-items:center;margin:4px 4px 0">${ic('eye',16)}Ознакомились: <span class="num">${readers} из ${staffMembers().length}</span></div>`:''}
 </div>`;
 };
-const newsActions=(id)=>S.ack[id]
-  ?`<button class="btn btn-ok glass" disabled style="opacity:1">${ic('check',18,2.2)}Вы ознакомлены · 1 декабря</button>`
-  :`<button class="btn btn-p" data-a="ack" data-id="${id}">Ознакомлен(а)</button>`;
+function newsActions(id){
+  if(isAdmin())return `<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="news-del" data-id="${id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="news-edit" data-id="${id}">${ic('edit',18)}Изменить</button>`;
+  return D.reads.some(r=>r.news_id===id&&r.member_id===myId())
+    ?`<button class="btn btn-ok glass" disabled style="opacity:1">${ic('check',18,2.2)}Вы ознакомлены</button>`
+    :`<button class="btn btn-p" data-a="ack" data-id="${id}" ${S.busy?'disabled':''}>Ознакомлен(а)</button>`;
+}
+V.newsEdit=()=>{
+  const f=S.form;
+  return `
+<div class="view">
+  <div class="lt md">${f.id?'Изменить новость':'Новая новость'}</div>
+  ${field('Заголовок','title','О чём новость')}
+  <div class="h3">Рубрика</div>
+  <div class="chips">${NEWS_CATS.map(c=>`<button class="chip ${f.category===c?'on':''}" data-a="f-set" data-f="category" data-v="${c}">${c}</button>`).join('')}</div>
+  ${area('Текст','body','Пустая строка начинает новый абзац','tall')}
+  <div class="h3">Обложка</div>
+  ${f.image_path?`<div class="media" style="aspect-ratio:16/9"><img data-img="${esc(f.image_path)}" alt=""><button class="x glass" style="position:absolute;right:12px;top:12px;color:var(--ink)" data-a="img-rm" aria-label="Убрать обложку">${ic('x',16)}</button></div>`
+    :f.imgUploading?`<div class="drop"><div class="spin"></div><span>Загрузка…</span></div>`
+    :`<label class="drop" for="img-in">${ic('image',26)}<b>Выбрать изображение</b><span>Необязательно, до 50 МБ</span></label>`}
+  <div class="group">${tglRow('pinT','Закрепить сверху','Новость будет первой в ленте','pinned')}</div>
+</div>`;
+};
 
-V.tests=()=>{
-  const h=TESTS[0];
+/* tests */
+V.tests=()=>isTrainer()?vTestsManage():vTestsBarista();
+function vTestsBarista(){
+  if(!D.tests.length)return `<div class="view"><div class="lt">Аттестация</div>${empty('exam','Тестов пока нет','Когда тренер добавит тест, он появится здесь.')}</div>`;
+  const best=bestAttempts(myId());
+  const my=D.attempts.filter(a=>a.member_id===myId());
   return `
 <div class="view">
   <div class="lt">Аттестация</div>
-  <div class="card hero">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge blue">Обязательная</span><span class="badge">${ic('cal',13)}${h.due}</span></div>
-    <div><div class="assign-ttl" style="font-size:21px">${h.t}</div><div class="r2">${h.sub}</div></div>
-    <div class="facts"><span>${ic('list',16)}6 вопросов</span><span>${ic('clock',16)}${h.min} минут</span><span>${ic('target',16)}проходной ${h.pass}%</span></div>
-    <button class="btn btn-p full" data-a="start" data-id="lvl3">Начать аттестацию</button>
-  </div>
-  <div class="note">${ic('info',16)}<span>Таймер запускается после старта. Вернуться к предыдущему вопросу нельзя. Результат сразу увидит ваш тренер.</span></div>
-  <div class="h2">Доступные тесты</div>
+  <div class="note">${ic('info',16)}<span>Таймер запускается после старта. Вернуться к предыдущему вопросу нельзя. Результат сразу увидит тренер.</span></div>
   <div class="group">
-    ${TESTS.slice(1).map(t=>t.locked
-      ?`<div class="row muted"><span class="ib mute">${ic('lock',18)}</span><div class="rt"><div class="r1">${t.t}</div><div class="r2">${t.sub}</div></div></div>`
-      :`<div class="row tap" ${tapAttrs('start',`data-id="${t.id}"`)}><span class="ib">${ic(t.icon,18)}</span><div class="rt"><div class="r1">${t.t}</div><div class="r2">${t.sub}</div></div>${t.req?'<span class="badge blue">Обязательный</span>':''}<span class="chev">${ic('chevR',18)}</span></div>`).join('')}
+    ${D.tests.map(t=>{const b=best[t.id],n=(t.questions||[]).length;return `<div class="row tap" ${tapAttrs('test-ask',`data-id="${t.id}"`)}><span class="ib ${b&&b.score_pct>=t.pass_pct?'ok':''}">${ic(b&&b.score_pct>=t.pass_pct?'check':'exam',18,b?2:1.7)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${n} ${plural(n,'вопрос','вопроса','вопросов')} · ${t.time_limit_min} мин${t.due_date?' · до '+fmtDate(t.due_date):''}</div></div>${b?scoreBadge(b.score_pct,t.pass_pct):(t.required?'<span class="badge blue">Обязательный</span>':'')}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
   </div>
-  <div class="h2">Пройденные</div>
+  ${my.length?`<div class="h2">История попыток</div><div class="group">${my.slice(0,20).map(a=>{const t=D.tests.find(x=>x.id===a.test_id);return `<div class="row"><span class="ib ${a.score_pct>=(t?t.pass_pct:80)?'ok':'bad'}">${ic(a.score_pct>=(t?t.pass_pct:80)?'check':'x',18,2)}</span><div class="rt"><div class="r1">${esc(t?t.title:'Тест удалён')}</div><div class="r2">${fmtDate(a.created_at)} · ${a.right_count} из ${a.total} · ${fmtSec(a.seconds)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:''}
+</div>`;
+}
+function vTestsManage(){
+  const add=`<button class="btn btn-p full" data-a="test-new">${ic('plus',20)}Создать тест</button>`;
+  if(!D.tests.length)return `<div class="view"><div class="lt">Тесты</div>${empty('exam','Тестов пока нет','Создайте тест: вопросы, варианты ответа, время и проходной балл.',`<button class="btn btn-p sm" data-a="test-new">${ic('plus',18)}Создать тест</button>`)}</div>`;
+  const recent=D.attempts.slice(0,8);
+  return `
+<div class="view">
+  <div class="lt">Тесты</div>
+  ${add}
   <div class="group">
-    ${(S.last?[[S.last.title,'сегодня',S.last.pct]]:[]).concat(DONE_TESTS).map(t=>`<div class="row"><span class="ib ${t[2]>=80?'ok':'bad'}">${ic(t[2]>=80?'check':'x',18,2)}</span><div class="rt"><div class="r1">${t[0]}</div><div class="r2">${t[1]}</div></div>${scoreBadge(t[2])}</div>`).join('')}
+    ${D.tests.map(t=>{const at=D.attempts.filter(a=>a.test_id===t.id);const ppl=new Set(at.map(a=>a.member_id)).size;const avg=at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length):null;return `<div class="row tap" ${tapAttrs('go',`data-v="testResults" data-id="${t.id}"`)}><span class="ib">${ic('exam',18)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${(t.questions||[]).length} вопр. · ${ppl} ${plural(ppl,'сотрудник','сотрудника','сотрудников')} сдавали</div></div>${avg!=null?`<span class="badge num">${avg}%</span>`:''}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
   </div>
+  ${recent.length?`<div class="h2">Последние результаты</div><div class="group">${recent.map(a=>{const t=D.tests.find(x=>x.id===a.test_id),p=memberById(a.member_id);return `<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div><div class="r2">${esc(t?t.title:'')} · ${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:''}
+</div>`;
+}
+V.testResults=(id)=>{
+  const t=D.tests.find(x=>x.id===id);
+  if(!t)return empty('alert','Тест не найден','Возможно, его удалили.');
+  const at=D.attempts.filter(a=>a.test_id===id);
+  const best={}; at.forEach(a=>{if(!best[a.member_id]||a.score_pct>best[a.member_id].score_pct)best[a.member_id]=a});
+  const rows=Object.values(best).sort((a,b)=>b.score_pct-a.score_pct);
+  const passed=rows.filter(a=>a.score_pct>=t.pass_pct).length;
+  const notYet=baristas().filter(b=>!best[b.tg_id]);
+  return `
+<div class="view">
+  <div class="l-ttl">${esc(t.title)}</div>
+  ${t.description?`<div class="prose"><p>${esc(t.description)}</p></div>`:''}
+  <div class="facts" style="margin:0 4px"><span>${ic('text',16)}${(t.questions||[]).length} вопросов</span><span>${ic('clock',16)}${t.time_limit_min} мин</span><span>${ic('target',16)}проходной ${t.pass_pct}%</span>${t.due_date?`<span>${ic('cal',16)}до ${fmtDate(t.due_date)}</span>`:''}</div>
+  <div class="stats"><div class="stat"><b>${rows.length}</b><span>сдавали</span></div><div class="stat"><b>${passed}</b><span>сдали</span></div><div class="stat"><b>${notYet.length}</b><span>ещё не сдавали</span></div></div>
+  <div class="h2">Лучшие результаты</div>
+  ${rows.length?`<div class="group">${rows.map(a=>{const p=memberById(a.member_id);return `<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div><div class="r2">${a.right_count} из ${a.total} · ${fmtSec(a.seconds)} · ${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t.pass_pct)}</div>`}).join('')}</div>`:`<div class="cap" style="margin:0 4px">Пока никто не сдавал этот тест.</div>`}
+  ${notYet.length?`<div class="h2">Ещё не сдавали</div><div class="group">${notYet.map(p=>`<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div></div></div>`).join('')}</div>`:''}
+</div>`;
+};
+const testResultsActions=id=>`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="test-del" data-id="${id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="test-edit" data-id="${id}">${ic('edit',18)}Изменить</button>`;
+
+V.testEdit=()=>{
+  const f=S.form;
+  return `
+<div class="view">
+  <div class="lt md">${f.id?'Изменить тест':'Новый тест'}</div>
+  ${field('Название','title','Например, «Эспрессо: базовый»')}
+  ${area('Описание','description','Что проверяет тест (необязательно)')}
+  <div class="two">${field('Время, минут','time_limit_min','10','number')}${field('Проходной балл, %','pass_pct','80','number')}</div>
+  <div class="group">${tglRow('lock','Обязательный тест','','required')}${dateRow('cal','Сдать до','due_date')}</div>
+  <div class="h2">Вопросы <span class="cap num">${f.questions.length}</span></div>
+  ${f.questions.map((q,qi)=>`
+  <div class="qcard">
+    <div class="qcard-h"><span>Вопрос ${qi+1}</span><button class="x" data-a="q-rm" data-v="${qi}" aria-label="Удалить вопрос">${ic('trash',16)}</button></div>
+    <textarea data-f="questions.${qi}.q" placeholder="Текст вопроса">${esc(q.q)}</textarea>
+    ${q.options.map((o,oi)=>`<div class="optrow"><button class="radio ${q.correct===oi?'on':''}" data-a="q-correct" data-q="${qi}" data-v="${oi}" aria-label="Правильный ответ">${ic('check',15,2.4)}</button><input data-f="questions.${qi}.options.${oi}" value="${esc(o)}" placeholder="Вариант ${'АБВГДЕ'[oi]}">${q.options.length>2?`<button class="x" data-a="opt-rm" data-q="${qi}" data-v="${oi}" aria-label="Удалить вариант">${ic('x',15)}</button>`:''}</div>`).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${q.options.length<6?`<button class="link-btn" data-a="opt-add" data-q="${qi}">${ic('plus',16)}Вариант</button>`:'<span></span>'}<span class="cap">Отметьте правильный ответ</span></div>
+  </div>`).join('')}
+  <button class="btn btn-s full" data-a="q-add">${ic('plus',18)}Добавить вопрос</button>
 </div>`;
 };
 
 V.quiz=()=>{
-  const z=S.quiz, Q=QUESTIONS[z.i], left=Math.max(0,z.limit-(Date.now()-z.start)/1000);
+  const z=S.quiz, Q=z.test.questions[z.i], n=z.test.questions.length, left=Math.max(0,z.limit-(Date.now()-z.start)/1000);
   return `
 <div class="view">
-  <div class="qhead"><b>${z.title}</b><span class="timer ${left<60?'low':''}" id="timer">${ic('clock',16)}<span>${fmt(left)}</span></span></div>
-  <div class="segs">${QUESTIONS.map((_,i)=>`<i class="${i<z.i?'d':i===z.i?'c':''}"></i>`).join('')}</div>
-  <div class="qn num">Вопрос ${z.i+1} из ${QUESTIONS.length}</div>
-  <div class="qt">${Q.q}</div>
-  ${Q.situ?`<div class="situ">${Q.situ}</div>`:''}
-  <div class="opts" role="radiogroup">
-    ${Q.o.map((o,i)=>`<button class="opt ${z.sel===i?'on':''}" role="radio" aria-checked="${z.sel===i}" data-a="pick" data-v="${i}"><span class="l">${'АБВГ'[i]}</span><span>${o}</span></button>`).join('')}
-  </div>
+  <div class="qhead"><b>${esc(z.test.title)}</b><span class="timer ${left<60?'low':''}" id="timer">${ic('clock',16)}<span>${fmtSec(left)}</span></span></div>
+  <div class="segs">${z.test.questions.map((_,i)=>`<i class="${i<z.i?'d':i===z.i?'c':''}"></i>`).join('')}</div>
+  <div class="qn num">Вопрос ${z.i+1} из ${n}</div>
+  <div class="qt">${esc(Q.q)}</div>
+  <div class="opts" role="radiogroup">${Q.options.map((o,i)=>`<button class="opt ${z.sel===i?'on':''}" role="radio" aria-checked="${z.sel===i}" data-a="pick" data-v="${i}"><span class="l">${'АБВГДЕ'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
 </div>`;
 };
-const quizActions=()=>`<button class="btn btn-p" data-a="next" ${S.quiz.sel==null?'disabled':''}>${S.quiz.i===QUESTIONS.length-1?'Завершить аттестацию':'Ответить'}</button>`;
+const quizActions=()=>`<button class="btn btn-p" data-a="next" ${S.quiz.sel==null||S.busy?'disabled':''}>${S.quiz.i===S.quiz.test.questions.length-1?(S.busy?'Отправляем…':'Завершить тест'):'Ответить'}</button>`;
 
 V.result=()=>{
-  const r=S.last, C=2*Math.PI*70, ok=r.pct>=80;
+  const r=S.last, t=r.test, C=2*Math.PI*70, ok=r.score_pct>=r.pass_pct;
   return `
 <div class="view">
   <div class="result">
-    <div class="ring">
-      <svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" fill="none" stroke="var(--blue-soft)" stroke-width="12"/><circle cx="84" cy="84" r="70" fill="none" stroke="${ok?'var(--blue)':'var(--bad)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-r.pct/100)}"/></svg>
-      <div class="ring-c"><b>${r.pct}%</b><span>${r.right} из ${r.total}</span></div>
-    </div>
-    <div class="res-ttl">${ok?'Аттестация пройдена':'Аттестация не пройдена'}</div>
-    <div class="cap" style="max-width:300px">${r.title}. Проходной балл 80%. Результат отправлен тренеру Ерлану Касымову.</div>
+    <div class="ring"><svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" fill="none" stroke="var(--blue-soft)" stroke-width="12"/><circle cx="84" cy="84" r="70" fill="none" stroke="${ok?'var(--blue)':'var(--bad)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-r.score_pct/100)}"/></svg><div class="ring-c"><b>${r.score_pct}%</b><span>${r.right} из ${r.total}</span></div></div>
+    <div class="res-ttl">${ok?'Тест сдан':'Тест не сдан'}</div>
+    <div class="cap" style="max-width:300px">${esc(t.title)}. Проходной балл ${r.pass_pct}%. Результат сохранён и виден тренеру.</div>
   </div>
-  <div class="stats">
-    <div class="stat"><b>${r.right}/${r.total}</b><span>верных ответов</span></div>
-    <div class="stat"><b>${fmt(r.secs)}</b><span>затрачено времени</span></div>
-    <div class="stat"><b>1/3</b><span>попытка</span></div>
-  </div>
+  <div class="stats"><div class="stat"><b>${r.right}/${r.total}</b><span>верных ответов</span></div><div class="stat"><b>${fmtSec(r.seconds)}</b><span>затрачено</span></div><div class="stat"><b>${r.pass_pct}%</b><span>проходной балл</span></div></div>
   <div class="h2">Разбор ответов</div>
-  <div class="group">
-    ${QUESTIONS.map((q,i)=>{const a=r.answers[i], good=a===q.c;return `<div class="row"><span class="ib ${good?'ok':'bad'}">${ic(good?'check':'x',18,2)}</span><div class="rt"><div class="r1">${q.situ?'Пролив 17 секунд: что делать?':q.q}</div><div class="r2">${a==null?'Нет ответа':'Ваш ответ: '+q.o[a]}${good?'':' · Верно: '+q.o[q.c]}</div></div></div>`}).join('')}
-  </div>
+  <div class="group">${t.questions.map((q,i)=>{const a=r.answers[i],k=r.key[i],good=a!=null&&a===k;return `<div class="row"><span class="ib ${good?'ok':'bad'}">${ic(good?'check':'x',18,2)}</span><div class="rt"><div class="r1">${esc(q.q)}</div><div class="r2">${a==null?'Нет ответа':'Ваш ответ: '+esc(q.options[a])}${good||k==null?'':' · Верно: '+esc(q.options[k])}</div></div></div>`}).join('')}</div>
 </div>`;
 };
-const resultActions=()=>`<button class="btn btn-s glass" data-a="start" data-id="${S.last.id}">${ic('refresh',18)}Ещё раз</button><button class="btn btn-p" data-a="totests">К аттестациям</button>`;
+const resultActions=()=>`<button class="btn btn-s glass" data-a="test-ask" data-id="${S.last.test.id}">${ic('refresh',18)}Ещё раз</button><button class="btn btn-p" data-a="totests">К тестам</button>`;
 
-/* trainer */
-const pubCount=()=>MATERIALS.filter(m=>m.mine).length;
-V.tlearn=()=>{
-  const mine=MATERIALS.filter(m=>m.mine).concat(MATERIALS.filter(m=>!m.mine).slice(0,7));
+/* team (admin) */
+V.team=()=>{
+  const req=D.members.filter(m=>m.role==='pending');
+  const seg=`<div class="seg"><button class="${S.teamSeg==='req'?'on':''}" data-a="team-seg" data-v="req">Заявки${req.length?' · '+req.length:''}</button><button class="${S.teamSeg==='people'?'on':''}" data-a="team-seg" data-v="people">Сотрудники</button><button class="${S.teamSeg==='loc'?'on':''}" data-a="team-seg" data-v="loc">Кофейни</button></div>`;
+  let body='';
+  if(S.teamSeg==='req'){
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${m.username?'@'+esc(m.username)+' · ':''}${fmtDate(m.created_at)}</div></div><div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+      :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Когда они откроют приложение, заявка появится здесь.');
+  }else if(S.teamSeg==='people'){
+    const groups=[['admin','Администраторы'],['trainer','Тренеры'],['barista','Бариста'],['blocked','Доступ закрыт']];
+    const has=groups.some(([r])=>D.members.some(m=>m.role===r));
+    body=has?groups.map(([r,l])=>{const list=D.members.filter(m=>m.role===r);return list.length?`<div class="h2">${l} <span class="cap num">${list.length}</span></div><div class="group">${list.map(m=>{const loc=D.locations.find(x=>x.id===m.location_id);return `<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[m.position,m.level,loc&&loc.name].filter(Boolean).map(esc).join(' · ')||(m.username?'@'+esc(m.username):'Профиль не заполнен')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}).join(''):empty('users','Сотрудников пока нет','');
+  }else{
+    body=`<button class="btn btn-p full" data-a="loc-new">${ic('plus',20)}Добавить кофейню</button>`+(D.locations.length?`<div class="group">${D.locations.map(l=>{const n=D.members.filter(m=>m.location_id===l.id&&m.role!=='blocked').length;return `<div class="row tap" ${tapAttrs('loc-edit',`data-id="${l.id}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div><div class="r2">${l.address?esc(l.address)+' · ':''}${n} ${plural(n,'сотрудник','сотрудника','сотрудников')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('store','Кофеен пока нет','Добавьте точки сети, чтобы указывать их в профилях сотрудников.'));
+  }
+  return `<div class="view"><div class="lt">Команда</div>${seg}${body}</div>`;
+};
+V.person=()=>{
+  const f=S.form, m=memberById(f.tg_id);
+  const dn=D.progress.filter(p=>p.member_id===f.tg_id).length, at=Object.values(bestAttempts(f.tg_id));
   return `
 <div class="view">
-  <div class="lt">Обучение</div>
-  <div class="sub">Режим тренера · 3 кофейни</div>
-  <button class="btn btn-p full" data-a="go" data-v="upload">${ic('upload',20)}Загрузить материал</button>
-  <div class="stats">
-    <div class="stat"><b>${24+pubCount()}</b><span>опубликовано</span></div>
-    <div class="stat"><b>2</b><span>черновика</span></div>
-    <div class="stat"><b>78%</b><span>среднее прохождение</span></div>
-  </div>
-  <div class="h2">Черновики</div>
-  <div class="group">
-    <div class="row tap" ${tapAttrs('go','data-v="upload"')}><span class="ib mute">${ic('video',18)}</span><div class="rt"><div class="r1">${esc(S.up.title||'Без названия')}</div><div class="r2">${TL[S.up.format]} · ${topicOf(S.up.topic).name} · изменён сегодня</div></div><span class="badge">Черновик</span></div>
-    <div class="row tap" ${tapAttrs('toast','data-msg="Черновик откроется в редакторе"')}><span class="ib mute">${ic('file',18)}</span><div class="rt"><div class="r1">Кассовая дисциплина</div><div class="r2">PDF · Сервис · изменён 27 ноября</div></div><span class="badge">Черновик</span></div>
-  </div>
-  <div class="h2">Опубликованные</div>
-  <div class="group">
-    ${mine.map(m=>`<div class="row tap" ${tapAttrs('lesson',`data-id="${m.id}"`)}><span class="ib">${ic(TI[m.type],18)}</span><div class="rt"><div class="r1">${esc(m.t)}</div><div class="r2">${TL[m.type]} · ${topicOf(m.topic).name} · ${m.views} ${plural(m.views,'просмотр','просмотра','просмотров')}</div><div class="bar thin" style="margin-top:7px"><i style="width:${m.compl}%"></i></div></div><span class="badge num ${m.mine?'blue':''}">${m.mine?'Новый':m.compl+'%'}</span></div>`).join('')}
-  </div>
+  <div class="phead">${avatar(m)}<div class="pname">${esc(fullName(m))}</div><div class="prole">${m&&m.username?'@'+esc(m.username):'Telegram ID '+esc(f.tg_id)}</div></div>
+  <div class="stats"><div class="stat"><b>${dn}</b><span>уроков пройдено</span></div><div class="stat"><b>${at.length}</b><span>тестов сдавал</span></div><div class="stat"><b>${at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length)+'%':'—'}</b><span>средний балл</span></div></div>
+  <div class="h3">Роль</div>
+  <div class="seg">${['barista','trainer','admin','blocked'].map(r=>`<button class="${f.role===r?'on':''}" data-a="f-set" data-f="role" data-v="${r}">${{barista:'Бариста',trainer:'Тренер',admin:'Админ',blocked:'Закрыт'}[r]}</button>`).join('')}</div>
+  ${field('Должность','position','Например, старший бариста')}
+  ${field('Уровень','level','Например, 2 уровень')}
+  ${field('Телефон','phone','+7 …','tel')}
+  <div class="group">${dateRow('cal','Дата начала работы','hired_at')}</div>
+  <div class="h3">Кофейня</div>
+  ${D.locations.length?`<div class="chips">${D.locations.map(l=>`<button class="chip ${f.location_id===l.id?'on':''}" data-a="f-set" data-f="location_id" data-v="${l.id}">${ic('pin',15)}${esc(l.name)}</button>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Сначала добавьте кофейни во вкладке «Кофейни».</div>`}
 </div>`;
 };
-
-V.upload=()=>{
-  const u=S.up, levels=['Все бариста','Стажёры','Уровень 1','Уровень 2','Уровень 3'], points=['Абая, 52','Достык, 10','Сатпаева, 3'];
-  const fIcon={video:'video',pdf:'file',image:'image'};
-  return `
+V.locEdit=()=>`
 <div class="view">
-  <div class="lt md">Новый материал</div>
-  <label class="field"><span class="fl">Название</span><input id="u-title" value="${esc(u.title)}" placeholder="Например, «Настройка помола»"></label>
-  <div class="h3">Тема</div>
-  <div class="chips">${TOPICS.map(t=>`<button class="chip ${u.topic===t.id?'on':''}" data-a="u-topic" data-v="${t.id}">${ic(t.icon,15)}${t.name}</button>`).join('')}</div>
-  <div class="h3">Формат</div>
-  <div class="seg">${['video','text','pdf'].map(f=>`<button class="${u.format===f?'on':''}" data-a="u-format" data-v="${f}">${TL[f]}</button>`).join('')}</div>
-  <label class="field"><span class="fl">Описание</span><textarea id="u-desc" placeholder="Коротко: чему научит урок">${esc(u.desc)}</textarea></label>
-  <div class="h3">Файлы и видео</div>
-  <label class="drop" for="u-file">${ic('upload',26)}<b>Выбрать файлы</b><span>Видео MP4, PDF или изображения, до 2 ГБ</span></label>
-  <input type="file" id="u-file" multiple hidden accept="video/*,application/pdf,image/*">
-  ${u.files.length?`<div class="group">${u.files.map((f,i)=>`<div class="row"><span class="ib">${ic(fIcon[f.k]||'file',18)}</span><div class="fup"><div class="r1">${esc(f.n)}</div><div class="bar thin"><i style="width:${f.p}%"></i></div><div class="r2" style="margin:0">${f.s} · ${f.p<100?'загрузка '+f.p+'%':'загружено'}</div></div><button class="x" data-a="u-rm" data-v="${i}" aria-label="Удалить файл">${ic('x',16)}</button></div>`).join('')}</div>`:''}
-  <div class="h3">Кому назначить</div>
-  <div class="chips">${levels.map(l=>`<button class="chip ${u.levels.includes(l)?'on':''}" data-a="u-level" data-v="${l}">${l}</button>`).join('')}</div>
-  <div class="h3">Кофейни</div>
-  <div class="chips">${points.map(p=>`<button class="chip ${u.points.includes(p)?'on':''}" data-a="u-point" data-v="${p}">${ic('pin',15)}${p}</button>`).join('')}</div>
-  <div class="reach">${ic('users',16)}<span>Получат <b class="num">${reach()}</b> ${plural(reach(),'бариста','бариста','бариста')}</span></div>
-  <div class="group">
-    <div class="row"><span class="ib">${ic('cal',18)}</span><div class="rt"><div class="r1">Пройти до</div></div><input class="date-in" type="date" id="u-due" value="${u.due}"></div>
-    <div class="row"><span class="ib">${ic('lock',18)}</span><div class="rt"><div class="r1">Обязательный материал</div><div class="r2">Учитывается в пути к уровню</div></div><button class="tgl ${u.req?'on':''}" data-a="u-tgl" data-v="req" role="switch" aria-checked="${u.req}" aria-label="Обязательный материал"></button></div>
-    <div class="row"><span class="ib">${ic('exam',18)}</span><div class="rt"><div class="r1">Тест после урока</div><div class="r2">6 вопросов по материалу</div></div><button class="tgl ${u.test?'on':''}" data-a="u-tgl" data-v="test" role="switch" aria-checked="${u.test}" aria-label="Тест после урока"></button></div>
-    <div class="row"><span class="ib">${ic('send',18)}</span><div class="rt"><div class="r1">Уведомить в Telegram</div><div class="r2">Сообщение от бота академии</div></div><button class="tgl ${u.notify?'on':''}" data-a="u-tgl" data-v="notify" role="switch" aria-checked="${u.notify}" aria-label="Уведомить в Telegram"></button></div>
-  </div>
+  <div class="lt md">${S.form.id?'Кофейня':'Новая кофейня'}</div>
+  ${field('Название','name','Например, «Абая»')}
+  ${field('Адрес','address','Улица, дом')}
 </div>`;
-};
-const uploadActions=()=>`<button class="btn btn-s glass" data-a="draft">Черновик</button><button class="btn btn-p" data-a="publish">Опубликовать</button>`;
-
-V.ttests=()=>`
-<div class="view">
-  <div class="lt">Аттестация</div>
-  <div class="sub">Результаты команды</div>
-  <div class="stats">
-    <div class="stat"><b>14/18</b><span>сдали в ноябре</span></div>
-    <div class="stat"><b>87%</b><span>средний балл</span></div>
-    <div class="stat"><b>2</b><span>на пересдачу</span></div>
-  </div>
-  <div class="card hero">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge blue">Идёт сейчас</span><span class="cap">${ic('cal',14)} до 12 декабря</span></div>
-    <div><div class="assign-ttl">Аттестация на 3 уровень</div><div class="r2">Назначена 5 бариста второго уровня</div></div>
-    <div style="display:flex;align-items:center;gap:12px"><div class="bar" style="flex:1"><i style="width:40%"></i></div><span class="cap num">2 из 5</span></div>
-    <div style="display:flex;gap:10px"><button class="btn btn-s sm" style="flex:1" data-a="toast" data-msg="Напоминание отправлено 3 бариста">Напомнить</button><button class="btn btn-s sm" style="flex:1" data-a="toast" data-msg="Конструктор тестов появится в следующей версии макета">${ic('plus',16)}Новый тест</button></div>
-  </div>
-  <div class="h2">Последние результаты</div>
-  <div class="group">
-    ${TEAM_RESULTS.map(r=>`<div class="row"><div class="ava s">${r[1]}</div><div class="rt"><div class="r1">${r[0]}</div><div class="r2">${r[2]} · ${r[4]}</div></div>${scoreBadge(r[3])}</div>`).join('')}
-  </div>
-  <div class="h2">Вопросы с ошибками</div>
-  <div class="group">
-    <div class="row plain"><div class="rt"><div class="r1">Температура молока для флэт уайта</div><div class="r2">Ошибаются 38% бариста</div></div><span class="badge bad num">38%</span></div>
-    <div class="row plain"><div class="rt"><div class="r1">Коррекция помола при быстром проливе</div><div class="r2">Ошибаются 24% бариста</div></div><span class="badge bad num">24%</span></div>
-  </div>
-</div>`;
+const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="${del}" ${delId!=null?`data-id="${delId}"`:''} aria-label="Удалить">${ic('trash',20)}</button>`:''}<button class="btn btn-p" data-a="${save}" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Сохранить'}</button>`;
 
 /* ---------- render ---------- */
-const NO_TABS=['quiz','result','upload','lesson','newsitem'];
-function render(){
-  const v=cur(); const name=v.name;
-  // telegram header
-  const isRoot=S.stack.length===0;
-  document.getElementById('tg').innerHTML=`
-    <button class="tg-btn glass" data-a="${name==='quiz'?'quitask':isRoot?'close':'back'}">${isRoot||name==='quiz'?ic('x',18,2):ic('chevL',20,2)}${isRoot||name==='quiz'?'Закрыть':'Назад'}</button>
-    <div class="tg-title"><b>Академия бариста</b><span>мини-приложение</span></div>
-    <button class="tg-more glass" data-a="toast" data-msg="Меню Telegram: настройки, поделиться, обновить" aria-label="Ещё">${ic('more',20,2)}</button>`;
-  // content
-  const sc=document.getElementById('scroll');
-  sc.innerHTML=V[name](v.p);
-  if(navFlag){sc.scrollTop=0;navFlag=false}
-  // tabbar / actions
-  const tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
-  const hideTabs=NO_TABS.includes(name);
-  tb.hidden=hideTabs;
-  const tabs=[['profile','user','Профиль'],['learn','book','Обучение'],['news','news','Новости'],['tests','exam','Аттестация']];
-  tb.innerHTML=tabs.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-current="${S.tab===t[0]}">${ic(t[1],24,S.tab===t[0]?1.9:1.6)}<span>${t[2]}</span></button>`).join('');
-  const acts={lesson:()=>lessonActions(v.p),newsitem:()=>newsActions(v.p),quiz:quizActions,result:resultActions,upload:uploadActions};
-  ab.hidden=!acts[name]; ab.innerHTML=acts[name]?acts[name]():'';
-  renderIndex();
-  bindInputs(name);
-}
-
-function bindInputs(name){
-  if(name==='learn'){
-    const q=document.getElementById('q');
-    q.addEventListener('input',()=>{S.q=q.value;filterList()});
-    filterList();
-  }
-  if(name==='upload'){
-    const t=document.getElementById('u-title'), d=document.getElementById('u-desc'), due=document.getElementById('u-due'), f=document.getElementById('u-file');
-    t.addEventListener('input',()=>S.up.title=t.value);
-    d.addEventListener('input',()=>S.up.desc=d.value);
-    due.addEventListener('change',()=>S.up.due=due.value);
-    f.addEventListener('change',()=>{
-      [...f.files].forEach(file=>{
-        const mb=file.size/1048576, k=/video/.test(file.type)?'video':/image/.test(file.type)?'image':'pdf';
-        const item={n:file.name,s:mb>=1?mb.toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(file.size/1024))+' КБ',k,p:12};
-        S.up.files.push(item); simulateUpload(item);
-      });
-      render();
-    });
-  }
-}
-function filterList(){
-  const q=S.q.trim().toLowerCase();
-  document.querySelectorAll('#mlist .row').forEach(r=>r.hidden=q&&!r.dataset.s.includes(q));
-}
-function simulateUpload(item){
-  const step=()=>{item.p=Math.min(100,item.p+22); if(cur().name==='upload')render(); if(item.p<100)setTimeout(step,350)};
-  setTimeout(step,350);
-}
-
-/* ---------- index panel ---------- */
-const JUMPS={
-  b:[['Профиль','user',{role:'barista',tab:'profile'}],['Каталог обучения','book',{role:'barista',tab:'learn'}],['Карточка урока','play',{role:'barista',tab:'learn',stack:[{name:'lesson',p:1}]}],['Лента новостей','news',{role:'barista',tab:'news'}],['Карточка новости','file',{role:'barista',tab:'news',stack:[{name:'newsitem',p:1}]}],['Список тестов','exam',{role:'barista',tab:'tests'}],['Вопрос теста','clock',{role:'barista',tab:'tests',quiz:'lvl3'}],['Результат','award',{role:'barista',tab:'tests',result:true}]],
-  t:[['Профиль тренера','user',{role:'trainer',tab:'profile'}],['Мои материалы','book',{role:'trainer',tab:'learn'}],['Загрузка материала','upload',{role:'trainer',tab:'learn',stack:[{name:'upload'}]}],['Результаты команды','chart',{role:'trainer',tab:'tests'}]]
+const TABS=()=>{
+  const t=[['profile','user','Профиль'],['learn','book','Обучение'],['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
+  if(isAdmin())t.push(['team','users','Команда']);
+  return t;
 };
-function jumpKey(j){return JSON.stringify(j)}
-function curKey(){
-  const v=cur(), o={role:S.role,tab:S.tab};
-  if(v.name==='quiz')o.quiz='lvl3'; else if(v.name==='result')o.result=true; else if(S.stack.length)o.stack=[S.stack[S.stack.length-1].p!=null?{name:v.name,p:v.p}:{name:v.name}];
-  return o;
-}
-function isActive(j){
-  const c=curKey();
-  if(j.role!==c.role||j.tab!==c.tab)return false;
-  if(j.quiz)return !!c.quiz; if(j.result)return !!c.result;
-  if(j.stack)return !!c.stack&&c.stack[0].name===j.stack[0].name;
-  return !c.stack&&!c.quiz&&!c.result;
-}
-function renderIndex(){
-  document.getElementById('idxRole').innerHTML=roleSeg();
-  ['b','t'].forEach(k=>{
-    document.getElementById(k==='b'?'idxB':'idxT').innerHTML=JUMPS[k].map((j,i)=>`<button class="${isActive(j[2])?'on':''}" data-a="jump" data-k="${k}" data-i="${i}">${ic(j[1],17)}${j[0]}</button>`).join('');
+const NO_TABS=['lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
+function render(){
+  const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
+  if(S.gate){
+    sc.innerHTML=vGate(); tb.hidden=true; ab.hidden=true;
+    if(IN_TG)tgTry(()=>{TG.BackButton.hide();TG.disableClosingConfirmation()});
+    return;
+  }
+  const v=cur();
+  sc.innerHTML=V[v.name](v.p);
+  if(navFlag){sc.scrollTop=0;navFlag=false}
+  tb.hidden=NO_TABS.includes(v.name);
+  const tabs=TABS(), pend=D.members.filter(m=>m.role==='pending').length;
+  tb.style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
+  tb.innerHTML=tabs.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-current="${S.tab===t[0]}">${ic(t[1],24,S.tab===t[0]?1.9:1.6)}<span>${t[2]}</span>${t[0]==='team'&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('');
+  renderActions();
+  bindAfter(v.name);
+  loadImages();
+  if(IN_TG)tgTry(()=>{
+    S.stack.length?TG.BackButton.show():TG.BackButton.hide();
+    v.name==='quiz'?TG.enableClosingConfirmation():TG.disableClosingConfirmation();
   });
 }
-function doJump(j){
-  stopTimer(); S.role=j.role; S.tab=j.tab; S.stack=j.stack?JSON.parse(JSON.stringify(j.stack)):[];
-  if(j.quiz){startQuiz(j.quiz);return}
-  if(j.result){
-    if(!S.last)S.last={id:'lvl3',title:'Аттестация на 3 уровень',answers:[1,2,1,0,1,1],right:5,total:6,pct:83,secs:192};
-    S.stack=[{name:'result'}];
-  }
-  navFlag=true; render();
+function renderActions(){
+  const ab=document.getElementById('actionbar'); if(S.gate){ab.hidden=true;return}
+  const v=cur();
+  const acts={
+    lesson:()=>lessonActions(v.p), newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
+    testResults:()=>testResultsActions(v.p),
+    matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
+    person:()=>saveCancel('person-save'), locEdit:()=>saveCancel('loc-save',S.form&&S.form.id?'loc-del':null)
+  };
+  ab.hidden=!acts[v.name]; ab.innerHTML=acts[v.name]?acts[v.name]():'';
+}
+function bindAfter(name){
+  if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
+}
+function filterList(){const q=S.q.trim().toLowerCase();document.querySelectorAll('#mlist .row').forEach(r=>r.hidden=!!q&&!r.dataset.s.includes(q))}
+function loadImages(){
+  document.querySelectorAll('img[data-img]').forEach(async img=>{
+    const p=img.dataset.img;
+    try{ if(!imgCache[p])imgCache[p]=await db.fileUrl(p); img.src=imgCache[p] }catch(e){}
+  });
 }
 
 /* ---------- quiz ---------- */
 function startQuiz(id){
-  const t=TESTS.find(x=>x.id===id)||TESTS[0];
-  stopTimer();
-  S.tab='tests';
-  S.quiz={id:t.id,title:t.t,i:0,sel:null,answers:[],start:Date.now(),limit:(t.min||5)*60};
-  S.stack=[{name:'quiz'}]; navFlag=true; render();
+  const t=D.tests.find(x=>x.id===id); if(!t)return;
+  if(!(t.questions||[]).length){toast('В тесте пока нет вопросов',true);return}
+  stopTimer(); sheet('');
+  S.quiz={test:t,i:0,sel:null,answers:[],start:Date.now(),limit:t.time_limit_min*60};
+  S.tab='tests'; S.stack=[{name:'quiz'}]; navFlag=true; render();
   timerId=setInterval(()=>{
-    const el=document.getElementById('timer'); if(!el||!S.quiz)return;
+    const el=document.getElementById('timer'); if(!S.quiz)return;
     const left=Math.max(0,S.quiz.limit-(Date.now()-S.quiz.start)/1000);
-    el.querySelector('span').textContent=fmt(left); el.classList.toggle('low',left<60);
-    if(left<=0)finishQuiz();
+    if(el){el.querySelector('span').textContent=fmtSec(left);el.classList.toggle('low',left<60)}
+    if(left<=0){stopTimer();finishQuiz(true)}
   },500);
 }
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-function finishQuiz(){
-  const z=S.quiz; stopTimer();
-  const right=z.answers.filter((a,i)=>a===QUESTIONS[i].c).length;
-  S.last={id:z.id,title:z.title,answers:z.answers,right,total:QUESTIONS.length,pct:Math.round(right/QUESTIONS.length*100),secs:Math.round((Date.now()-z.start)/1000)};
-  S.quiz=null; S.stack=[{name:'result'}]; navFlag=true; render();
+async function finishQuiz(timeout){
+  const z=S.quiz; if(!z||S.busy)return; stopTimer();
+  const answers=z.test.questions.map((_,i)=>z.answers[i]??null);
+  const seconds=Math.round((Date.now()-z.start)/1000);
+  S.busy=true; renderActions();
+  try{
+    const res=await db.rpc('submit_attempt',{p_test:z.test.id,p_answers:answers,p_seconds:seconds});
+    S.last={test:z.test,answers,seconds,right:res.right,total:res.total,score_pct:res.score_pct,pass_pct:res.pass_pct,key:res.key||[]};
+    S.quiz=null; S.stack=[{name:'result'}]; navFlag=true;
+    try{await loadAll()}catch(e){}
+    haptic('note',S.last.score_pct>=S.last.pass_pct?'success':'error');
+    if(timeout)toast('Время вышло, ответы отправлены');
+  }catch(e){ toast('Не удалось отправить ответы: '+errMsg(e),true) }
+  finally{S.busy=false; render()}
 }
 
 /* ---------- toast & sheet ---------- */
-function toast(msg){
+function toast(msg,err){
   const t=document.getElementById('toast');
-  t.innerHTML=`${ic('checkC',18)}<span>${msg}</span>`; t.classList.add('show');
-  clearTimeout(toastId); toastId=setTimeout(()=>t.classList.remove('show'),2400);
+  t.className='toast glass'+(err?' err':''); t.innerHTML=`${ic(err?'alert':'checkC',18)}<span>${esc(msg)}</span>`;
+  requestAnimationFrame(()=>t.classList.add('show'));
+  clearTimeout(toastId); toastId=setTimeout(()=>t.classList.remove('show'),err?4200:2400);
 }
-function sheet(html){const s=document.getElementById('sheet'); s.innerHTML=html; s.hidden=!html}
+function sheet(html){const s=document.getElementById('sheet'); s.innerHTML=html?`<div class="sheet glass">${html}</div>`:''; s.hidden=!html}
+const confirmSheet=(title,text,yesAct,id,yesLabel='Удалить')=>sheet(`<h3>${title}</h3><p>${text}</p><button class="btn btn-danger full" data-a="${yesAct}" ${id!=null?`data-id="${id}"`:''}>${yesLabel}</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`);
+
+/* ---------- forms ---------- */
+function openForm(view,form){S.form=form;S.stack.push({name:view});navFlag=true}
+const blankQ=()=>({q:'',options:['',''],correct:null});
+
+async function uploadFiles(files,onDone){
+  for(const file of files){
+    if(file.size>MAX_FILE){toast(`«${file.name}» больше 50 МБ. Видео добавляйте ссылкой.`,true);continue}
+    const item={name:file.name,size:file.size,uploading:true}; S.form.files.push(item); render();
+    try{ Object.assign(item,await db.upload(file)); item.uploading=false; S.form.newFiles=(S.form.newFiles||[]).concat(item.path) }
+    catch(e){ S.form.files.splice(S.form.files.indexOf(item),1); toast('Не удалось загрузить файл: '+errMsg(e),true) }
+    render();
+  }
+  onDone&&onDone();
+}
 
 /* ---------- actions ---------- */
-function act(a,d){
+const SEL_ACTS=['pick','topic','ncat','f-set','f-tgl','tab','team-seg','q-correct'];
+async function act(a,d){
+  if(SEL_ACTS.includes(a))haptic('sel');
+  else if(['next','go','test-ask','person','loc-edit','mat-new','news-new','test-new'].includes(a))haptic('imp','light');
+  const f=S.form;
   switch(a){
+    case 'reload': location.reload(); return;
+    case 'retry': boot(); return;
     case 'tab': stopTimer(); S.quiz=null; S.tab=d.v; S.stack=[]; navFlag=true; break;
-    case 'role': stopTimer(); S.quiz=null; S.role=d.v; S.stack=[]; navFlag=true; toast(d.v==='trainer'?'Режим тренера: загрузка материалов и результаты команды':'Режим бариста'); break;
-    case 'go': S.stack.push({name:d.v}); navFlag=true; break;
-    case 'back': S.stack.pop(); navFlag=true; break;
-    case 'close': toast('В Telegram эта кнопка закрывает мини-приложение'); return;
-    case 'lesson': S.stack.push({name:'lesson',p:+d.id}); navFlag=true; break;
-    case 'newsitem': S.stack.push({name:'newsitem',p:+d.id}); navFlag=true; break;
+    case 'back': back(); return;
+    case 'go': S.stack.push({name:d.v,p:d.id}); navFlag=true; break;
     case 'topic': S.topic=d.v&&S.topic!==d.v?d.v:null; break;
     case 'ncat': S.newsCat=d.v; break;
-    case 'ack': S.ack[d.id]=true; toast('Отметка об ознакомлении отправлена'); break;
-    case 'complete': {const m=MATERIALS.find(x=>x.id==d.id); m.status='done'; toast('Урок отмечен как пройденный'); break}
-    case 'start': if(TESTS.find(t=>t.id===d.id&&t.locked))return; startQuiz(d.id); return;
+    case 'open-url': openUrl(d.url); return;
+    case 'open-file': try{openUrl(await db.fileUrl(d.path))}catch(e){toast('Не удалось открыть файл',true)} return;
+    case 'sheetclose': sheet(''); return;
+
+    /* form generic */
+    case 'f-set': setPath(f,d.f,d.v); break;
+    case 'f-tgl': setPath(f,d.f,!getPath(f,d.f)); break;
+    case 'f-clear': setPath(f,d.f,''); break;
+
+    /* learn */
+    case 'complete': return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
+    case 'mat-new': openForm('matEdit',{id:null,title:'',topic_id:D.topics[0]?D.topics[0].id:null,format:'video',description:'',video_url:'',body:'',files:[],required:false,due_date:''}); break;
+    case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); openForm('matEdit',{...m,files:(m.files||[]).map(x=>({...x})),description:m.description||'',video_url:m.video_url||'',body:m.body||'',due_date:m.due_date||'',removed:[]}); break}
+    case 'topic-new': sheet(`<h3>Новая тема</h3><label class="field"><span class="fl">Название темы</span><input id="topic-in" placeholder="Например, «Эспрессо»"></label><button class="btn btn-p full" data-a="topic-add">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); setTimeout(()=>{const i=document.getElementById('topic-in');i&&i.focus()},50); return;
+    case 'topic-add': {
+      const name=(document.getElementById('topic-in').value||'').trim(); if(!name){toast('Введите название темы',true);return}
+      const ex=D.topics.find(t=>t.name.toLowerCase()===name.toLowerCase());
+      if(ex){f.topic_id=ex.id;sheet('');break}
+      sheet('');
+      return run(async()=>{const t=await db.insert('topics',{name});D.topics.push(t);D.topics.sort((x,y)=>x.name.localeCompare(y.name,'ru'));f.topic_id=t.id},'Тема добавлена');
+    }
+    case 'f-rm-file': {const [x]=f.files.splice(+d.v,1); if(x&&x.path)(f.removed=f.removed||[]).push(x.path); break}
+    case 'mat-save': {
+      if(!f.title.trim()){toast('Добавьте название',true);return}
+      if(f.files.some(x=>x.uploading)){toast('Дождитесь окончания загрузки файлов',true);return}
+      if(f.format==='video'&&f.video_url&&!/^https?:\/\//i.test(f.video_url.trim())){toast('Ссылка на видео должна начинаться с https://',true);return}
+      const row={title:f.title.trim(),topic_id:f.topic_id||null,format:f.format,description:f.description.trim()||null,video_url:f.format==='video'?(f.video_url.trim()||null):null,body:f.body.trim()||null,files:f.files.map(x=>({name:x.name,path:x.path,size:x.size})),required:!!f.required,due_date:f.due_date||null,updated_at:new Date().toISOString()};
+      return run(async()=>{
+        if(f.id)await db.update('materials',{id:f.id},row); else await db.insert('materials',{...row,created_by:myId()});
+        if(f.removed&&f.removed.length)await db.removeFiles(f.removed).catch(()=>{});
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
+      },f.id?'Материал сохранён':'Материал опубликован');
+    }
+    case 'mat-del': confirmSheet('Удалить материал?','Материал и отметки о прохождении удалятся без возможности восстановления.','mat-del-yes',d.id); return;
+    case 'mat-del-yes': {sheet(''); const m=D.materials.find(x=>x.id===d.id); return run(async()=>{await db.remove('materials',{id:d.id}); if(m&&m.files)await db.removeFiles(m.files.map(x=>x.path)).catch(()=>{}); await loadAll(); S.stack=[]; navFlag=true},'Материал удалён')}
+
+    /* news */
+    case 'ack': return run(async()=>{try{await db.insert('news_reads',{member_id:myId(),news_id:d.id})}catch(e){if(!String(e.code||'').includes('23505'))throw e} await loadAll()},'Отметка отправлена');
+    case 'news-new': openForm('newsEdit',{id:null,title:'',category:NEWS_CATS[0],body:'',image_path:null,pinned:false}); break;
+    case 'news-edit': {const n=D.news.find(x=>x.id===d.id); openForm('newsEdit',{...n,body:n.body||'',category:n.category||NEWS_CATS[0],origImage:n.image_path}); break}
+    case 'img-rm': if(f.image_path&&f.image_path!==f.origImage)db.removeFiles([f.image_path]).catch(()=>{}); f.image_path=null; break;
+    case 'news-save': {
+      if(!f.title.trim()){toast('Добавьте заголовок',true);return}
+      if(f.imgUploading){toast('Дождитесь загрузки изображения',true);return}
+      const row={title:f.title.trim(),category:f.category,body:f.body.trim()||null,image_path:f.image_path||null,pinned:!!f.pinned};
+      const old=f.id&&D.news.find(x=>x.id===f.id);
+      return run(async()=>{
+        if(f.id)await db.update('news',{id:f.id},row); else await db.insert('news',{...row,created_by:myId()});
+        if(old&&old.image_path&&old.image_path!==row.image_path)await db.removeFiles([old.image_path]).catch(()=>{});
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
+      },f.id?'Новость сохранена':'Новость опубликована');
+    }
+    case 'news-del': confirmSheet('Удалить новость?','Новость исчезнет из ленты у всех сотрудников.','news-del-yes',d.id); return;
+    case 'news-del-yes': {sheet(''); const n=D.news.find(x=>x.id===d.id); return run(async()=>{await db.remove('news',{id:d.id}); if(n&&n.image_path)await db.removeFiles([n.image_path]).catch(()=>{}); await loadAll(); S.stack=[]; navFlag=true},'Новость удалена')}
+
+    /* tests */
+    case 'test-ask': {
+      const t=D.tests.find(x=>x.id===d.id); if(!t)return; const n=(t.questions||[]).length;
+      sheet(`<h3>${esc(t.title)}</h3><p>${n} ${plural(n,'вопрос','вопроса','вопросов')}, ${t.time_limit_min} мин, проходной балл ${t.pass_pct}%. Таймер запустится сразу после старта.</p><button class="btn btn-p full" data-a="start" data-id="${t.id}">Начать</button><button class="btn btn-s full" data-a="sheetclose">Позже</button>`); return;
+    }
+    case 'start': startQuiz(d.id); return;
     case 'pick': S.quiz.sel=+d.v; break;
     case 'next': {
-      const z=S.quiz; if(z.sel==null)return; z.answers[z.i]=z.sel;
-      if(z.i===QUESTIONS.length-1){finishQuiz();return}
+      const z=S.quiz; if(!z||z.sel==null)return; z.answers[z.i]=z.sel;
+      if(z.i===z.test.questions.length-1){finishQuiz();return}
       z.i++; z.sel=null; navFlag=true; break;
     }
-    case 'quitask':
-      sheet(`<div class="sheet glass"><h3>Прервать аттестацию?</h3><p>Ответы не сохранятся, попытка будет засчитана. Таймер продолжает идти.</p><button class="btn btn-p full" data-a="sheetclose">Продолжить тест</button><button class="btn btn-danger full" data-a="quit">Прервать</button></div>`); return;
-    case 'sheetclose': sheet(''); return;
+    case 'quitask': sheet(`<h3>Прервать тест?</h3><p>Попытка не сохранится. Таймер продолжает идти.</p><button class="btn btn-p full" data-a="sheetclose">Продолжить тест</button><button class="btn btn-danger full" data-a="quit">Прервать</button>`); return;
     case 'quit': sheet(''); stopTimer(); S.quiz=null; S.stack=[]; navFlag=true; break;
     case 'totests': S.stack=[]; S.tab='tests'; navFlag=true; break;
-    case 'toast': toast(d.msg); return;
-    case 'jump': doJump(JUMPS[d.k][+d.i][2]); return;
-    case 'u-topic': S.up.topic=d.v; break;
-    case 'u-format': S.up.format=d.v; break;
-    case 'u-rm': S.up.files.splice(+d.v,1); break;
-    case 'u-level': {
-      const L=S.up.levels, v=d.v;
-      if(v==='Все бариста')S.up.levels=L.includes(v)?[]:[v];
-      else{S.up.levels=L.filter(x=>x!=='Все бариста'); const i=S.up.levels.indexOf(v); i>=0?S.up.levels.splice(i,1):S.up.levels.push(v)}
+    case 'test-new': openForm('testEdit',{id:null,title:'',description:'',time_limit_min:'10',pass_pct:'80',required:false,due_date:'',questions:[blankQ()]}); break;
+    case 'test-edit': {
+      const t=D.tests.find(x=>x.id===d.id), k=(D.keys.find(x=>x.test_id===t.id)||{answers:[]}).answers;
+      openForm('testEdit',{id:t.id,title:t.title,description:t.description||'',time_limit_min:String(t.time_limit_min),pass_pct:String(t.pass_pct),required:t.required,due_date:t.due_date||'',questions:(t.questions||[]).map((q,i)=>({q:q.q,options:q.options.slice(),correct:k[i]??null}))});
       break;
     }
-    case 'u-point': {const P=S.up.points, i=P.indexOf(d.v); i>=0?P.splice(i,1):P.push(d.v); break}
-    case 'u-tgl': S.up[d.v]=!S.up[d.v]; break;
-    case 'draft': S.stack.pop(); navFlag=true; toast('Черновик сохранён'); break;
-    case 'publish': {
-      const u=S.up;
-      if(!u.title.trim()){toast('Добавьте название материала');return}
-      const n=reach();
-      MATERIALS.unshift({id:Date.now(),t:u.title.trim(),topic:u.topic,type:u.format,dur:u.format==='video'?'14 мин':u.format==='pdf'?'3 стр.':'5 мин',len:'14:00',status:'new',views:0,compl:0,date:'1 декабря',mine:true,
-        desc:u.desc||'Описание будет добавлено тренером.',files:u.files.some(f=>f.p>=100)?u.files.filter(f=>f.p>=100).map(f=>[f.n,f.s]):null,steps:null});
-      S.up={title:'',topic:u.topic,format:'video',desc:'',files:[],levels:['Все бариста'],points:[],due:'2026-12-20',req:false,test:true,notify:true};
-      S.stack.pop(); navFlag=true; toast(`Материал опубликован и назначен ${n} бариста`); break;
+    case 'q-add': f.questions.push(blankQ()); break;
+    case 'q-rm': f.questions.splice(+d.v,1); break;
+    case 'opt-add': f.questions[+d.q].options.push(''); break;
+    case 'opt-rm': {const q=f.questions[+d.q],oi=+d.v; q.options.splice(oi,1); if(q.correct===oi)q.correct=null; else if(q.correct>oi)q.correct--; break}
+    case 'q-correct': f.questions[+d.q].correct=+d.v; break;
+    case 'test-save': {
+      if(!f.title.trim()){toast('Добавьте название теста',true);return}
+      const tl=parseInt(f.time_limit_min,10), pp=parseInt(f.pass_pct,10);
+      if(!(tl>=1&&tl<=180)){toast('Время: от 1 до 180 минут',true);return}
+      if(!(pp>=1&&pp<=100)){toast('Проходной балл: от 1 до 100%',true);return}
+      if(!f.questions.length){toast('Добавьте хотя бы один вопрос',true);return}
+      const qs=[],keys=[];
+      for(let i=0;i<f.questions.length;i++){
+        const q=f.questions[i], opts=q.options.map(o=>o.trim()), filled=opts.filter(Boolean);
+        if(!q.q.trim()){toast(`Вопрос ${i+1}: введите текст`,true);return}
+        if(filled.length<2){toast(`Вопрос ${i+1}: нужно минимум два варианта`,true);return}
+        if(q.correct==null||!opts[q.correct]){toast(`Вопрос ${i+1}: отметьте правильный ответ`,true);return}
+        const kept=[];let ci=null; opts.forEach((o,oi)=>{if(o){if(oi===q.correct)ci=kept.length;kept.push(o)}});
+        qs.push({q:q.q.trim(),options:kept}); keys.push(ci);
+      }
+      const row={title:f.title.trim(),description:f.description.trim()||null,time_limit_min:tl,pass_pct:pp,required:!!f.required,due_date:f.due_date||null,questions:qs};
+      return run(async()=>{
+        let id=f.id;
+        if(id)await db.update('tests',{id},row); else id=(await db.insert('tests',{...row,created_by:myId()})).id;
+        await db.upsert('test_keys',{test_id:id,answers:keys},'test_id');
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
+      },f.id?'Тест сохранён':'Тест создан');
     }
+    case 'test-del': confirmSheet('Удалить тест?','Тест и все результаты по нему удалятся без возможности восстановления.','test-del-yes',d.id); return;
+    case 'test-del-yes': sheet(''); return run(async()=>{await db.remove('tests',{id:d.id}); await loadAll(); S.stack=[]; navFlag=true},'Тест удалён');
+
+    /* team */
+    case 'team-seg': S.teamSeg=d.v; break;
+    case 'approve': return run(async()=>{await db.update('members',{tg_id:+d.id},{role:d.v,approved_at:new Date().toISOString()}); await loadAll()},d.v==='trainer'?'Доступ открыт: тренер':'Доступ открыт: бариста');
+    case 'reject': confirmSheet('Отклонить заявку?','Человек не получит доступ. Позже его можно разблокировать в списке сотрудников.','reject-yes',d.id,'Отклонить'); return;
+    case 'reject-yes': sheet(''); return run(async()=>{await db.update('members',{tg_id:+d.id},{role:'blocked'}); await loadAll()},'Заявка отклонена');
+    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,role:m.role==='pending'?'barista':m.role,position:m.position||'',level:m.level||'',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,wasPending:m.role==='pending'}); break}
+    case 'person-save': {
+      if(f.tg_id===myId()&&f.role!=='admin'){toast('Нельзя снять роль администратора с себя',true);return}
+      const row={role:f.role,position:f.position.trim()||null,level:f.level.trim()||null,phone:f.phone.trim()||null,hired_at:f.hired_at||null,location_id:f.location_id||null};
+      if(f.wasPending&&f.role!=='blocked')row.approved_at=new Date().toISOString();
+      return run(async()=>{await db.update('members',{tg_id:f.tg_id},row); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
+    }
+    case 'loc-new': openForm('locEdit',{id:null,name:'',address:''}); break;
+    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); openForm('locEdit',{id:l.id,name:l.name,address:l.address||''}); break}
+    case 'loc-save': {
+      if(!f.name.trim()){toast('Введите название',true);return}
+      const row={name:f.name.trim(),address:f.address.trim()||null};
+      return run(async()=>{ if(f.id)await db.update('locations',{id:f.id},row); else await db.insert('locations',row); await loadAll(); S.form=null; S.stack.pop(); navFlag=true },'Кофейня сохранена');
+    }
+    case 'loc-del': confirmSheet('Удалить кофейню?','У сотрудников этой кофейни поле «Кофейня» станет пустым.','loc-del-yes',f.id); return;
+    case 'loc-del-yes': sheet(''); return run(async()=>{await db.remove('locations',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Кофейня удалена');
     default: return;
   }
   render();
 }
+function back(){
+  if(!document.getElementById('sheet').hidden){sheet('');return}
+  if(cur().name==='quiz'){act('quitask',{});return}
+  const top=S.stack.pop();
+  if(top&&['matEdit','newsEdit'].includes(top.name)&&S.form){
+    const orphan=(S.form.newFiles||[]).concat(S.form.newImage?[S.form.newImage]:[]).filter(p=>p&&p!==S.form.origImage);
+    if(orphan.length)db.removeFiles(orphan).catch(()=>{});
+  }
+  if(top&&top.name!=='lesson'&&top.name!=='newsItem'&&top.name!=='testResults')S.form=null;
+  navFlag=true; render();
+}
+
+/* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]'); if(!el||el.disabled)return;
-  if(el.tagName==='LABEL')return;
   act(el.dataset.a,el.dataset);
 });
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-a]')){e.preventDefault();act(e.target.dataset.a,e.target.dataset)}
 });
+document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.f; if(p&&S.form)setPath(S.form,p,e.target.value)});
+document.addEventListener('change',e=>{
+  const p=e.target.dataset&&e.target.dataset.f;
+  if(p&&S.form&&e.target.type==='date'){setPath(S.form,p,e.target.value);render()}
+});
 document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')sheet('')});
+document.getElementById('file-in').addEventListener('change',e=>{const files=[...e.target.files]; e.target.value=''; if(S.form&&S.form.files)uploadFiles(files)});
+document.getElementById('img-in').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file||!S.form)return;
+  if(file.size>MAX_FILE){toast('Изображение больше 50 МБ',true);return}
+  const f=S.form; f.imgUploading=true; render();
+  try{const r=await db.upload(file); if(f.image_path&&f.image_path===f.newImage)db.removeFiles([f.image_path]).catch(()=>{}); f.image_path=r.path; f.newImage=r.path}
+  catch(err){toast('Не удалось загрузить изображение: '+errMsg(err),true)}
+  f.imgUploading=false; render();
+});
 
-/* static bits */
-document.getElementById('brandMark').innerHTML=ic('coffee',24);
-document.getElementById('sbIcons').innerHTML=ic('signal',18,1.6)+ic('wifi',18,1.6)+ic('battery',24,1.6);
-render();
+/* ---------- start ---------- */
+if(IN_TG){
+  document.documentElement.classList.add('tgm');
+  tgTry(()=>TG.ready()); tgTry(()=>TG.expand());
+  tgTry(()=>TG.setHeaderColor('#F3F6FA')); tgTry(()=>TG.setBackgroundColor('#F3F6FA')); tgTry(()=>TG.setBottomBarColor('#F3F6FA'));
+  tgTry(()=>TG.disableVerticalSwipes());
+  tgTry(()=>TG.BackButton.onClick(back));
+}
+boot();
 </script>
-
 </body>
 </html>
