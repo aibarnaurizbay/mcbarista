@@ -106,7 +106,7 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .seg button{flex:1;height:34px;border-radius:11px;font-size:14px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .seg button.on{background:#fff;box-shadow:0 2px 8px rgba(30,50,90,.12);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips.x{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.chips.x{display:flex;width:auto;height:auto;border-radius:0;color:inherit;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
 .chips.x::-webkit-scrollbar{display:none}
 .chip{height:36px;padding:0 15px;border-radius:18px;background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line)}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -228,6 +228,66 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .sheet h3{margin:0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .sheet p{margin:0 4px 10px;font-size:14.5px;color:var(--ink-2);line-height:1.45}
 .sheet .field{background:var(--bg);margin-bottom:6px}
+.pic{display:block;width:100%;border-radius:20px;overflow:hidden;background:var(--blue-soft);min-height:120px;cursor:zoom-in}
+.pic img{display:block;width:100%;height:auto}
+.prose .pic{margin:4px 0 14px}
+.blk{background:var(--surface);border-radius:18px;overflow:hidden}
+.blk:focus-within{box-shadow:0 0 0 2px var(--blue-mid)}
+.blk textarea{border:0;outline:none;background:none;width:100%;padding:4px 16px 14px;font-size:16px;line-height:1.5;min-height:96px;resize:vertical;display:block;field-sizing:content}
+.blk .pic{border-radius:0;cursor:default}
+.blk .pic img{max-height:340px;object-fit:contain}
+.blk-h{display:flex;align-items:center;gap:2px;padding:6px 8px 4px 16px;font-size:12.5px;color:var(--ink-2)}
+.blk-h span{flex:1}
+.blk-h .x[disabled]{opacity:.3;cursor:default}
+.blk-h .up .ic{transform:rotate(-90deg)}.blk-h .dn .ic{transform:rotate(90deg)}
+.zoom{position:absolute;inset:0;z-index:70;background:rgba(22,32,46,.94);overflow:auto;display:flex;padding:calc(var(--top) + 8px) 0 8px;cursor:zoom-in}
+.zoom img{margin:auto;max-width:100%;max-height:100%;display:block}
+.zoom.in{cursor:zoom-out}
+.zoom.in img{max-width:none;max-height:none;width:220%}
+.zoom-x{position:fixed;right:14px;top:calc(var(--top) + 14px);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;z-index:71}
+.backbtn{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 8px;border-radius:19px;background:var(--surface);color:var(--blue-ink);font-size:14.5px;font-weight:500;margin-bottom:12px}
+.backbtn .ic{transform:rotate(180deg)}
+.drop.over{border-color:var(--blue);background:var(--blue-soft)}
+.side-h,.side-f{display:none}
+.out-m{align-self:center}
+.tabbar.sub{display:none}
+/* компьютер: меню слева, содержимое во всю ширину */
+@media (min-width:900px){
+  .stage,html.tgm .stage{display:block;padding:0}
+  .device,html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none;--side:276px}
+  .device.nonav{--side:0px}
+  .scroll{left:var(--side);padding:calc(var(--top) + 32px) 40px calc(120px + var(--bottom));scrollbar-width:thin}
+  .scroll::-webkit-scrollbar{display:block;width:10px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--blue-mid);border-radius:5px;border:2px solid var(--bg)}
+  .scroll>*{max-width:1040px;margin-left:auto;margin-right:auto}
+  .scroll.narrow>*{max-width:760px}
+  .scroll>.backrow{display:block}
+  .tabbar,.tabbar.sub{display:flex;flex-direction:column;gap:4px;left:20px;right:auto;top:calc(20px + var(--top));bottom:calc(20px + var(--bottom));width:236px;height:auto;border-radius:30px;padding:14px;overflow-y:auto}
+  .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:48px;flex:none;padding:0 14px;border-radius:18px;font-size:15px}
+  .tab:hover{background:rgba(58,123,218,.07)}
+  .tab.on{background:rgba(58,123,218,.12)}
+  .tab .cnt{position:static;margin-left:auto}
+  .side-h{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-size:16px;font-weight:700;letter-spacing:-.015em}
+  .side-f{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 6px 2px}
+  .side-f .r1{font-size:14px}.side-f .r2{font-size:12px}
+  .out-m{display:none}
+  .actionbar{left:calc(var(--side) + 40px);right:40px;max-width:760px;margin:0 auto;bottom:calc(24px + var(--bottom))}
+  .view{gap:14px}
+  .view>.btn.full,.empty+.btn.full{width:auto;align-self:flex-start;padding:0 24px}
+  .topics{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .lt{font-size:36px}
+  .chips.x{margin:0;padding:2px 0;flex-wrap:wrap}
+  .row.tap:hover{background:#F8FAFD}
+  .ncard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .ncard .nbody{padding:24px;justify-content:center}
+  .ncard .nttl{font-size:22px}
+  .gate{padding-top:22vh}
+  .pvbar{left:calc(var(--side) + 40px);right:40px;max-width:1040px;margin:0 auto}
+  .device.pv .scroll{padding-top:calc(var(--top) + 76px)}
+  .toast{left:calc(50% + var(--side) / 2)}
+  .sheet-wrap{align-items:center;justify-content:center}
+  .sheet{max-width:440px;padding:26px 24px 22px}
+}
 @media (max-width:360px){.topics{grid-template-columns:repeat(2,1fr)}.stat b{font-size:21px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
 </style>
@@ -240,15 +300,18 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
     <div class="actionbar" id="actionbar" hidden></div>
     <div class="pvbar glass" id="pvbar" hidden></div>
     <div class="toast glass" id="toast" role="status"></div>
+    <div class="zoom" id="zoom" hidden></div>
     <div class="sheet-wrap" id="sheet" hidden></div>
   </div>
 </div>
 <input type="file" id="file-in" multiple hidden accept="application/pdf,image/*">
+<input type="file" id="pic-in" multiple hidden accept="image/*">
 <input type="file" id="img-in" hidden accept="image/*">
 
 <script>
 /* ---------- icons ---------- */
 const I={
+  logout:'<path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="M10.5 12H21M17.5 8.5 21 12l-3.5 3.5"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   book:'<path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v12.5a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 4.5h-6A3.5 3.5 0 0 0 12 8v12.5a2.5 2.5 0 0 1 2.5-2.5h7z"/>',
   news:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8.5h10M7 12h10M7 15.5h6"/>',
@@ -306,22 +369,44 @@ function openUrl(url){
   if(IN_TG){ if(/^https?:\/\/t\.me\//i.test(url))tgTry(()=>TG.openTelegramLink(url)); else tgTry(()=>TG.openLink(url)); }
   else window.open(url,'_blank','noopener');
 }
+/* файл: ссылка приходит с задержкой, поэтому вкладку открываем сразу, иначе браузер её заблокирует */
+async function openFile(path){
+  if(IN_TG){openUrl(await db.fileUrl(path));return}
+  const w=window.open('','_blank');
+  try{const url=await db.fileUrl(path); if(w){w.opener=null;w.location.replace(url)}else location.href=url}
+  catch(e){if(w)w.close();throw e}
+}
 
 /* ---------- data layer (Supabase) ---------- */
 const CFG=window.APP_CONFIG||{};
 function supabaseDb(){
   const base=String(CFG.supabaseUrl).replace(/\/+$/,'');
-  const sb=window.supabase.createClient(base,CFG.supabaseKey,{auth:{persistSession:false,autoRefreshToken:true}});
+  const sb=window.supabase.createClient(base,CFG.supabaseKey,{auth:{persistSession:!IN_TG,autoRefreshToken:true,detectSessionInUrl:false}});
   const ok=({data,error})=>{if(error)throw error;return data};
   const match=(q,m)=>{for(const k in m)q=q.eq(k,m[k]);return q};
+  const call=async body=>{
+    const r=await fetch(base+'/functions/v1/tg-auth',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const L={invalid_init_data:IN_TG?'Telegram не подтвердил вход. Откройте приложение заново из бота.':'Вход с компьютера ещё не настроен: обновите функцию tg-auth.',invalid_id_token:'Telegram не подтвердил вход. Попробуйте ещё раз.'};
+      throw new Error(L[j.error]||j.message||j.error||('Ошибка сервера '+r.status));
+    }
+    return j;
+  };
   return {
-    async auth(initData){
-      const r=await fetch(base+'/functions/v1/tg-auth',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey},body:JSON.stringify({initData})});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(j.error==='invalid_init_data'?'Telegram не подтвердил вход. Откройте приложение заново из бота.':(j.message||j.error||('Ошибка сервера '+r.status)));
+    async auth(creds){
+      const j=await call(creds);
       ok(await sb.auth.setSession(j.session));
       return j.member;
     },
+    async loginClientId(){return (await call({action:'client_id'})).client_id},
+    /* сохранённый вход в браузере */
+    async webSession(){
+      const {session}=ok(await sb.auth.getSession()); if(!session)return null;
+      const rows=ok(await sb.from('members').select('*').eq('auth_uid',session.user.id));
+      return rows[0]||null;
+    },
+    async signOut(){await sb.auth.signOut({scope:'local'})},
     async list(t,order){let q=sb.from(t).select('*'); if(order)q=q.order(order[0],{ascending:!!order[1]}); return ok(await q)},
     async insert(t,row){return ok(await sb.from(t).insert(row).select().single())},
     async update(t,m,patch){return ok(await match(sb.from(t).update(patch),m).select())},
@@ -350,7 +435,7 @@ const MAX_FILE=50*1024*1024;
 /* ---------- state ---------- */
 const D={members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
 const S={gate:{kind:'loading'},me:null,tab:'profile',stack:[],topic:null,q:'',newsCat:'Все',teamSeg:'req',form:null,quiz:null,last:null,busy:false,preview:null};
-let timerId=null,toastId=null,navFlag=true;
+let drawing=false,timerId=null,toastId=null,navFlag=true;
 const imgCache={};
 
 /* ---------- helpers ---------- */
@@ -402,6 +487,48 @@ const staffMembers=()=>D.members.filter(m=>['barista','trainer','admin'].include
 const baristas=()=>D.members.filter(m=>m.role==='barista');
 const errMsg=e=>(e&&(e.message||e.error_description||e.hint))||'Неизвестная ошибка';
 
+/* ---------- картинки внутри текста урока ----------
+   В тексте картинка хранится отдельной строкой [[img:путь]], сам файл указан в files. */
+const isPic=n=>/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(n||'');
+const imgFresh=p=>imgCache[p]&&Date.now()-imgCache[p].t<50*60*1000?imgCache[p].url:'';
+const picImg=p=>`<img ${imgFresh(p)?`src="${esc(imgFresh(p))}"`:''} data-img="${esc(p)}" alt="">`;
+const picTag=p=>`<div class="pic" ${tapAttrs('zoom',`data-path="${esc(p)}" aria-label="Увеличить картинку"`)}>${picImg(p)}</div>`;
+function toBlocks(body,files){
+  const out=[],used=new Set();
+  String(body||'').split(/^\[\[img:([^\]\n]+)\]\][ \t]*$/m).forEach((s,i)=>{
+    if(i%2){const f=files.find(x=>x.path===s); if(f&&!used.has(s)){used.add(s);out.push({t:'img',file:f})}}
+    else if(s.trim())out.push({t:'text',v:s.trim()});
+  });
+  files.forEach(f=>{if(isPic(f.name)&&!used.has(f.path))out.push({t:'img',file:f})});
+  return out;
+}
+function fromBlocks(bl){return bl.map(b=>b.t==='img'?`[[img:${b.file.path}]]`:b.v.trim()).filter(Boolean).join('\n\n')}
+/* вставить картинку туда, где стоит курсор, иначе в конец */
+function placePic(form,item){
+  const bl=form.blocks, img={t:'img',file:item};
+  const at=form.at&&bl[form.at.i]&&bl[form.at.i].t==='text'?form.at:null;
+  if(!at){
+    const last=bl[bl.length-1];
+    if(last&&last.t==='text'&&!last.v.trim())bl.splice(bl.length-1,0,img); else bl.push(img);
+    return;
+  }
+  const v=bl[at.i].v, a=v.slice(0,at.pos).trim(), b=v.slice(at.pos).trim();
+  const parts=[...(a?[{t:'text',v:a}]:[]),img,{t:'text',v:b}];
+  bl.splice(at.i,1,...parts);
+  form.at={i:at.i+parts.length-1,pos:0};
+}
+function vBlocks(){
+  const bl=S.form.blocks;
+  return bl.map((b,i)=>`<div class="blk"><div class="blk-h"><span>${b.t==='img'?(b.file.uploading?'Картинка загружается…':'Картинка'):'Текст'}</span><button class="x up" data-a="blk-mv" data-v="${i}" data-q="-1" ${i?'':'disabled'} aria-label="Выше">${ic('chevR',16)}</button><button class="x dn" data-a="blk-mv" data-v="${i}" data-q="1" ${i<bl.length-1?'':'disabled'} aria-label="Ниже">${ic('chevR',16)}</button><button class="x" data-a="blk-rm" data-v="${i}" ${b.file&&b.file.uploading?'disabled':''} aria-label="Удалить блок">${ic('trash',16)}</button></div>${b.t==='img'
+    ?`<div class="pic">${b.file.path?picImg(b.file.path):''}</div>`
+    :`<textarea data-f="blocks.${i}.v" data-blk="${i}" placeholder="Пустая строка начинает новый абзац">${esc(b.v)}</textarea>`}</div>`).join('');
+}
+function zoom(path){
+  const z=document.getElementById('zoom'); z.hidden=!path; z.classList.remove('in');
+  z.innerHTML=path?`${picImg(path)}<button class="zoom-x glass" data-a="zoom-x" aria-label="Закрыть">${ic('x',20)}</button>`:'';
+  if(path)loadImages();
+}
+
 /* ---------- loading ---------- */
 async function loadAll(){
   const tr=canPreview();
@@ -417,18 +544,38 @@ async function loadAll(){
 async function boot(){
   stopTimer(); S.stack=[]; S.preview=null; sheet('');
   if(!db){ return gate(window.__MOCK_DB||window.supabase?'setup':'offline') }
-  if(!IN_TG&&!window.__MOCK_DB){ return gate('notg') }
+  S.me=null;
   gate('loading');
   try{
-    S.me=await db.auth(IN_TG?TG.initData:'');
+    S.me=IN_TG?await db.auth({initData:TG.initData}):(S.idToken?await db.auth({idToken:S.idToken}):await db.webSession());
+    S.idToken=null;
+    if(!S.me)return showLogin();
     if(S.me.role==='pending')return gate('pending');
     if(S.me.role==='blocked')return gate('blocked');
     await loadAll();
     if(S.me.role==='pending')return gate('pending');
     if(S.me.role==='blocked')return gate('blocked');
-    S.gate=null; S.tab='profile'; navFlag=true; render();
+    S.gate=null; S.tab='profile'; navFlag=true; loadedAt=Date.now(); render();
+  }catch(e){ S.idToken=null; console.error(e); gate('error',errMsg(e)) }
+}
+/* вход в браузере: официальное окно Telegram Login */
+let loadedAt=0,loginId=null;
+async function showLogin(){
+  gate('login');
+  try{
+    const script=window.Telegram&&Telegram.Login&&Telegram.Login.auth?null:new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://oauth.telegram.org/js/telegram-login.js';s.onload=res;s.onerror=()=>rej(new Error('Не удалось загрузить вход Telegram. Проверьте интернет.'));document.head.appendChild(s)});
+    const r=await Promise.all([loginId||CFG.telegramClientId||db.loginClientId(),script]);
+    loginId=+r[0]; if(S.gate&&S.gate.kind==='login')render();
   }catch(e){ console.error(e); gate('error',errMsg(e)) }
 }
+function tgLogin(){
+  if(!loginId)return;
+  Telegram.Login.auth({client_id:loginId,scope:['profile'],lang:'ru'},r=>{
+    if(r&&r.id_token){S.idToken=r.id_token;boot()}
+    else if(r&&r.error&&r.error!=='popup_closed')toast('Telegram: '+r.error,true);
+  });
+}
+const outBtn=cls=>IN_TG||!S.me?'':`<button class="btn btn-s sm ${cls||''}" data-a="logout">Выйти из аккаунта</button>`;
 function gate(kind,msg){S.gate={kind,msg};navFlag=true;render()}
 async function run(fn,okMsg){
   if(S.busy)return; S.busy=true; renderActions();
@@ -444,9 +591,9 @@ function vGate(){
     loading:()=>`<div class="gate"><div class="spin"></div><p>Входим через Telegram…</p></div>`,
     setup:()=>`<div class="gate"><span class="ib">${ic('settings',30)}</span><h1>Приложение не подключено</h1><p>Заполните адрес и ключ Supabase в файле config.js. Порядок действий описан в SETUP.md.</p></div>`,
     offline:()=>`<div class="gate"><span class="ib">${ic('alert',30)}</span><h1>Нет соединения</h1><p>Не удалось загрузить приложение. Проверьте интернет и откройте его снова.</p><button class="btn btn-s sm" data-a="reload">${ic('refresh',18)}Обновить</button></div>`,
-    notg:()=>`<div class="gate"><span class="ib">${ic('send',30)}</span><h1>Откройте через Telegram</h1><p>Академия бариста работает внутри Telegram. Откройте бота компании и нажмите кнопку приложения.</p></div>`,
-    pending:()=>`<div class="gate">${avatar(m)}<h1>Заявка отправлена</h1><p>${esc(fullName(m))}, администратор скоро откроет вам доступ. После этого здесь появятся обучение, новости и тесты.</p><div class="idbox">${ic('badge',18)}Telegram ID: ${esc(m&&m.tg_id)}</div><button class="btn btn-s sm" style="margin-top:8px" data-a="retry">${ic('refresh',18)}Проверить доступ</button></div>`,
-    blocked:()=>`<div class="gate"><span class="ib bad">${ic('lock',30)}</span><h1>Доступ закрыт</h1><p>Если это ошибка, обратитесь к администратору академии.</p></div>`,
+    login:()=>`<div class="gate"><span class="ib">${ic('coffee',30)}</span><h1>Академия бариста</h1><p>Войдите через тот же Telegram, который используете в приложении. Данные и доступ будут те же.</p><button class="btn btn-p" style="margin-top:8px" data-a="tg-login" ${loginId?'':'disabled'}>${ic('send',20)}Войти через Telegram</button></div>`,
+    pending:()=>`<div class="gate">${avatar(m)}<h1>Заявка отправлена</h1><p>${esc(fullName(m))}, администратор скоро откроет вам доступ. После этого здесь появятся обучение, новости и тесты.</p><div class="idbox">${ic('badge',18)}Telegram ID: ${esc(m&&m.tg_id)}</div><button class="btn btn-s sm" style="margin-top:8px" data-a="retry">${ic('refresh',18)}Проверить доступ</button>${outBtn()}</div>`,
+    blocked:()=>`<div class="gate"><span class="ib bad">${ic('lock',30)}</span><h1>Доступ закрыт</h1><p>Если это ошибка, обратитесь к администратору академии.</p>${outBtn()}</div>`,
     error:()=>`<div class="gate"><span class="ib bad">${ic('alert',30)}</span><h1>Не удалось войти</h1><p>${esc(g.msg||'')}</p><button class="btn btn-s sm" data-a="retry">${ic('refresh',18)}Попробовать снова</button></div>`
   };
   return (map[g.kind]||map.error)();
@@ -492,6 +639,7 @@ V.profile=()=>{
   ${myDone.length?`<div class="group">${myDone.map(p=>{const x=D.materials.find(y=>y.id===p.material_id);return x?`<div class="row tap" ${tapAttrs('go',`data-v="lesson" data-id="${x.id}"`)}><span class="ib ok">${ic('check',18,2)}</span><div class="rt"><div class="r1">${esc(x.title)}</div><div class="r2">${esc(topicName(x.topic_id))} · ${fmtDate(p.completed_at)}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}).join('')}</div>`:empty('book','Пока нет пройденных уроков','Откройте раздел «Обучение» и начните с обязательных материалов.')}
   <div class="h2">Результаты тестов</div>
   ${bestList.length?`<div class="group">${bestList.map(a=>{const t=D.tests.find(x=>x.id===a.test_id);return `<div class="row"><span class="ib">${ic('award',18)}</span><div class="rt"><div class="r1">${esc(t?t.title:'Тест удалён')}</div><div class="r2">${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:empty('exam','Тесты ещё не сданы','Результаты появятся здесь после первой попытки.')}`:''}
+  ${outBtn('out-m')}
 </div>`;
 };
 
@@ -526,7 +674,8 @@ function matRow(m){
 V.lesson=(id)=>{
   const m=D.materials.find(x=>x.id===id);
   if(!m)return empty('alert','Материал не найден','Возможно, его удалили.');
-  const files=m.files||[];
+  const all=m.files||[], blocks=toBlocks(m.body,all);
+  const shown=new Set(blocks.filter(b=>b.t==='img').map(b=>b.file.path)), files=all.filter(f=>!shown.has(f.path));
   const media=m.format==='video'&&m.video_url
     ?`<div class="media"><span class="tp glass">${ic('play',14)}Видео</span><button class="play glass" data-a="open-url" data-url="${esc(m.video_url)}" aria-label="Смотреть видео">${ic('play',28,1.8)}</button></div>`:'';
   const doneBy=isTrainer()?D.progress.filter(p=>p.material_id===m.id).map(p=>memberById(p.member_id)).filter(Boolean):[];
@@ -538,7 +687,7 @@ V.lesson=(id)=>{
   <div class="meta"><span class="badge blue">${ic('layers',13)}${esc(topicName(m.topic_id))}</span><span class="badge">${ic(FMT_I[m.format]||'file',13)}${FMT_L[m.format]||''}</span>${m.required?'<span class="badge blue">Обязательно</span>':''}${m.due_date?`<span class="badge">${ic('cal',13)}до ${fmtDate(m.due_date)}</span>`:''}${!isTrainer()&&done(m.id)?`<span class="badge ok">${ic('check',13,2.4)}Пройдено</span>`:''}</div>
   ${m.description?`<div class="prose"><p>${esc(m.description)}</p></div>`:''}
   ${m.format==='video'&&m.video_url?`<button class="link-btn" style="margin:0 4px" data-a="open-url" data-url="${esc(m.video_url)}">${ic('link',17)}Открыть видео</button>`:''}
-  ${m.body?`<div class="h2">Материал урока</div><div class="card prose" style="margin:0">${m.body.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}
+  ${blocks.length?`<div class="h2">Материал урока</div><div class="card prose" style="margin:0">${blocks.map(b=>b.t==='img'?picTag(b.file.path):b.v.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')).join('')}</div>`:''}
   ${files.length?`<div class="h2">Файлы</div><div class="group">${files.map(f=>`<div class="row tap" ${tapAttrs('open-file',`data-path="${esc(f.path)}"`)}><span class="ib">${ic(/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name)?'image':'file',18)}</span><div class="rt"><div class="r1">${esc(f.name)}</div><div class="r2">${fmtSize(f.size||0)}</div></div><span class="chev">${ic('download',18)}</span></div>`).join('')}</div>`:''}
   ${pvBtn()}
   ${isTrainer()?`<div class="h2">Прошли урок <span class="cap num">${doneBy.length} из ${total}</span></div>${doneBy.length?`<div class="group">${doneBy.map(p=>`<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div></div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Пока никто не отметил урок пройденным.</div>`}`:''}
@@ -562,8 +711,11 @@ V.matEdit=()=>{
   <div class="seg">${['video','text','pdf'].map(x=>`<button class="${f.format===x?'on':''}" data-a="f-set" data-f="format" data-v="${x}">${FMT_L[x]}</button>`).join('')}</div>
   ${area('Краткое описание','description','Чему научит урок')}
   ${f.format==='video'?`${field('Ссылка на видео','video_url','https://youtu.be/… или https://t.me/…','url')}<div class="cap" style="margin:-4px 4px 0">Загрузите видео на YouTube (доступ по ссылке) или в закрытый Telegram-канал и вставьте ссылку.</div>`:''}
-  ${area(f.format==='text'?'Текст урока':'Текст урока (необязательно)','body','Пустая строка начинает новый абзац','tall')}
-  <div class="h3">Файлы: PDF и изображения до 50 МБ</div>
+  <div class="h3">${f.format==='text'?'Текст и картинки':'Текст и картинки (необязательно)'}</div>
+  ${vBlocks()}
+  <div class="two"><label class="btn btn-s sm" for="pic-in" style="cursor:pointer">${ic('image',18)}Картинка</label><button class="btn btn-s sm" data-a="blk-text">${ic('text',18)}Текст</button></div>
+  <div class="cap" style="margin:-2px 4px 0">Поставьте курсор в нужное место текста и нажмите «Картинка»: текст разделится, и она встанет между частями. Стрелки меняют порядок.</div>
+  <div class="h3">Файлы PDF до 50 МБ</div>
   <label class="drop" for="file-in">${ic('upload',26)}<b>Выбрать файлы</b><span>Можно несколько сразу</span></label>
   ${f.files.length?`<div class="group">${f.files.map((x,i)=>`<div class="row"><span class="ib">${ic(x.uploading?'upload':'file',18)}</span><div class="rt"><div class="r1">${esc(x.name)}</div><div class="r2">${x.uploading?'Загрузка…':fmtSize(x.size||0)}</div></div>${x.uploading?'':`<button class="x" data-a="f-rm-file" data-v="${i}" aria-label="Удалить файл">${ic('x',16)}</button>`}</div>`).join('')}</div>`:''}
   <div class="group">
@@ -783,18 +935,22 @@ function render(){
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
   document.getElementById('device').classList.toggle('pv',!pb.hidden);
   if(!pb.hidden)pb.innerHTML=`${ic('eye',18)}<span>Глазами бариста</span><button class="btn btn-p xs" data-a="pv-off">Выйти</button>`;
+  const v=cur(), noNav=!!S.gate||v.name==='quiz';
+  document.getElementById('device').classList.toggle('nonav',noNav);
+  sc.classList.toggle('narrow',!S.gate&&(NO_TABS.includes(v.name)||v.name==='profile'));
   if(S.gate){
     sc.innerHTML=vGate(); tb.hidden=true; ab.hidden=true;
     if(IN_TG)tgTry(()=>{TG.BackButton.hide();TG.disableClosingConfirmation()});
     return;
   }
-  const v=cur();
-  sc.innerHTML=V[v.name](v.p);
+  drawing=true;
+  sc.innerHTML=(!IN_TG&&S.stack.length?`<div class="backrow"><button class="backbtn" data-a="back">${ic('chevR',18)}Назад</button></div>`:'')+V[v.name](v.p);
+  drawing=false;
   if(navFlag){sc.scrollTop=0;navFlag=false}
-  tb.hidden=NO_TABS.includes(v.name);
+  tb.hidden=noNav; tb.classList.toggle('sub',NO_TABS.includes(v.name));
   const tabs=TABS(), pend=D.members.filter(m=>m.role==='pending').length;
   tb.style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
-  tb.innerHTML=tabs.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-current="${S.tab===t[0]}">${ic(t[1],24,S.tab===t[0]?1.9:1.6)}<span>${t[2]}</span>${t[0]==='team'&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('');
+  tb.innerHTML=`<div class="side-h"><span class="ib">${ic('coffee',20)}</span>Академия бариста</div>`+tabs.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-current="${S.tab===t[0]}">${ic(t[1],24,S.tab===t[0]?1.9:1.6)}<span>${t[2]}</span>${t[0]==='team'&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('')+`<div class="side-f">${avatar(S.me,'s')}<div class="rt"><div class="r1">${esc(fullName(S.me))}</div><div class="r2">${ROLE_L[role()]||''}</div></div>${IN_TG?'':`<button class="x" data-a="logout" aria-label="Выйти из аккаунта" title="Выйти из аккаунта">${ic('logout',18)}</button>`}</div>`;
   renderActions();
   bindAfter(v.name);
   loadImages();
@@ -821,7 +977,7 @@ function filterList(){const q=S.q.trim().toLowerCase();document.querySelectorAll
 function loadImages(){
   document.querySelectorAll('img[data-img]').forEach(async img=>{
     const p=img.dataset.img;
-    try{ if(!imgCache[p])imgCache[p]=await db.fileUrl(p); img.src=imgCache[p] }catch(e){}
+    try{ if(!imgFresh(p))imgCache[p]={url:await db.fileUrl(p),t:Date.now()}; if(img.getAttribute('src')!==imgCache[p].url)img.src=imgCache[p].url }catch(e){}
   });
 }
 
@@ -877,11 +1033,18 @@ function openForm(view,form){S.form=form;S.stack.push({name:view});navFlag=true}
 const blankQ=()=>({q:'',options:['',''],correct:null});
 
 async function uploadFiles(files,onDone){
+  const form=S.form;
   for(const file of files){
     if(file.size>MAX_FILE){toast(`«${file.name}» больше 50 МБ. Видео добавляйте ссылкой.`,true);continue}
-    const item={name:file.name,size:file.size,uploading:true}; S.form.files.push(item); render();
-    try{ Object.assign(item,await db.upload(file)); item.uploading=false; S.form.newFiles=(S.form.newFiles||[]).concat(item.path) }
-    catch(e){ S.form.files.splice(S.form.files.indexOf(item),1); toast('Не удалось загрузить файл: '+errMsg(e),true) }
+    const item={name:file.name,size:file.size,uploading:true}, pic=isPic(file.name);
+    if(pic)placePic(form,item); else form.files.push(item);
+    render();
+    try{
+      Object.assign(item,await db.upload(file)); item.uploading=false;
+      if(S.form!==form){db.removeFiles([item.path]).catch(()=>{});return} /* форму уже закрыли */
+      form.newFiles=(form.newFiles||[]).concat(item.path);
+    }
+    catch(e){ if(pic){form.blocks=form.blocks.filter(b=>b.file!==item);form.at=null} else form.files=form.files.filter(x=>x!==item); toast('Не удалось загрузить файл: '+errMsg(e),true) }
     render();
   }
   onDone&&onDone();
@@ -896,13 +1059,19 @@ async function act(a,d){
   switch(a){
     case 'reload': location.reload(); return;
     case 'retry': boot(); return;
-    case 'tab': stopTimer(); S.quiz=null; S.tab=d.v; S.stack=[]; navFlag=true; break;
+    case 'tg-login': tgLogin(); return;
+    case 'logout': sheet(`<h3>Выйти из аккаунта?</h3><p>${S.form?'Несохранённые изменения пропадут. ':''}На этом компьютере нужно будет снова войти через Telegram.</p><button class="btn btn-danger full" data-a="logout-yes">Выйти</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
+    case 'logout-yes': sheet(''); stopTimer(); S.quiz=null; dropForm(); try{await db.signOut()}catch(e){} location.reload(); return;
+    case 'leave-yes': sheet(''); dropForm(); return act('tab',d);
+    case 'tab':
+      if(S.form){sheet(`<h3>Выйти без сохранения?</h3><p>Введённые изменения пропадут.</p><button class="btn btn-danger full" data-a="leave-yes" data-v="${esc(d.v)}">Не сохранять</button><button class="btn btn-s full" data-a="sheetclose">Продолжить</button>`);return}
+      stopTimer(); S.quiz=null; S.tab=d.v; S.stack=[]; navFlag=true; break;
     case 'back': back(); return;
     case 'go': S.stack.push({name:d.v,p:d.id}); navFlag=true; break;
     case 'topic': S.topic=d.v&&S.topic!==d.v?d.v:null; break;
     case 'ncat': S.newsCat=d.v; break;
     case 'open-url': openUrl(d.url); return;
-    case 'open-file': try{openUrl(await db.fileUrl(d.path))}catch(e){toast('Не удалось открыть файл',true)} return;
+    case 'open-file': try{await openFile(d.path)}catch(e){toast('Не удалось открыть файл',true)} return;
     case 'sheetclose': sheet(''); return;
 
     /* form generic */
@@ -921,8 +1090,8 @@ async function act(a,d){
       if(!['lesson','newsItem'].includes(cur().name))S.stack=[];
       navFlag=true; break;
     case 'complete': if(S.preview){S.preview.done.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
-    case 'mat-new': openForm('matEdit',{id:null,title:'',topic_id:D.topics[0]?D.topics[0].id:null,format:'video',description:'',video_url:'',body:'',files:[],required:false,due_date:''}); break;
-    case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); openForm('matEdit',{...m,files:(m.files||[]).map(x=>({...x})),description:m.description||'',video_url:m.video_url||'',body:m.body||'',due_date:m.due_date||'',removed:[]}); break}
+    case 'mat-new': openForm('matEdit',{id:null,title:'',topic_id:D.topics[0]?D.topics[0].id:null,format:'video',description:'',video_url:'',blocks:[{t:'text',v:''}],files:[],required:false,due_date:''}); break;
+    case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); const all=(m.files||[]).map(x=>({...x})), blocks=toBlocks(m.body,all), inBl=new Set(blocks.map(b=>b.file)); openForm('matEdit',{...m,files:all.filter(x=>!inBl.has(x)),blocks:blocks.length?blocks:[{t:'text',v:''}],description:m.description||'',video_url:m.video_url||'',due_date:m.due_date||'',removed:[]}); break}
     case 'topic-new': sheet(`<h3>Новая тема</h3><label class="field"><span class="fl">Название темы</span><input id="topic-in" placeholder="Например, «Эспрессо»"></label><button class="btn btn-p full" data-a="topic-add">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); setTimeout(()=>{const i=document.getElementById('topic-in');i&&i.focus()},50); return;
     case 'topic-add': {
       const name=(document.getElementById('topic-in').value||'').trim(); if(!name){toast('Введите название темы',true);return}
@@ -932,11 +1101,22 @@ async function act(a,d){
       return run(async()=>{const t=await db.insert('topics',{name});D.topics.push(t);D.topics.sort((x,y)=>x.name.localeCompare(y.name,'ru'));f.topic_id=t.id},'Тема добавлена');
     }
     case 'f-rm-file': {const [x]=f.files.splice(+d.v,1); if(x&&x.path)(f.removed=f.removed||[]).push(x.path); break}
+    case 'zoom': zoom(d.path); return;
+    case 'zoom-x': zoom(''); return;
+    case 'blk-text': f.blocks.push({t:'text',v:''}); f.at=null; render(); {const t=[...document.querySelectorAll('textarea[data-blk]')].pop(); t&&t.focus()} return;
+    case 'blk-mv': {const i=+d.v,j=i+ +d.q; if(!f.blocks[j])return; [f.blocks[i],f.blocks[j]]=[f.blocks[j],f.blocks[i]]; f.at=null; break}
+    case 'blk-rm': {
+      const b=f.blocks[+d.v];
+      if(b.t==='text'&&b.v.trim()){confirmSheet('Удалить блок текста?','Текст этого блока пропадёт.','blk-rm-yes',d.v);return}
+      f.blocks.splice(+d.v,1); if(b.file&&b.file.path)(f.removed=f.removed||[]).push(b.file.path); f.at=null; break;
+    }
+    case 'blk-rm-yes': sheet(''); f.blocks.splice(+d.id,1); f.at=null; break;
     case 'mat-save': {
       if(!f.title.trim()){toast('Добавьте название',true);return}
-      if(f.files.some(x=>x.uploading)){toast('Дождитесь окончания загрузки файлов',true);return}
+      const pics=f.blocks.filter(b=>b.t==='img').map(b=>b.file);
+      if(f.files.concat(pics).some(x=>x.uploading)){toast('Дождитесь окончания загрузки файлов',true);return}
       if(f.format==='video'&&f.video_url&&!/^https?:\/\//i.test(f.video_url.trim())){toast('Ссылка на видео должна начинаться с https://',true);return}
-      const row={title:f.title.trim(),topic_id:f.topic_id||null,format:f.format,description:f.description.trim()||null,video_url:f.format==='video'?(f.video_url.trim()||null):null,body:f.body.trim()||null,files:f.files.map(x=>({name:x.name,path:x.path,size:x.size})),required:!!f.required,due_date:f.due_date||null,updated_at:new Date().toISOString()};
+      const row={title:f.title.trim(),topic_id:f.topic_id||null,format:f.format,description:f.description.trim()||null,video_url:f.format==='video'?(f.video_url.trim()||null):null,body:fromBlocks(f.blocks)||null,files:f.files.concat(pics).map(x=>({name:x.name,path:x.path,size:x.size})),required:!!f.required,due_date:f.due_date||null,updated_at:new Date().toISOString()};
       return run(async()=>{
         if(f.id)await db.update('materials',{id:f.id},row); else await db.insert('materials',{...row,created_by:myId()});
         if(f.removed&&f.removed.length)await db.removeFiles(f.removed).catch(()=>{});
@@ -1042,7 +1222,17 @@ async function act(a,d){
   }
   render();
 }
+/* закрыть форму и удалить загруженные, но не сохранённые файлы */
+function dropForm(){
+  const f=S.form; if(!f)return;
+  if(['matEdit','newsEdit'].includes(cur().name)){
+    const orphan=(f.newFiles||[]).concat(f.newImage?[f.newImage]:[]).filter(p=>p&&p!==f.origImage);
+    if(orphan.length)db.removeFiles(orphan).catch(()=>{});
+  }
+  S.form=null;
+}
 function back(){
+  if(!document.getElementById('zoom').hidden){zoom('');return}
   if(!document.getElementById('sheet').hidden){sheet('');return}
   if(cur().name==='quiz'){act('quitask',{});return}
   const top=S.stack.pop();
@@ -1067,16 +1257,48 @@ document.addEventListener('change',e=>{
   const p=e.target.dataset&&e.target.dataset.f;
   if(p&&S.form&&e.target.type==='date'){setPath(S.form,p,e.target.value);render()}
 });
+['input','keyup','click','focusout'].forEach(t=>document.addEventListener(t,e=>{const b=e.target.dataset&&e.target.dataset.blk; if(b!=null&&S.form&&!drawing)S.form.at={i:+b,pos:e.target.selectionStart}}));
+document.getElementById('zoom').addEventListener('click',e=>{const z=e.currentTarget; if(e.target.tagName==='IMG')z.classList.toggle('in'); else if(e.target===z)zoom('')});
+document.getElementById('pic-in').addEventListener('change',e=>{const files=[...e.target.files]; e.target.value=''; if(S.form&&S.form.blocks){const ok=files.filter(f=>isPic(f.name)); if(ok.length<files.length)toast('Подходят PNG, JPG, WEBP и GIF',true); uploadFiles(ok)}});
 document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')sheet('')});
 document.getElementById('file-in').addEventListener('change',e=>{const files=[...e.target.files]; e.target.value=''; if(S.form&&S.form.files)uploadFiles(files)});
-document.getElementById('img-in').addEventListener('change',async e=>{
-  const file=e.target.files[0]; e.target.value=''; if(!file||!S.form)return;
+document.getElementById('img-in').addEventListener('change',e=>{const file=e.target.files[0]; e.target.value=''; if(file&&S.form)uploadImage(file)});
+async function uploadImage(file){
   if(file.size>MAX_FILE){toast('Изображение больше 50 МБ',true);return}
   const f=S.form; f.imgUploading=true; render();
   try{const r=await db.upload(file); if(f.image_path&&f.image_path===f.newImage)db.removeFiles([f.image_path]).catch(()=>{}); f.image_path=r.path; f.newImage=r.path}
   catch(err){toast('Не удалось загрузить изображение: '+errMsg(err),true)}
   f.imgUploading=false; render();
-});
+}
+
+/* ---------- браузер ---------- */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(!document.getElementById('zoom').hidden)zoom(''); else if(!document.getElementById('sheet').hidden)sheet('')});
+const dropAt=e=>e.target.closest&&e.target.closest('label.drop');
+['dragover','dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{
+  if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();
+  const z=dropAt(e); if(!z)return;
+  z.classList.toggle('over',t==='dragover');
+  if(t!=='drop'||!S.form)return;
+  const files=[...e.dataTransfer.files], img=z.htmlFor==='img-in';
+  const good=files.filter(f=>f.type.startsWith('image/')||(!img&&f.type==='application/pdf'));
+  if(good.length<files.length)toast(img?'Нужно изображение':'Подходят PDF и изображения. Видео добавляйте ссылкой.',true);
+  if(!good.length)return;
+  if(img)uploadImage(good[0]); else uploadFiles(good);
+}));
+if(!IN_TG){
+  /* кнопка «Назад» браузера ходит по экранам приложения */
+  history.pushState(null,'');
+  window.addEventListener('popstate',()=>{
+    if(S.stack.length||!document.getElementById('sheet').hidden||!document.getElementById('zoom').hidden){history.pushState(null,'');back()} else history.back();
+  });
+  window.addEventListener('beforeunload',e=>{if(S.form||S.quiz){e.preventDefault();e.returnValue=''}});
+  /* вернулись на вкладку: обновить данные */
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.hidden||S.gate||S.form||S.quiz||S.busy||S.preview||Date.now()-loadedAt<60000)return;
+    loadedAt=Date.now();
+    try{await loadAll(); if(!S.gate&&!S.form&&!S.quiz)render()}catch(e){}
+  });
+}
 
 /* ---------- start ---------- */
 if(IN_TG){
