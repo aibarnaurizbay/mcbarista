@@ -215,6 +215,10 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--blue-soft);border-top-color:var(--blue);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+.pvbar{position:absolute;left:12px;right:12px;top:calc(var(--top) + 8px);height:46px;border-radius:23px;z-index:30;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;font-size:14px;font-weight:600;color:var(--blue-ink)}
+.pvbar span{flex:1;min-width:0}
+.device.pv .scroll{padding-top:calc(var(--top) + 68px)}
+.device.pv #toast{top:calc(var(--top) + 64px)}
 .toast{position:absolute;left:50%;top:calc(var(--top) + 12px);transform:translate(-50%,-10px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;padding:10px 16px;border-radius:22px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 40px)}
 .toast .ic{color:var(--blue-ink);flex:none}
 .toast.err .ic{color:var(--bad)}
@@ -234,6 +238,7 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
     <main class="scroll" id="scroll"></main>
     <nav class="tabbar glass" id="tabbar" aria-label="Разделы" hidden></nav>
     <div class="actionbar" id="actionbar" hidden></div>
+    <div class="pvbar glass" id="pvbar" hidden></div>
     <div class="toast glass" id="toast" role="status"></div>
     <div class="sheet-wrap" id="sheet" hidden></div>
   </div>
@@ -344,12 +349,15 @@ const MAX_FILE=50*1024*1024;
 
 /* ---------- state ---------- */
 const D={members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
-const S={gate:{kind:'loading'},me:null,tab:'profile',stack:[],topic:null,q:'',newsCat:'Все',teamSeg:'req',form:null,quiz:null,last:null,busy:false};
+const S={gate:{kind:'loading'},me:null,tab:'profile',stack:[],topic:null,q:'',newsCat:'Все',teamSeg:'req',form:null,quiz:null,last:null,busy:false,preview:null};
 let timerId=null,toastId=null,navFlag=true;
 const imgCache={};
 
 /* ---------- helpers ---------- */
-const role=()=>S.me&&S.me.role;
+const realRole=()=>S.me&&S.me.role;
+const canPreview=()=>['trainer','admin'].includes(realRole());
+/* режим «Глазами бариста»: меняет только вид, в базу ничего не пишет */
+const role=()=>S.preview?'barista':realRole();
 const isTrainer=()=>['trainer','admin'].includes(role());
 const isAdmin=()=>role()==='admin';
 const cur=()=>S.stack[S.stack.length-1]||{name:S.tab};
@@ -381,10 +389,13 @@ const area=(label,path,ph='',cls='')=>`<label class="field"><span class="fl">${l
 const tglRow=(icon,title,sub,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${getPath(S.form,path)?'on':''}" data-a="f-tgl" data-f="${path}" role="switch" aria-checked="${!!getPath(S.form,path)}" aria-label="${esc(title)}"></button></div>`;
 const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div></div><input class="date-in" type="date" data-f="${path}" value="${esc(getPath(S.form,path)||'')}">${getPath(S.form,path)?`<button class="x" data-a="f-clear" data-f="${path}" aria-label="Очистить дату">${ic('x',15)}</button>`:''}</div>`;
 const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
-const done=(mid,uid=myId())=>D.progress.some(p=>p.material_id===mid&&p.member_id===uid);
+const done=(mid,uid=myId())=>S.preview&&uid===myId()?S.preview.done.has(mid):D.progress.some(p=>p.material_id===mid&&p.member_id===uid);
+const newsRead=id=>S.preview?S.preview.reads.has(id):D.reads.some(r=>r.news_id===id&&r.member_id===myId());
+const pvBtn=()=>canPreview()&&!S.preview?`<button class="btn btn-s full" data-a="pv-on">${ic('eye',20)}Глазами бариста</button>`:'';
+const myAttempts=()=>S.preview?S.preview.attempts:D.attempts.filter(a=>a.member_id===myId());
 function bestAttempts(uid){
   const best={};
-  D.attempts.filter(a=>a.member_id===uid).forEach(a=>{if(!best[a.test_id]||a.score_pct>best[a.test_id].score_pct)best[a.test_id]=a});
+  (uid===myId()?myAttempts():D.attempts.filter(a=>a.member_id===uid)).forEach(a=>{if(!best[a.test_id]||a.score_pct>best[a.test_id].score_pct)best[a.test_id]=a});
   return best;
 }
 const staffMembers=()=>D.members.filter(m=>['barista','trainer','admin'].includes(m.role));
@@ -393,7 +404,7 @@ const errMsg=e=>(e&&(e.message||e.error_description||e.hint))||'Неизвест
 
 /* ---------- loading ---------- */
 async function loadAll(){
-  const tr=isTrainer();
+  const tr=canPreview();
   const r=await Promise.all([
     db.list('members',['created_at',false]), db.list('locations',['name',true]), db.list('topics',['name',true]),
     db.list('materials',['created_at',false]), db.list('progress'), db.list('news',['created_at',false]),
@@ -404,7 +415,7 @@ async function loadAll(){
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
 }
 async function boot(){
-  stopTimer(); S.stack=[]; sheet('');
+  stopTimer(); S.stack=[]; S.preview=null; sheet('');
   if(!db){ return gate(window.__MOCK_DB||window.supabase?'setup':'offline') }
   if(!IN_TG&&!window.__MOCK_DB){ return gate('notg') }
   gate('loading');
@@ -496,6 +507,7 @@ V.learn=()=>{
 <div class="view">
   <div class="lt">Обучение</div>
   ${addBtn}
+  ${pvBtn()}
   <label class="search">${ic('search',18)}<input id="q" type="search" placeholder="Поиск по материалам" value="${esc(S.q)}" aria-label="Поиск по материалам"></label>
   ${todo.length?`<div class="h2">Обязательно пройти</div><div class="group">${todo.map(matRow).join('')}</div>`:''}
   ${usedTopics.length?`<div class="h2">Темы ${S.topic?`<button data-a="topic" data-v="">Все темы</button>`:''}</div>
@@ -528,6 +540,7 @@ V.lesson=(id)=>{
   ${m.format==='video'&&m.video_url?`<button class="link-btn" style="margin:0 4px" data-a="open-url" data-url="${esc(m.video_url)}">${ic('link',17)}Открыть видео</button>`:''}
   ${m.body?`<div class="h2">Материал урока</div><div class="card prose" style="margin:0">${m.body.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}
   ${files.length?`<div class="h2">Файлы</div><div class="group">${files.map(f=>`<div class="row tap" ${tapAttrs('open-file',`data-path="${esc(f.path)}"`)}><span class="ib">${ic(/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name)?'image':'file',18)}</span><div class="rt"><div class="r1">${esc(f.name)}</div><div class="r2">${fmtSize(f.size||0)}</div></div><span class="chev">${ic('download',18)}</span></div>`).join('')}</div>`:''}
+  ${pvBtn()}
   ${isTrainer()?`<div class="h2">Прошли урок <span class="cap num">${doneBy.length} из ${total}</span></div>${doneBy.length?`<div class="group">${doneBy.map(p=>`<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div></div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Пока никто не отметил урок пройденным.</div>`}`:''}
 </div>`;
 };
@@ -566,7 +579,7 @@ V.news=()=>{
   if(!D.news.length)return `<div class="view"><div class="lt">Новости</div>${empty('news','Новостей пока нет',adm?'Опубликуйте первую новость для команды.':'Здесь появятся новости компании.',adm?`<button class="btn btn-p sm" data-a="news-new">${ic('plus',18)}Добавить новость</button>`:'')}</div>`;
   const cats=['Все',...NEWS_CATS.filter(c=>D.news.some(n=>n.category===c))];
   const list=D.news.filter(n=>S.newsCat==='Все'||n.category===S.newsCat).slice().sort((a,b)=>(b.pinned-a.pinned)||(new Date(b.created_at)-new Date(a.created_at)));
-  const read=id=>D.reads.some(r=>r.news_id===id&&r.member_id===myId());
+  const read=newsRead;
   const pin=list.find(n=>n.pinned), rest=list.filter(n=>n!==pin);
   const img=n=>n.image_path?`<img data-img="${esc(n.image_path)}" alt="">`:ic('news',64,1.2);
   return `
@@ -593,7 +606,7 @@ V.newsItem=(id)=>{
 };
 function newsActions(id){
   if(isAdmin())return `<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="news-del" data-id="${id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="news-edit" data-id="${id}">${ic('edit',18)}Изменить</button>`;
-  return D.reads.some(r=>r.news_id===id&&r.member_id===myId())
+  return newsRead(id)
     ?`<button class="btn btn-ok glass" disabled style="opacity:1">${ic('check',18,2.2)}Вы ознакомлены</button>`
     :`<button class="btn btn-p" data-a="ack" data-id="${id}" ${S.busy?'disabled':''}>Ознакомлен(а)</button>`;
 }
@@ -619,7 +632,7 @@ V.tests=()=>isTrainer()?vTestsManage():vTestsBarista();
 function vTestsBarista(){
   if(!D.tests.length)return `<div class="view"><div class="lt">Аттестация</div>${empty('exam','Тестов пока нет','Когда тренер добавит тест, он появится здесь.')}</div>`;
   const best=bestAttempts(myId());
-  const my=D.attempts.filter(a=>a.member_id===myId());
+  const my=myAttempts();
   return `
 <div class="view">
   <div class="lt">Аттестация</div>
@@ -706,7 +719,7 @@ V.result=()=>{
   <div class="result">
     <div class="ring"><svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" fill="none" stroke="var(--blue-soft)" stroke-width="12"/><circle cx="84" cy="84" r="70" fill="none" stroke="${ok?'var(--blue)':'var(--bad)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-r.score_pct/100)}"/></svg><div class="ring-c"><b>${r.score_pct}%</b><span>${r.right} из ${r.total}</span></div></div>
     <div class="res-ttl">${ok?'Тест сдан':'Тест не сдан'}</div>
-    <div class="cap" style="max-width:300px">${esc(t.title)}. Проходной балл ${r.pass_pct}%. Результат сохранён и виден тренеру.</div>
+    <div class="cap" style="max-width:300px">${esc(t.title)}. Проходной балл ${r.pass_pct}%. ${S.preview?'Это просмотр: результат не сохраняется.':'Результат сохранён и виден тренеру.'}</div>
   </div>
   <div class="stats"><div class="stat"><b>${r.right}/${r.total}</b><span>верных ответов</span></div><div class="stat"><b>${fmtSec(r.seconds)}</b><span>затрачено</span></div><div class="stat"><b>${r.pass_pct}%</b><span>проходной балл</span></div></div>
   <div class="h2">Разбор ответов</div>
@@ -760,12 +773,16 @@ const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style=
 /* ---------- render ---------- */
 const TABS=()=>{
   const t=[['profile','user','Профиль'],['learn','book','Обучение'],['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
+  if(S.preview)t.shift();
   if(isAdmin())t.push(['team','users','Команда']);
   return t;
 };
 const NO_TABS=['lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
 function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
+  const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
+  document.getElementById('device').classList.toggle('pv',!pb.hidden);
+  if(!pb.hidden)pb.innerHTML=`${ic('eye',18)}<span>Глазами бариста</span><button class="btn btn-p xs" data-a="pv-off">Выйти</button>`;
   if(S.gate){
     sc.innerHTML=vGate(); tb.hidden=true; ab.hidden=true;
     if(IN_TG)tgTry(()=>{TG.BackButton.hide();TG.disableClosingConfirmation()});
@@ -823,16 +840,22 @@ function startQuiz(id){
   },500);
 }
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function previewScore(t,answers,seconds){
+  const key=(D.keys.find(k=>k.test_id===t.id)||{answers:[]}).answers, total=t.questions.length;
+  const right=answers.filter((a,i)=>a!=null&&a===key[i]).length, score_pct=Math.round(right*100/total);
+  S.preview.attempts.unshift({test_id:t.id,member_id:myId(),answers,score_pct,right_count:right,total,seconds,created_at:new Date().toISOString()});
+  return {right,total,score_pct,pass_pct:t.pass_pct,key};
+}
 async function finishQuiz(timeout){
   const z=S.quiz; if(!z||S.busy)return; stopTimer();
   const answers=z.test.questions.map((_,i)=>z.answers[i]??null);
   const seconds=Math.round((Date.now()-z.start)/1000);
   S.busy=true; renderActions();
   try{
-    const res=await db.rpc('submit_attempt',{p_test:z.test.id,p_answers:answers,p_seconds:seconds});
+    const res=S.preview?previewScore(z.test,answers,seconds):await db.rpc('submit_attempt',{p_test:z.test.id,p_answers:answers,p_seconds:seconds});
     S.last={test:z.test,answers,seconds,right:res.right,total:res.total,score_pct:res.score_pct,pass_pct:res.pass_pct,key:res.key||[]};
     S.quiz=null; S.stack=[{name:'result'}]; navFlag=true;
-    try{await loadAll()}catch(e){}
+    if(!S.preview)try{await loadAll()}catch(e){}
     haptic('note',S.last.score_pct>=S.last.pass_pct?'success':'error');
     if(timeout)toast('Время вышло, ответы отправлены');
   }catch(e){ toast('Не удалось отправить ответы: '+errMsg(e),true) }
@@ -888,7 +911,16 @@ async function act(a,d){
     case 'f-clear': setPath(f,d.f,''); break;
 
     /* learn */
-    case 'complete': return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
+    case 'pv-on': {
+      const c=cur(); S.preview={done:new Set(),reads:new Set(),attempts:[]}; S.topic=null; S.q='';
+      if(c.name!=='lesson'){S.tab='learn';S.stack=[]}
+      navFlag=true; toast('Просмотр: отметки и результаты не сохраняются'); break;
+    }
+    case 'pv-off':
+      stopTimer(); S.quiz=null; S.preview=null; sheet('');
+      if(!['lesson','newsItem'].includes(cur().name))S.stack=[];
+      navFlag=true; break;
+    case 'complete': if(S.preview){S.preview.done.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
     case 'mat-new': openForm('matEdit',{id:null,title:'',topic_id:D.topics[0]?D.topics[0].id:null,format:'video',description:'',video_url:'',body:'',files:[],required:false,due_date:''}); break;
     case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); openForm('matEdit',{...m,files:(m.files||[]).map(x=>({...x})),description:m.description||'',video_url:m.video_url||'',body:m.body||'',due_date:m.due_date||'',removed:[]}); break}
     case 'topic-new': sheet(`<h3>Новая тема</h3><label class="field"><span class="fl">Название темы</span><input id="topic-in" placeholder="Например, «Эспрессо»"></label><button class="btn btn-p full" data-a="topic-add">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); setTimeout(()=>{const i=document.getElementById('topic-in');i&&i.focus()},50); return;
@@ -915,7 +947,7 @@ async function act(a,d){
     case 'mat-del-yes': {sheet(''); const m=D.materials.find(x=>x.id===d.id); return run(async()=>{await db.remove('materials',{id:d.id}); if(m&&m.files)await db.removeFiles(m.files.map(x=>x.path)).catch(()=>{}); await loadAll(); S.stack=[]; navFlag=true},'Материал удалён')}
 
     /* news */
-    case 'ack': return run(async()=>{try{await db.insert('news_reads',{member_id:myId(),news_id:d.id})}catch(e){if(!String(e.code||'').includes('23505'))throw e} await loadAll()},'Отметка отправлена');
+    case 'ack': if(S.preview){S.preview.reads.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{try{await db.insert('news_reads',{member_id:myId(),news_id:d.id})}catch(e){if(!String(e.code||'').includes('23505'))throw e} await loadAll()},'Отметка отправлена');
     case 'news-new': openForm('newsEdit',{id:null,title:'',category:NEWS_CATS[0],body:'',image_path:null,pinned:false}); break;
     case 'news-edit': {const n=D.news.find(x=>x.id===d.id); openForm('newsEdit',{...n,body:n.body||'',category:n.category||NEWS_CATS[0],origImage:n.image_path}); break}
     case 'img-rm': if(f.image_path&&f.image_path!==f.origImage)db.removeFiles([f.image_path]).catch(()=>{}); f.image_path=null; break;
