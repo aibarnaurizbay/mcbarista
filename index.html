@@ -170,6 +170,71 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 
 .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:rgba(116,128,148,.10);color:var(--ink-3)}
 .search input{border:0;background:none;outline:none;flex:1;min-width:0;font-size:16px;color:var(--ink)}
+/* темы: карточки */
+.tcs{display:flex;flex-direction:column;gap:10px}
+.tc{background:var(--surface);border-radius:24px;padding:16px;display:flex;gap:14px;align-items:center;width:100%;text-align:left;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.tc:active{transform:scale(.97)}
+.tc .ib{width:46px;height:46px;border-radius:15px}
+.tcm{flex:1;min-width:0}
+.tcm b{display:block;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tcm span{display:block;font-size:13px;color:var(--ink-2);margin-top:3px}
+.tcm .bar{margin-top:9px;height:5px}
+.tcm .bar.ok i{background:var(--ok)}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--blue-ink);background:var(--blue-soft);border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:1px}
+.tag.ok{color:var(--ok);background:var(--ok-soft)}
+.tcm span.tag{display:inline-block;margin-top:0}
+/* экран темы */
+.tvh{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:2px 4px 4px}
+.tvh .ib{width:58px;height:58px;border-radius:19px}
+.tvh h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.tvp{background:var(--surface);border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.tvp .rg{position:relative;width:52px;height:52px;flex:none}
+.tvp .rg svg{transform:rotate(-90deg)}
+.tvp .rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700}
+.tvp .t1{font-weight:600}
+.tvp .t2{font-size:13px;color:var(--ink-2);margin-top:2px}
+.tvchips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.tvchips::-webkit-scrollbar{display:none}
+.tvchips .chip{flex:none}
+.tvchips .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sec{background:var(--surface);border-radius:22px;overflow:hidden}
+.shead{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left}
+.snum{width:30px;height:30px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.snum.ok{background:var(--ok-soft);color:var(--ok)}
+.shead .rt b{display:block;font-size:16px;font-weight:600}
+.shead .rt span{font-size:12.5px;color:var(--ink-2)}
+.sarrow{color:var(--ink-3);transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.sec.closed .sarrow{transform:rotate(-90deg)}
+.sbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)}
+.sec.closed .sbody{grid-template-rows:0fr}
+.sbody>div{overflow:hidden}
+.sec .row{border-top:1px solid var(--line)}
+.testc{background:var(--surface);border-radius:22px;padding:16px;border:1.5px solid var(--blue-mid)}
+.testc.lock,.testc.ok{border-color:transparent}
+.testc .top{display:flex;gap:12px;align-items:center}
+.testc .ib{width:42px;height:42px;border-radius:14px}
+.testc.ok .ib{background:var(--ok-soft);color:var(--ok)}
+.testc.lock .ib{background:var(--bg);color:var(--ink-3)}
+.testc .top b{display:block;font-size:16px;font-weight:600}
+.testc .top span{font-size:12.5px;color:var(--ink-2)}
+.testc .st{font-size:13px;color:var(--ink-2);margin:12px 0 0;display:flex;gap:6px;align-items:flex-start;line-height:1.4}
+.testc .st.ok{color:var(--ok);font-weight:600}
+.testc .btn{margin-top:12px}
+/* урок: место в теме и соседние уроки */
+.lnav{display:flex;justify-content:space-between;gap:10px;margin:0 4px;font-size:13px;font-weight:600;color:var(--blue-ink)}
+.lnav span:last-child{color:var(--ink-2)}
+.lpn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lpn button{background:var(--surface);border-radius:20px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lpn button:only-child{grid-column:span 2}
+.lpn button.nx{text-align:right;align-items:flex-end;grid-column:2}
+.lpn small{font-size:12px;color:var(--ink-2);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.lpn b{font-size:14.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lpn .new{color:var(--blue-ink)}
+/* тест темы */
+.opt.fade{opacity:.55}
+.expl{border-radius:18px;padding:14px 16px;font-size:14.5px;line-height:1.5;background:var(--surface)}
+.expl b{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.expl.ok b{color:var(--ok)}.expl.bad b{color:var(--bad)}
 .topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .topic{background:var(--surface);border-radius:20px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1.5px solid transparent;min-width:0}
 .topic .ib{width:34px;height:34px}
@@ -380,6 +445,9 @@ const I={
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
   userPlus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
   chevR:'<path d="m9 18 6-6-6-6"/>',
+  chevL:'<path d="m15 18-6-6 6-6"/>',
+  chevD:'<path d="m6 9 6 6 6-6"/>',
+  arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   play:'<path d="M8 5.5v13l11-6.5z"/>',
@@ -545,6 +613,24 @@ const tglRowRaw=(icon,title,sub,on,act)=>`<div class="row"><span class="ib">${ic
 const tid=m=>D.topics.some(t=>t.id===m.topic_id)?m.topic_id:'none';
 const topicReq=id=>{const ms=D.materials.filter(m=>tid(m)===id);return ms.length>0&&ms.every(m=>m.required)};
 const sortMats=l=>l.slice().sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true,sensitivity:'base'}));
+/* разделы темы: порядок задаёт урок с наименьшим номером в разделе */
+function topicSecs(id){
+  const map=new Map();
+  sortMats(D.materials.filter(m=>tid(m)===id)).forEach(m=>{const k=(m.section||'').trim();if(!map.has(k))map.set(k,[]);map.get(k).push(m)});
+  return [...map].map(([name,items])=>({name,items}));
+}
+const secTitle=(s,all)=>s.name||(all.length>1?'Другие уроки':'Уроки');
+const topicFlat=id=>topicSecs(id).flatMap((s,si,all)=>s.items.map(m=>({m,si,sec:secTitle(s,all)})));
+const topicTests=id=>D.tests.filter(t=>t.topic_id&&t.topic_id===id&&(t.questions||[]).length).sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true}));
+const testPassed=t=>{const b=bestAttempts(myId())[t.id];return !!b&&b.score_pct>=t.pass_pct};
+function topicStat(id){
+  const ms=D.materials.filter(m=>tid(m)===id), d=ms.filter(m=>done(m.id)).length, ts=topicTests(id), tp=ts.filter(testPassed).length;
+  return {n:ms.length,d,ts,tp,lessonsDone:d===ms.length,full:d===ms.length&&tp===ts.length,steps:ms.length+ts.length,doneSteps:d+tp};
+}
+const miniRing=p=>{const r=22,c=2*Math.PI*r;return `<svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="26" cy="26" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--blue)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg>`};
+const topicIdOf=m=>tid(m);
+/* нет нового поля в базе: подсказать, какой файл запустить */
+const needSql=e=>{const t=String((e&&(e.message||e.details))||'');return /section|topic_id|explanations|topic_answer|topic_runs/.test(t)&&/column|function|schema|not find|does not exist/i.test(t)?new Error('Обновите базу: выполните supabase/topics.sql в Supabase'):e};
 const tglRow=(icon,title,sub,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${getPath(S.form,path)?'on':''}" data-a="f-tgl" data-f="${path}" role="switch" aria-checked="${!!getPath(S.form,path)}" aria-label="${esc(title)}"></button></div>`;
 const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div></div><input class="date-in" type="date" data-f="${path}" value="${esc(getPath(S.form,path)||'')}">${getPath(S.form,path)?`<button class="x" data-a="f-clear" data-f="${path}" aria-label="Очистить дату">${ic('x',15)}</button>`:''}</div>`;
 const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
@@ -793,30 +879,80 @@ V.learn=()=>{
   const tr=isTrainer();
   const addBtn=tr?`<button class="btn btn-p full" data-a="mat-new">${ic('plus',20)}Добавить материал</button>`:'';
   if(!D.materials.length)return `<div class="view"><div class="lt">Обучение</div>${empty('book','Материалов пока нет',tr?'Добавьте первый урок: видео по ссылке, текст или PDF.':'Тренер скоро добавит первые уроки.',tr?`<button class="btn btn-p sm" data-a="mat-new">${ic('plus',18)}Добавить материал</button>`:'')}</div>`;
-  if(S.topic&&!D.materials.some(m=>tid(m)===S.topic))S.topic=null;
-  const list=sortMats(D.materials.filter(m=>!S.topic||tid(m)===S.topic));
-  const usedTopics=usedTopicList();
-  const bar=role()==='barista';
-  const topicCard=t=>{
-    const ms=D.materials.filter(m=>tid(m)===t.id), n=ms.length, req=topicReq(t.id), dn=ms.filter(m=>done(m.id)).length;
-    const sub=bar&&dn?`${dn} из ${n} пройдено`:`${n} ${plural(n,'материал','материала','материалов')}`;
-    const tag=bar&&dn===n?`<em class="ok">${ic('check',12,2.4)}Пройдено</em>`:(req?`<em>Обязательно</em>`:'');
-    return `<button class="topic ${S.topic===t.id?'on':''}" data-a="topic" data-v="${t.id}"><span class="ib">${ic('layers',18)}</span><b>${esc(t.name)}</b><span>${sub}</span>${tag}</button>`;
-  };
-  const head=S.topic
-    ?`<div class="h2">${esc(topicName(S.topic))} <span class="cap num">${list.length}</span></div>${tr?`<div class="group">${tglRowRaw('lock','Обязательная тема','Все уроки темы станут обязательными для бариста',topicReq(S.topic),'topic-req')}</div>`:''}`
-    :`<div class="h2">Найдено <span class="cap num" id="mcount"></span></div>`;
+  const tps=usedTopicList();
   return `
 <div class="view">
   <div class="lt">Обучение</div>
   ${addBtn}
   ${pvBtn()}
   <label class="search">${ic('search',18)}<input id="q" type="search" placeholder="Поиск по материалам" value="${esc(S.q)}" aria-label="Поиск по материалам"></label>
-  ${usedTopics.length?`<div class="h2">Темы ${S.topic?`<button data-a="topic" data-v="">Все темы</button>`:''}</div>
-  <div class="topics">${usedTopics.map(topicCard).join('')}</div>`:''}
-  ${`<div id="mwrap" ${S.topic?'':'data-search="1"'}>${head}<div class="group" id="mlist">${list.map(matRow).join('')}</div><div id="mnone" hidden>${empty('search','Ничего не найдено','Попробуйте другое слово.')}</div></div>`}
+  <div id="mwrap" data-search="1"><div class="h2">Найдено <span class="cap num" id="mcount"></span></div><div class="group" id="mlist">${sortMats(D.materials).map(matRow).join('')}</div><div id="mnone" hidden>${empty('search','Ничего не найдено','Попробуйте другое слово.')}</div></div>
+  <div id="tsec"><div class="h2">Темы <span class="cap num">${tps.length}</span></div>
+  <div class="tcs">${tps.map(topicCard).join('')}</div></div>
 </div>`;
 };
+function topicCard(t){
+  const st=topicStat(t.id), secs=topicSecs(t.id).filter(x=>x.name).length, bar=!isTrainer(), req=topicReq(t.id);
+  const parts=[secs?`${secs} ${plural(secs,'раздел','раздела','разделов')}`:'', bar?`${st.d} из ${st.n} пройдено`:`${st.n} ${plural(st.n,'урок','урока','уроков')}`, !bar&&st.ts.length?'есть тест':''].filter(Boolean).join(' · ');
+  const tag=bar&&st.full?'<span class="tag ok">Пройдено</span>':bar&&st.lessonsDone&&st.ts.length?'<span class="tag">Остался тест</span>':req?'<span class="tag">Обязательно</span>':'';
+  return `<button class="tc" data-a="topic-open" data-id="${t.id}"><span class="ib">${ic('layers',22)}</span><div class="tcm"><b>${esc(t.name)}</b><span>${parts}${tag}</span>${bar?`<div class="bar ${st.full?'ok':''}"><i style="width:${st.steps?Math.round(st.doneSteps/st.steps*100):0}%"></i></div>`:''}</div><span class="chev">${ic('chevR',18)}</span></button>`;
+}
+V.topic=(id)=>{
+  const t=id==='none'?{id:'none',name:'Без темы'}:D.topics.find(x=>x.id===id);
+  if(!t||!D.materials.some(m=>tid(m)===id))return empty('alert','Тема не найдена','Возможно, в ней больше нет уроков.');
+  const tr=isTrainer(), secs=topicSecs(id), st=topicStat(id), named=secs.length>1||!!secs[0].name;
+  const p=st.steps?st.doneSteps/st.steps:0;
+  const tstate=!st.ts.length?(topicReq(id)?'Обязательная тема':`${st.n} ${plural(st.n,'урок','урока','уроков')}`):st.tp===st.ts.length?'Тест сдан':!st.lessonsDone?'Тест откроется после всех уроков':'Остался тест по теме';
+  const prog=tr
+    ?`<div class="stats"><div class="stat"><b>${st.n}</b><span>${plural(st.n,'урок','урока','уроков')}</span></div><div class="stat"><b>${secs.filter(x=>x.name).length}</b><span>${plural(secs.filter(x=>x.name).length,'раздел','раздела','разделов')}</span></div><div class="stat"><b>${st.ts.length}</b><span>${plural(st.ts.length,'тест','теста','тестов')}</span></div></div>
+      ${id!=='none'?`<div class="group">${tglRowRaw('lock','Обязательная тема','Все уроки темы станут обязательными для бариста',topicReq(id),'topic-req')}</div>`:''}
+      <div class="two"><button class="btn btn-s sm" data-a="mat-new" data-id="${id}">${ic('plus',18)}Урок</button>${id!=='none'?`<button class="btn btn-s sm" data-a="test-new" data-id="${id}">${ic('exam',18)}Тест темы</button>`:''}</div>`
+    :`<div class="tvp"><div class="rg">${miniRing(p)}<b>${Math.round(p*100)}%</b></div><div><div class="t1">${st.d} из ${st.n} ${plural(st.n,'урока','уроков','уроков')} пройдено</div><div class="t2">${tstate}</div></div></div>`;
+  const chips=(named&&secs.length>1)||st.ts.length?`<div class="tvchips">${named?secs.map((s,i)=>`<button class="chip ${i===0?'on':''}" data-a="sec-go" data-v="sec${i}">${esc(secTitle(s,secs))}</button>`).join(''):''}${st.ts.length?`<button class="chip" data-a="sec-go" data-v="tests">${ic('exam',15)}Тест</button>`:''}</div>`:'';
+  const closed=S.secClosed||(S.secClosed=new Set());
+  const secHtml=secs.map((s,i)=>{
+    const sd=s.items.filter(m=>done(m.id)).length, full=!tr&&sd===s.items.length, key=id+':'+i;
+    const rows=s.items.map(m=>{
+      const dn=!tr&&done(m.id);
+      const end=tr?`<span class="badge num">${D.progress.filter(x=>x.material_id===m.id).length} ${plural(D.progress.filter(x=>x.material_id===m.id).length,'прошёл','прошли','прошли')}</span>`:`<span class="chev">${ic('chevR',16)}</span>`;
+      return `<div class="row tap" ${tapAttrs('lesson-open',`data-id="${m.id}"`)}><span class="ib ${dn?'ok':''}">${ic(dn?'check':FMT_I[m.format]||'file',18,dn?2.2:1.7)}</span><div class="rt"><div class="r1">${esc(m.title)}</div><div class="r2">${FMT_L[m.format]||''}${dn?' · Пройдено':''}${m.due_date?' · до '+fmtDate(m.due_date):''}</div></div>${end}</div>`}).join('');
+    return named
+      ?`<section class="sec ${closed.has(key)?'closed':''}" id="sec${i}"><button class="shead" data-a="sec-tog" data-v="${key}"><span class="snum ${full?'ok':''}">${full?ic('check',16,2.4):i+1}</span><div class="rt"><b>${esc(secTitle(s,secs))}</b><span>${tr?`${s.items.length} ${plural(s.items.length,'урок','урока','уроков')}`:`${sd} из ${s.items.length} пройдено`}</span></div><span class="sarrow">${ic('chevD',18)}</span></button><div class="sbody"><div>${rows}</div></div></section>`
+      :`<div class="h2">${esc(secTitle(s,secs))} <span class="cap num">${s.items.length}</span></div><div class="group">${rows.replace(/<div class="row tap"/g,'<div class="row tap" style="border-top:0"')}</div>`;
+  }).join('');
+  const tests=st.ts.map(x=>{
+    const n=x.questions.length, b=bestAttempts(myId())[x.id];
+    if(tr){const at=D.attempts.filter(a=>a.test_id===x.id), ok=new Set(at.filter(a=>a.score_pct>=x.pass_pct).map(a=>a.member_id)).size;
+      return `<div class="testc"><div class="top"><span class="ib">${ic('exam',20)}</span><div class="rt"><b>${esc(x.title)}</b><span>${n} ${plural(n,'вопрос','вопроса','вопросов')} · нужно ${x.pass_pct}% · сдали ${ok}</span></div></div><button class="btn btn-s sm full" data-a="go" data-v="testResults" data-id="${x.id}">Результаты и изменение</button></div>`}
+    const ok=testPassed(x), lock=!st.lessonsDone, left=st.n-st.d;
+    const body=ok?`<div class="st ok">${ic('check',15,2.4)}<span>Сдан на ${b.score_pct}%</span></div><button class="btn btn-s full" data-a="tq-start" data-id="${x.id}">${ic('refresh',17)}Пройти ещё раз</button>`
+      :lock?`<div class="st">${ic('lock',15)}<span>Откроется, когда пройдёте все уроки темы. Осталось ${left} ${plural(left,'урок','урока','уроков')}</span></div><button class="btn btn-s full" disabled>Начать тест</button>`
+      :`<div class="st">${b?`Лучший результат ${b.score_pct}%, нужно ${x.pass_pct}%. Повторите уроки и попробуйте снова`:'Все уроки пройдены. Закрепите знания тестом: после каждого ответа будет разбор'}</div><button class="btn btn-p full" data-a="tq-start" data-id="${x.id}">${ic(b?'refresh':'exam',18)}${b?'Пройти ещё раз':'Начать тест'}</button>`;
+    return `<div class="testc ${ok?'ok':lock?'lock':''}"><div class="top"><span class="ib">${ic(ok?'check':lock?'lock':'exam',20,ok?2.4:1.7)}</span><div class="rt"><b>${st.ts.length>1?esc(x.title):'Тест по теме'}</b><span>${n} ${plural(n,'вопрос','вопроса','вопросов')} · нужно ${x.pass_pct}% верных</span></div></div>${body}</div>`;
+  }).join('');
+  return `
+<div class="view">
+  <div class="tvh"><span class="ib">${ic('layers',28)}</span><h1>${esc(t.name)}</h1></div>
+  ${prog}
+  ${chips}
+  ${secHtml}
+  ${tests?`<div id="tests" style="display:flex;flex-direction:column;gap:12px">${tests}</div>`:''}
+  ${pvBtn()}
+</div>`;
+};
+function topicActions(id){
+  if(isTrainer())return '';
+  const f=topicFlat(id), nx=f.find(x=>!done(x.m.id));
+  if(nx)return `<button class="btn btn-p" data-a="lesson-open" data-id="${nx.m.id}">${ic('play',18)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.some(x=>done(x.m.id))?'Продолжить':'Начать'}: ${esc(nx.m.title.replace(/^\d+[.)]\s*/,''))}</span></button>`;
+  const t=topicTests(id).find(x=>!testPassed(x));
+  return t?`<button class="btn btn-p" data-a="tq-start" data-id="${t.id}">${ic('exam',18)}Пройти тест по теме</button>`:'';
+}
+/* соседние уроки в теме */
+function lessonPos(id){
+  const m=D.materials.find(x=>x.id===id); if(!m)return null;
+  const tp=tid(m), f=topicFlat(tp), i=f.findIndex(x=>x.m.id===id);
+  return {tp,f,i,cur:f[i],prev:f[i-1],next:f[i+1],test:topicTests(tp).find(x=>!testPassed(x))};
+}
 function matRow(m){
   let end;
   if(isTrainer()){const n=D.progress.filter(p=>p.material_id===m.id).length;end=`<span class="badge num">${n} ${plural(n,'прошёл','прошли','прошли')}</span>`}
@@ -833,8 +969,13 @@ V.lesson=(id)=>{
     ?`<div class="media"><span class="tp glass">${ic('play',14)}Видео</span><button class="play glass" data-a="open-url" data-url="${esc(m.video_url)}" aria-label="Смотреть видео">${ic('play',28,1.8)}</button></div>`:'';
   const doneBy=isTrainer()?D.progress.filter(p=>p.material_id===m.id).map(p=>memberById(p.member_id)).filter(Boolean):[];
   const total=baristas().length;
+  const P=lessonPos(m.id), multi=P&&P.f.length>1;
+  const nav=multi?`<div class="lnav"><span>${esc(P.cur.sec)}</span><span class="num">${P.i+1} из ${P.f.length}</span></div><div class="segs">${P.f.map((x,k)=>`<i class="${k===P.i?'c':!isTrainer()&&done(x.m.id)?'d':''}"></i>`).join('')}</div>`:'';
+  const nxNew=P&&P.next&&P.next.si!==P.cur.si;
+  const pn=multi||(P&&!P.next&&P.test&&!isTrainer())?`<div class="lpn">${P.prev?`<button data-a="lesson-step" data-id="${P.prev.m.id}" data-v="-1"><small>${ic('chevL',14,2)}Предыдущий</small><b>${esc(P.prev.m.title)}</b></button>`:''}${P.next?`<button class="nx" data-a="lesson-step" data-id="${P.next.m.id}" data-v="1"><small>${nxNew?'<span class="new">Новый раздел</span>':'Следующий'}${ic('chevR',14,2)}</small><b>${esc(P.next.m.title)}</b></button>`:P.test&&!isTrainer()?`<button class="nx" data-a="tq-start" data-id="${P.test.id}"><small>Дальше${ic('chevR',14,2)}</small><b>Тест по теме</b></button>`:''}</div>`:'';
   return `
 <div class="view">
+  ${nav}
   ${media}
   <div class="l-ttl">${esc(m.title)}</div>
   <div class="meta"><span class="badge blue">${ic('layers',13)}${esc(topicName(m.topic_id))}</span><span class="badge">${ic(FMT_I[m.format]||'file',13)}${FMT_L[m.format]||''}</span>${m.required?'<span class="badge blue">Обязательно</span>':''}${m.due_date?`<span class="badge">${ic('cal',13)}до ${fmtDate(m.due_date)}</span>`:''}${!isTrainer()&&done(m.id)?`<span class="badge ok">${ic('check',13,2.4)}Пройдено</span>`:''}</div>
@@ -842,6 +983,7 @@ V.lesson=(id)=>{
   ${m.format==='video'&&m.video_url?`<button class="link-btn" style="margin:0 4px" data-a="open-url" data-url="${esc(m.video_url)}">${ic('link',17)}Открыть видео</button>`:''}
   ${blocks.length?`<div class="h2">Материал урока</div><div class="card prose" style="margin:0">${blocks.map(b=>b.t==='img'?picTag(b.file.path):b.v.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')).join('')}</div>`:''}
   ${files.length?`<div class="h2">Файлы</div><div class="group">${files.map(f=>`<div class="row tap" ${tapAttrs('open-file',`data-path="${esc(f.path)}"`)}><span class="ib">${ic(/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name)?'image':'file',18)}</span><div class="rt"><div class="r1">${esc(f.name)}</div><div class="r2">${fmtSize(f.size||0)}</div></div><span class="chev">${ic('download',18)}</span></div>`).join('')}</div>`:''}
+  ${pn}
   ${pvBtn()}
   ${isTrainer()?`<div class="h2">Прошли урок <span class="cap num">${doneBy.length} из ${total}</span></div>${doneBy.length?`<div class="group">${doneBy.map(p=>`<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div></div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Пока никто не отметил урок пройденным.</div>`}`:''}
 </div>`;
@@ -849,7 +991,13 @@ V.lesson=(id)=>{
 function lessonActions(id){
   const m=D.materials.find(x=>x.id===id); if(!m)return '';
   if(isTrainer())return `<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="mat-del" data-id="${m.id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="mat-edit" data-id="${m.id}">${ic('edit',18)}Изменить</button>`;
-  return done(m.id)?`<button class="btn btn-ok" disabled style="opacity:1">${ic('check',18,2.2)}Урок пройден</button>`:`<button class="btn btn-p" data-a="complete" data-id="${m.id}" ${S.busy?'disabled':''}>Отметить пройденным</button>`;
+  const P=lessonPos(m.id), nx=P&&P.next, ts=P&&!nx&&P.test;
+  if(done(m.id)){
+    if(nx)return `<button class="btn btn-s" data-a="lesson-step" data-id="${nx.m.id}" data-v="1">Следующий урок${ic('arrowR',18,2)}</button>`;
+    if(ts)return `<button class="btn btn-p" data-a="tq-start" data-id="${ts.id}">${ic('exam',18)}Перейти к тесту</button>`;
+    return `<button class="btn btn-ok" disabled style="opacity:1">${ic('check',18,2.2)}Урок пройден</button>`;
+  }
+  return `<button class="btn btn-p" data-a="complete-next" data-id="${m.id}" ${S.busy?'disabled':''}>${nx?`Пройдено, дальше${ic('arrowR',18,2)}`:ts?`Пройдено, к тесту${ic('arrowR',18,2)}`:'Отметить пройденным'}</button>`;
 }
 
 V.matEdit=()=>{
@@ -860,6 +1008,10 @@ V.matEdit=()=>{
   ${field('Название','title','Например, «Настройка помола»')}
   <div class="h3">Тема</div>
   <div class="chips">${D.topics.map(t=>`<button class="chip ${f.topic_id===t.id?'on':''}" data-a="f-set" data-f="topic_id" data-v="${t.id}">${esc(t.name)}</button>`).join('')}<button class="chip add" data-a="topic-new">${ic('plus',15)}Новая тема</button></div>
+  <div class="h3">Раздел в теме</div>
+  ${(()=>{const ex=[...new Set(D.materials.filter(m=>m.topic_id===f.topic_id&&m.id!==f.id&&(m.section||'').trim()).map(m=>m.section.trim()))];return ex.length?`<div class="chips">${ex.map(x=>`<button class="chip ${f.section===x?'on':''}" data-a="f-set" data-f="section" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''})()}
+  ${field('Название раздела','section','Например, «Основы»')}
+  <div class="cap" style="margin:-4px 4px 0">Необязательно. Уроки темы идут по номеру в названии: 1, 2, 3… Раздел объединяет несколько уроков внутри темы.</div>
   <div class="h3">Формат</div>
   <div class="seg">${['video','text','pdf'].map(x=>`<button class="${f.format===x?'on':''}" data-a="f-set" data-f="format" data-v="${x}">${FMT_L[x]}</button>`).join('')}</div>
   ${area('Краткое описание','description','Чему научит урок')}
@@ -1039,7 +1191,8 @@ V.newsEdit=()=>{
 /* tests */
 V.tests=()=>isTrainer()?vTestsManage():vTestsBarista();
 function vTestsBarista(){
-  if(!D.tests.length)return `<div class="view"><div class="lt">Аттестация</div>${empty('exam','Тестов пока нет','Когда тренер добавит тест, он появится здесь.')}</div>`;
+  const TL=D.tests.filter(t=>!t.topic_id);
+  if(!TL.length)return `<div class="view"><div class="lt">Аттестация</div>${empty('exam','Тестов пока нет','Когда тренер добавит тест, он появится здесь.')}</div>`;
   const best=bestAttempts(myId());
   const my=myAttempts();
   return `
@@ -1047,7 +1200,7 @@ function vTestsBarista(){
   <div class="lt">Аттестация</div>
   <div class="note">${ic('info',16)}<span>Таймер запускается после старта. Вернуться к предыдущему вопросу нельзя. Результат сразу увидит тренер.</span></div>
   <div class="group">
-    ${D.tests.map(t=>{const b=best[t.id],n=(t.questions||[]).length;return `<div class="row tap" ${tapAttrs('test-ask',`data-id="${t.id}"`)}><span class="ib ${b&&b.score_pct>=t.pass_pct?'ok':''}">${ic(b&&b.score_pct>=t.pass_pct?'check':'exam',18,b?2:1.7)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${n} ${plural(n,'вопрос','вопроса','вопросов')} · ${t.time_limit_min} мин${t.due_date?' · до '+fmtDate(t.due_date):''}</div></div>${b?scoreBadge(b.score_pct,t.pass_pct):(t.required?'<span class="badge blue">Обязательный</span>':'')}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
+    ${TL.map(t=>{const b=best[t.id],n=(t.questions||[]).length;return `<div class="row tap" ${tapAttrs('test-ask',`data-id="${t.id}"`)}><span class="ib ${b&&b.score_pct>=t.pass_pct?'ok':''}">${ic(b&&b.score_pct>=t.pass_pct?'check':'exam',18,b?2:1.7)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${n} ${plural(n,'вопрос','вопроса','вопросов')} · ${t.time_limit_min} мин${t.due_date?' · до '+fmtDate(t.due_date):''}</div></div>${b?scoreBadge(b.score_pct,t.pass_pct):(t.required?'<span class="badge blue">Обязательный</span>':'')}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
   </div>
   ${my.length?`<div class="h2">История попыток</div><div class="group">${my.slice(0,20).map(a=>{const t=D.tests.find(x=>x.id===a.test_id);return `<div class="row"><span class="ib ${a.score_pct>=(t?t.pass_pct:80)?'ok':'bad'}">${ic(a.score_pct>=(t?t.pass_pct:80)?'check':'x',18,2)}</span><div class="rt"><div class="r1">${esc(t?t.title:'Тест удалён')}</div><div class="r2">${fmtDate(a.created_at)} · ${a.right_count} из ${a.total} · ${fmtSec(a.seconds)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:''}
 </div>`;
@@ -1061,7 +1214,7 @@ function vTestsManage(){
   <div class="lt">Тесты</div>
   ${add}
   <div class="group">
-    ${D.tests.map(t=>{const at=D.attempts.filter(a=>a.test_id===t.id);const ppl=new Set(at.map(a=>a.member_id)).size;const avg=at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length):null;return `<div class="row tap" ${tapAttrs('go',`data-v="testResults" data-id="${t.id}"`)}><span class="ib">${ic('exam',18)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${(t.questions||[]).length} вопр. · ${ppl} ${plural(ppl,'сотрудник','сотрудника','сотрудников')} сдавали</div></div>${avg!=null?`<span class="badge num">${avg}%</span>`:''}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
+    ${D.tests.map(t=>{const at=D.attempts.filter(a=>a.test_id===t.id);const ppl=new Set(at.map(a=>a.member_id)).size;const avg=at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length):null;return `<div class="row tap" ${tapAttrs('go',`data-v="testResults" data-id="${t.id}"`)}><span class="ib">${ic('exam',18)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${(t.questions||[]).length} вопр. · ${ppl} ${plural(ppl,'сотрудник','сотрудника','сотрудников')} сдавали${t.topic_id?' · тест темы «'+esc(topicName(t.topic_id))+'»':''}</div></div>${avg!=null?`<span class="badge num">${avg}%</span>`:''}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
   </div>
   ${recent.length?`<div class="h2">Последние результаты</div><div class="group">${recent.map(a=>{const t=D.tests.find(x=>x.id===a.test_id),p=memberById(a.member_id);return `<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div><div class="r2">${esc(t?t.title:'')} · ${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:''}
 </div>`;
@@ -1094,8 +1247,11 @@ V.testEdit=()=>{
   <div class="lt md">${f.id?'Изменить тест':'Новый тест'}</div>
   ${field('Название','title','Например, «Эспрессо: базовый»')}
   ${area('Описание','description','Что проверяет тест (необязательно)')}
-  <div class="two">${field('Время, минут','time_limit_min','10','number')}${field('Проходной балл, %','pass_pct','80','number')}</div>
-  <div class="group">${tglRow('lock','Обязательный тест','','required')}${dateRow('cal','Сдать до','due_date')}</div>
+  <div class="h3">Тема</div>
+  <div class="chips"><button class="chip ${!f.topic_id?'on':''}" data-a="f-set" data-f="topic_id" data-v="">Без темы</button>${D.topics.map(t=>`<button class="chip ${f.topic_id===t.id?'on':''}" data-a="f-set" data-f="topic_id" data-v="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+  <div class="cap" style="margin:-4px 4px 0">${f.topic_id?'Тест темы бариста проходит в конце темы, без таймера и с разбором после каждого ответа. В «Аттестации» он не показывается.':'Тест без темы показывается в «Аттестации» с таймером.'}</div>
+  ${f.topic_id?`<div class="two">${field('Проходной балл, %','pass_pct','80','number')}<span></span></div>`:`<div class="two">${field('Время, минут','time_limit_min','10','number')}${field('Проходной балл, %','pass_pct','80','number')}</div>
+  <div class="group">${tglRow('lock','Обязательный тест','','required')}${dateRow('cal','Сдать до','due_date')}</div>`}
   <div class="h2">Вопросы <span class="cap num">${f.questions.length}</span></div>
   ${f.questions.map((q,qi)=>`
   <div class="qcard">
@@ -1103,6 +1259,7 @@ V.testEdit=()=>{
     <textarea data-f="questions.${qi}.q" placeholder="Текст вопроса">${esc(q.q)}</textarea>
     ${q.options.map((o,oi)=>`<div class="optrow"><button class="radio ${q.correct===oi?'on':''}" data-a="q-correct" data-q="${qi}" data-v="${oi}" aria-label="Правильный ответ">${ic('check',15,2.4)}</button><input data-f="questions.${qi}.options.${oi}" value="${esc(o)}" placeholder="Вариант ${'АБВГДЕ'[oi]}">${q.options.length>2?`<button class="x" data-a="opt-rm" data-q="${qi}" data-v="${oi}" aria-label="Удалить вариант">${ic('x',15)}</button>`:''}</div>`).join('')}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${q.options.length<6?`<button class="link-btn" data-a="opt-add" data-q="${qi}">${ic('plus',16)}Вариант</button>`:'<span></span>'}<span class="cap">Отметьте правильный ответ</span></div>
+    <textarea data-f="questions.${qi}.ex" placeholder="Пояснение к правильному ответу (необязательно). Бариста увидит его после ответа" style="min-height:60px">${esc(q.ex||'')}</textarea>
   </div>`).join('')}
   <button class="btn btn-s full" data-a="q-add">${ic('plus',18)}Добавить вопрос</button>
 </div>`;
@@ -1136,6 +1293,45 @@ V.result=()=>{
 </div>`;
 };
 const resultActions=()=>`<button class="btn btn-s glass" data-a="test-ask" data-id="${S.last.test.id}">${ic('refresh',18)}Ещё раз</button><button class="btn btn-p" data-a="totests">К тестам</button>`;
+
+/* тест темы: ответы проверяются по одному, с разбором */
+V.tquiz=()=>{
+  const z=S.tq; if(!z)return empty('alert','Тест закрыт','');
+  const Q=z.test.questions[z.i], n=z.test.questions.length, fb=z.fb;
+  const topic=D.topics.find(x=>x.id===z.test.topic_id);
+  return `
+<div class="view">
+  <div class="qhead"><b>Тест по теме${topic?' · '+esc(topic.name):''}</b></div>
+  <div class="segs">${z.test.questions.map((_,i)=>`<i class="${i<z.i?'d':i===z.i?'c':''}"></i>`).join('')}</div>
+  <div class="qn num">Вопрос ${z.i+1} из ${n}</div>
+  <div class="qt">${esc(Q.q)}</div>
+  <div class="opts" role="radiogroup">${Q.options.map((o,i)=>{
+    let c='';
+    if(fb){c=fb.answer==null?(i===z.sel?'on':''):i===fb.answer?'ok':i===z.sel?'bad':'fade'}else if(z.sel===i)c='on';
+    const mark=fb&&fb.answer!=null&&i===fb.answer?ic('check',15,2.6):fb&&i===z.sel&&!fb.correct?ic('x',14,2.6):'АБВГДЕ'[i];
+    return `<button class="opt ${c}" role="radio" aria-checked="${z.sel===i}" data-a="tq-pick" data-v="${i}" ${fb?'disabled':''}><span class="l">${mark}</span><span>${esc(o)}</span></button>`}).join('')}</div>
+  ${fb?`<div class="expl ${fb.correct?'ok':'bad'}" id="expl"><b>${fb.correct?ic('check',16,2.4)+'Верно':ic('x',15,2.4)+'Неверно'}</b>${fb.explanation?esc(fb.explanation):fb.correct?'Отлично, идём дальше.':fb.answer!=null?'Правильный ответ: '+esc(Q.options[fb.answer])+'.':''}</div>`:''}
+</div>`;
+};
+const tquizActions=()=>{const z=S.tq; if(!z)return '';
+  if(!z.fb)return `<button class="btn btn-p" data-a="tq-check" ${z.sel==null||S.busy?'disabled':''}>${S.busy?'Проверяем…':'Проверить'}</button>`;
+  return `<button class="btn btn-p" data-a="tq-next">${z.res?'Посмотреть результат':'Следующий вопрос'}${ic('arrowR',18,2)}</button>`};
+V.tresult=()=>{
+  const r=S.tqLast; if(!r)return empty('alert','Результат не найден','');
+  const t=r.test, C=2*Math.PI*70, ok=r.score_pct>=r.pass_pct, topic=D.topics.find(x=>x.id===t.topic_id);
+  return `
+<div class="view">
+  <div class="result">
+    <div class="ring"><svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" fill="none" stroke="var(--blue-soft)" stroke-width="12"/><circle id="tq-arc" cx="84" cy="84" r="70" fill="none" stroke="${ok?'var(--ok)':'var(--blue)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-r.score_pct/100)}"/></svg><div class="ring-c"><b>${r.score_pct}%</b><span>${r.right} из ${r.total}</span></div></div>
+    <div class="res-ttl">${ok?'Тест сдан':'Пока не сдан'}</div>
+    <div class="cap" style="max-width:300px">${ok?(topic?`Тема «${esc(topic.name)}» пройдена.`:'Тема пройдена.'):`Нужно ${r.pass_pct}%. Повторите уроки с ошибками и попробуйте ещё раз.`}${S.preview?' Это просмотр: результат не сохраняется.':''}</div>
+  </div>
+  <div class="h2">Разбор ответов</div>
+  <div class="group">${t.questions.map((q,i)=>{const a=r.answers[i],k=r.key[i],good=a!=null&&a===k;return `<div class="row"><span class="ib ${good?'ok':'bad'}">${ic(good?'check':'x',18,2)}</span><div class="rt"><div class="r1">${esc(q.q)}</div><div class="r2">${good?'Верно':(a==null||a<0?'Нет ответа':'Ваш ответ: '+esc(q.options[a]||''))+(k==null?'':' · Верно: '+esc(q.options[k]))}</div></div></div>`}).join('')}</div>
+</div>`;
+};
+const tresultActions=()=>{const r=S.tqLast; if(!r)return ''; const ok=r.score_pct>=r.pass_pct;
+  return ok?`<button class="btn btn-p" data-a="tq-done">Вернуться к теме</button>`:`<button class="btn btn-s glass" data-a="tq-done">К урокам</button><button class="btn btn-p" data-a="tq-start" data-id="${r.test.id}">${ic('refresh',18)}Ещё раз</button>`};
 
 /* team (admin) */
 V.team=()=>{
@@ -1186,13 +1382,13 @@ const TABS=()=>{
   if(S.preview)t.shift();
   return t;
 };
-const NO_TABS=['team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
+const NO_TABS=['topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
 function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
   document.getElementById('device').classList.toggle('pv',!pb.hidden);
   if(!pb.hidden)pb.innerHTML=`${ic('eye',18)}<span>Глазами бариста</span><button class="btn btn-p xs" data-a="pv-off">Выйти</button>`;
-  const v=cur(), noNav=!!S.gate||v.name==='quiz';
+  const v=cur(), noNav=!!S.gate||v.name==='quiz'||v.name==='tquiz';
   document.getElementById('device').classList.toggle('nonav',noNav);
   sc.classList.toggle('narrow',!S.gate&&(NO_TABS.includes(v.name)||['profile','game'].includes(v.name)));
   if(S.gate){
@@ -1214,9 +1410,10 @@ function render(){
   renderActions();
   bindAfter(v.name);
   loadImages();
+  if(afterRender){const f=afterRender;afterRender=null;try{f()}catch(e){console.error(e)}}
   if(IN_TG)tgTry(()=>{
     S.stack.length?TG.BackButton.show():TG.BackButton.hide();
-    v.name==='quiz'?TG.enableClosingConfirmation():TG.disableClosingConfirmation();
+    v.name==='quiz'||v.name==='tquiz'?TG.enableClosingConfirmation():TG.disableClosingConfirmation();
   });
 }
 function renderActions(){
@@ -1224,20 +1421,22 @@ function renderActions(){
   const v=cur();
   const acts={
     gamePlay:gamePlayActions, gameResult:gameResultActions, gqEdit:()=>saveCancel('gq-save',S.form&&S.form.id?'gq-del':null,S.form&&S.form.id),
-    lesson:()=>lessonActions(v.p), newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
+    lesson:()=>lessonActions(v.p), topic:()=>topicActions(v.p), tquiz:tquizActions, tresult:tresultActions, newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
     person:()=>saveCancel('person-save'), locEdit:()=>saveCancel('loc-save',S.form&&S.form.id?'loc-del':null)
   };
-  ab.hidden=!acts[v.name]; ab.innerHTML=acts[v.name]?acts[v.name]():'';
+  const h=acts[v.name]?acts[v.name]():''; ab.hidden=!h; ab.innerHTML=h;
 }
 function bindAfter(name){
+  if(name==='topic')bindTopicChips();
   if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
 }
 function filterList(){
   const q=S.q.trim().toLowerCase(), w=document.getElementById('mwrap'); if(!w)return;
   let n=0; document.querySelectorAll('#mlist .row').forEach(r=>{r.hidden=!!q&&!r.dataset.s.includes(q); if(!r.hidden)n++});
   const search=!!w.dataset.search; w.hidden=search&&!q;
+  const ts=document.getElementById('tsec'); if(ts)ts.hidden=!!q;
   const c=document.getElementById('mcount'); if(c)c.textContent=n;
   document.getElementById('mlist').hidden=!n; document.getElementById('mnone').hidden=!!n;
 }
@@ -1303,6 +1502,57 @@ function syncPill(){const on=document.querySelector('#tabs .tab.on'), p=document
   tb.addEventListener('pointerup',end); tb.addEventListener('pointercancel',end); tb.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.id)end({type:'pointerup',pointerId:e.pointerId})});
   window.addEventListener('resize',()=>{pillAt=null;syncPill()});
 })();
+
+/* ---------- анимации переходов ---------- */
+let afterRender=null;
+const EASE='cubic-bezier(.32,.72,0,1)';
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* тема раскрывается из своей карточки */
+function expandFrom(rect){
+  if(calm()||!rect)return;
+  const sc=document.getElementById('scroll'), b=sc.getBoundingClientRect();
+  const ins=`inset(${Math.max(0,rect.top-b.top)}px ${Math.max(0,b.right-rect.right)}px ${Math.max(0,b.bottom-rect.bottom)}px ${Math.max(0,rect.left-b.left)}px round 24px)`;
+  sc.animate([{clipPath:ins},{clipPath:'inset(0 0 0 0 round 0px)'}],{duration:480,easing:EASE});
+  [...sc.querySelectorAll('.view>*')].slice(0,9).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:420,delay:110+i*40,easing:EASE,fill:'backwards'}));
+}
+/* соседний урок или вопрос въезжает сбоку */
+function slideIn(dir){
+  if(calm())return;
+  const v=document.querySelector('#scroll .view'); if(!v)return;
+  v.animate([{opacity:0,transform:`translateX(${dir*48}px)`},{opacity:1,transform:'none'}],{duration:340,easing:EASE});
+}
+function popIn(sel){
+  if(calm())return;
+  const el=document.querySelector(sel); if(!el)return;
+  el.animate([{opacity:.4,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:360,easing:EASE});
+}
+function bindTopicChips(){
+  const sc=document.getElementById('scroll'), chips=[...document.querySelectorAll('.tvchips .chip')]; if(!chips.length)return;
+  const targets=chips.map(c=>document.getElementById(c.dataset.v));
+  const on=()=>{let k=0;targets.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top-sc.getBoundingClientRect().top<140)k=i});chips.forEach((c,i)=>c.classList.toggle('on',i===k))};
+  sc.onscroll=cur().name==='topic'?on:null;
+}
+/* вернуться на экран темы урока */
+function toTopic(tp){
+  const i=S.stack.map(x=>x.name).lastIndexOf('topic');
+  if(i>=0)S.stack=S.stack.slice(0,i+1); else{S.tab='learn';S.stack=[{name:'topic',p:tp}]}
+  navFlag=true;
+}
+function startTopicTest(id){
+  const t=D.tests.find(x=>x.id===id); if(!t)return;
+  if(!(t.questions||[]).length){toast('В тесте пока нет вопросов',true);return}
+  S.tq={test:t,i:0,sel:null,fb:null,res:null,answers:[]};
+  const top=cur().name;
+  if(top==='lesson'||top==='tresult'||top==='tquiz')S.stack[S.stack.length-1]={name:'tquiz'}; else S.stack.push({name:'tquiz'});
+  navFlag=true;
+}
+/* в просмотре «глазами бариста» ответы проверяются на устройстве, ничего не сохраняется */
+function previewAnswer(z){
+  const k=D.keys.find(x=>x.test_id===z.test.id)||{answers:[],explanations:[]}, i=z.i, ans=k.answers[i];
+  const r={correct:ans!=null&&z.sel===ans,answer:ans??null,explanation:(k.explanations||[])[i]||null,done:i===z.test.questions.length-1};
+  if(r.done){const all=z.answers.concat([z.sel]);Object.assign(r,previewScore(z.test,all,0),{answers:all})}
+  return r;
+}
 
 /* ---------- quiz ---------- */
 function startQuiz(id){
@@ -1404,8 +1654,56 @@ async function act(a,d){
     case 'back': back(); return;
     case 'go': S.stack.push({name:d.v,p:d.id}); navFlag=true; break;
     case 'topic': S.topic=d.v&&S.topic!==d.v?d.v:null; break;
+    case 'topic-open': {
+      const el=document.querySelector(`.tc[data-id="${d.id}"]`), rect=el&&el.getBoundingClientRect();
+      S.stack.push({name:'topic',p:d.id}); navFlag=true; afterRender=()=>expandFrom(rect); break;
+    }
+    case 'sec-tog': {const c=S.secClosed||(S.secClosed=new Set()); c.has(d.v)?c.delete(d.v):c.add(d.v); const el=document.getElementById('sec'+d.v.split(':').pop()); if(el){el.classList.toggle('closed');haptic('sel');return} break}
+    case 'sec-go': {const el=document.getElementById(d.v), sc=document.getElementById('scroll'); if(!el)return; el.classList.remove('closed'); if(el.id.startsWith('sec')){const k=cur().p+':'+el.id.slice(3); S.secClosed&&S.secClosed.delete(k)} sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-80,behavior:calm()?'auto':'smooth'}); return}
+    case 'lesson-open': S.stack.push({name:'lesson',p:d.id}); navFlag=true; afterRender=()=>slideIn(1); break;
+    case 'lesson-step': S.stack[S.stack.length-1]={name:'lesson',p:d.id}; navFlag=true; haptic('imp','light'); afterRender=()=>slideIn(+d.v||1); break;
+    case 'complete-next': {
+      const P=lessonPos(d.id); if(!P)return;
+      const sec=P.f.filter(x=>x.si===P.cur.si), secDone=sec.every(x=>x.m.id===d.id||done(x.m.id)), allDone=P.f.every(x=>x.m.id===d.id||done(x.m.id));
+      const msg=allDone?(P.test?'Все уроки темы пройдены. Остался тест':'Тема пройдена'):secDone&&P.next&&P.next.si!==P.cur.si?`Раздел «${P.cur.sec}» пройден`:'Урок пройден';
+      const step=()=>{
+        if(P.next){S.stack[S.stack.length-1]={name:'lesson',p:P.next.m.id};navFlag=true;afterRender=()=>slideIn(1)}
+        else if(P.test&&allDone){startTopicTest(P.test.id);afterRender=()=>slideIn(1)}
+        else{toTopic(P.tp)}
+      };
+      if(S.preview){S.preview.done.add(d.id);step();toast(msg+'. Просмотр: отметка не сохранена');break}
+      return run(async()=>{if(!done(d.id))await db.insert('progress',{member_id:myId(),material_id:d.id}); await loadAll(); step()},msg);
+    }
+    case 'tq-start': startTopicTest(d.id); afterRender=()=>slideIn(1); break;
+    case 'tq-pick': if(S.tq&&!S.tq.fb)S.tq.sel=+d.v; break;
+    case 'tq-check': {
+      const z=S.tq; if(!z||z.sel==null||z.fb||S.busy)return;
+      return run(async()=>{
+        let r;
+        try{r=S.preview?previewAnswer(z):await db.rpc('topic_answer',{p_test:z.test.id,p_index:z.i,p_choice:z.sel})}
+        catch(e){S.tq=null;toTopic(z.test.topic_id);throw needSql(e)}
+        z.fb=r; z.answers[z.i]=z.sel; if(r.done)z.res=r;
+        haptic('note',r.correct?'success':'error');
+        afterRender=()=>{const ex=document.getElementById('expl');if(ex){if(!calm())ex.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});ex.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}};
+      });
+    }
+    case 'tq-next': {
+      const z=S.tq; if(!z||!z.fb)return;
+      if(z.res){
+        const r=z.res;
+        S.tqLast={test:z.test,answers:r.answers||z.answers,right:r.right,total:r.total,score_pct:r.score_pct,pass_pct:r.pass_pct,key:r.key||[]};
+        S.tq=null; S.stack[S.stack.length-1]={name:'tresult'}; navFlag=true;
+        haptic('note',r.score_pct>=r.pass_pct?'success':'error');
+        if(!S.preview)loadAll().then(()=>{if(cur().name==='tresult')render()}).catch(()=>{});
+        afterRender=()=>{const a=document.getElementById('tq-arc');if(a&&!calm()){const C=2*Math.PI*70;a.animate([{strokeDashoffset:C},{strokeDashoffset:a.getAttribute('stroke-dashoffset')}],{duration:900,easing:EASE})}};
+        break;
+      }
+      z.i++; z.sel=null; z.fb=null; navFlag=true; afterRender=()=>slideIn(1); break;
+    }
+    case 'tq-quit': sheet(''); {const tp=S.tq&&S.tq.test.topic_id; S.tq=null; toTopic(tp)} break;
+    case 'tq-done': {const tp=S.tqLast&&S.tqLast.test.topic_id; toTopic(tp); afterRender=()=>slideIn(-1); break}
     case 'topic-req': {
-      if(!isTrainer()||!S.topic)return; const on=!topicReq(S.topic), ms=D.materials.filter(m=>tid(m)===S.topic&&m.required!==on);
+      if(!isTrainer()||!cur().p)return; const T=cur().p, on=!topicReq(T), ms=D.materials.filter(m=>tid(m)===T&&m.required!==on);
       return run(async()=>{for(const m of ms)await db.update('materials',{id:m.id},{required:on}); await loadAll()},on?'Тема стала обязательной':'Тема больше не обязательная');
     }
     case 'ncat': S.newsCat=d.v; break;
@@ -1421,16 +1719,16 @@ async function act(a,d){
     /* learn */
     case 'pv-on': {
       const c=cur(); S.preview={done:new Set(),reads:new Set(),attempts:[]}; S.topic=null; S.q='';
-      if(c.name!=='lesson'){S.tab='learn';S.stack=[]}
+      if(!['lesson','topic'].includes(c.name)){S.tab='learn';S.stack=[]}
       navFlag=true; toast('Просмотр: отметки и результаты не сохраняются'); break;
     }
     case 'pv-off':
       stopTimer(); S.quiz=null; S.preview=null; sheet('');
-      if(!['lesson','newsItem'].includes(cur().name))S.stack=[];
+      if(!['lesson','newsItem','topic'].includes(cur().name))S.stack=[]; S.tq=null; if(['tquiz','tresult'].includes(cur().name))S.stack=[];
       navFlag=true; break;
     case 'complete': if(S.preview){S.preview.done.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
-    case 'mat-new': {const tp=S.topic&&S.topic!=='none'?S.topic:(D.topics[0]?D.topics[0].id:null); openForm('matEdit',{id:null,title:'',topic_id:tp,format:'video',description:'',video_url:'',blocks:[{t:'text',v:''}],files:[],required:!!tp&&topicReq(tp),due_date:''}); break}
-    case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); const all=(m.files||[]).map(x=>({...x})), blocks=toBlocks(m.body,all), inBl=new Set(blocks.map(b=>b.file)); openForm('matEdit',{...m,files:all.filter(x=>!inBl.has(x)),blocks:blocks.length?blocks:[{t:'text',v:''}],description:m.description||'',video_url:m.video_url||'',due_date:m.due_date||'',removed:[]}); break}
+    case 'mat-new': {const tp=d.id&&d.id!=='none'?d.id:(D.topics[0]?D.topics[0].id:null); openForm('matEdit',{id:null,title:'',topic_id:tp,section:'',format:'video',description:'',video_url:'',blocks:[{t:'text',v:''}],files:[],required:!!tp&&topicReq(tp),due_date:''}); break}
+    case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); const all=(m.files||[]).map(x=>({...x})), blocks=toBlocks(m.body,all), inBl=new Set(blocks.map(b=>b.file)); openForm('matEdit',{...m,section:m.section||'',files:all.filter(x=>!inBl.has(x)),blocks:blocks.length?blocks:[{t:'text',v:''}],description:m.description||'',video_url:m.video_url||'',due_date:m.due_date||'',removed:[]}); break}
     case 'topic-new': sheet(`<h3>Новая тема</h3><label class="field"><span class="fl">Название темы</span><input id="topic-in" placeholder="Например, «Эспрессо»"></label><button class="btn btn-p full" data-a="topic-add">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); setTimeout(()=>{const i=document.getElementById('topic-in');i&&i.focus()},50); return;
     case 'topic-add': {
       const name=(document.getElementById('topic-in').value||'').trim(); if(!name){toast('Введите название темы',true);return}
@@ -1496,8 +1794,9 @@ async function act(a,d){
       if(f.files.concat(pics).some(x=>x.uploading)){toast('Дождитесь окончания загрузки файлов',true);return}
       if(f.format==='video'&&f.video_url&&!/^https?:\/\//i.test(f.video_url.trim())){toast('Ссылка на видео должна начинаться с https://',true);return}
       const row={title:f.title.trim(),topic_id:f.topic_id||null,format:f.format,description:f.description.trim()||null,video_url:f.format==='video'?(f.video_url.trim()||null):null,body:fromBlocks(f.blocks)||null,files:f.files.concat(pics).map(x=>({name:x.name,path:x.path,size:x.size})),required:!!f.required,due_date:f.due_date||null,updated_at:new Date().toISOString()};
+      const sec=(f.section||'').trim(); if(sec||D.materials.some(m=>'section' in m))row.section=sec||null;
       return run(async()=>{
-        if(f.id)await db.update('materials',{id:f.id},row); else await db.insert('materials',{...row,created_by:myId()});
+        try{ if(f.id)await db.update('materials',{id:f.id},row); else await db.insert('materials',{...row,created_by:myId()}) }catch(e){throw needSql(e)}
         if(f.removed&&f.removed.length)await db.removeFiles(f.removed).catch(()=>{});
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
       },f.id?'Материал сохранён':'Материал опубликован');
@@ -1539,10 +1838,10 @@ async function act(a,d){
     case 'quitask': sheet(`<h3>Прервать тест?</h3><p>Попытка не сохранится. Таймер продолжает идти.</p><button class="btn btn-p full" data-a="sheetclose">Продолжить тест</button><button class="btn btn-danger full" data-a="quit">Прервать</button>`); return;
     case 'quit': sheet(''); stopTimer(); S.quiz=null; S.stack=[]; navFlag=true; break;
     case 'totests': S.stack=[]; S.tab='tests'; navFlag=true; break;
-    case 'test-new': openForm('testEdit',{id:null,title:'',description:'',time_limit_min:'10',pass_pct:'80',required:false,due_date:'',questions:[blankQ()]}); break;
+    case 'test-new': openForm('testEdit',{id:null,title:d.id&&d.id!=='none'?'Тест: '+topicName(d.id):'',description:'',topic_id:d.id&&d.id!=='none'?d.id:null,time_limit_min:'10',pass_pct:d.id?'75':'80',required:false,due_date:'',questions:[blankQ()]}); break;
     case 'test-edit': {
-      const t=D.tests.find(x=>x.id===d.id), k=(D.keys.find(x=>x.test_id===t.id)||{answers:[]}).answers;
-      openForm('testEdit',{id:t.id,title:t.title,description:t.description||'',time_limit_min:String(t.time_limit_min),pass_pct:String(t.pass_pct),required:t.required,due_date:t.due_date||'',questions:(t.questions||[]).map((q,i)=>({q:q.q,options:q.options.slice(),correct:k[i]??null}))});
+      const t=D.tests.find(x=>x.id===d.id), kr=D.keys.find(x=>x.test_id===t.id)||{answers:[]}, k=kr.answers, kx=kr.explanations||[];
+      openForm('testEdit',{id:t.id,title:t.title,description:t.description||'',topic_id:t.topic_id||null,time_limit_min:String(t.time_limit_min),pass_pct:String(t.pass_pct),required:t.required,due_date:t.due_date||'',questions:(t.questions||[]).map((q,i)=>({q:q.q,options:q.options.slice(),correct:k[i]??null,ex:kx[i]||''}))});
       break;
     }
     case 'q-add': f.questions.push(blankQ()); break;
@@ -1552,24 +1851,29 @@ async function act(a,d){
     case 'q-correct': f.questions[+d.q].correct=+d.v; break;
     case 'test-save': {
       if(!f.title.trim()){toast('Добавьте название теста',true);return}
-      const tl=parseInt(f.time_limit_min,10), pp=parseInt(f.pass_pct,10);
+      const tl=parseInt(f.time_limit_min,10)||10, pp=parseInt(f.pass_pct,10);
       if(!(tl>=1&&tl<=180)){toast('Время: от 1 до 180 минут',true);return}
       if(!(pp>=1&&pp<=100)){toast('Проходной балл: от 1 до 100%',true);return}
       if(!f.questions.length){toast('Добавьте хотя бы один вопрос',true);return}
-      const qs=[],keys=[];
+      const qs=[],keys=[],exs=[];
       for(let i=0;i<f.questions.length;i++){
         const q=f.questions[i], opts=q.options.map(o=>o.trim()), filled=opts.filter(Boolean);
         if(!q.q.trim()){toast(`Вопрос ${i+1}: введите текст`,true);return}
         if(filled.length<2){toast(`Вопрос ${i+1}: нужно минимум два варианта`,true);return}
         if(q.correct==null||!opts[q.correct]){toast(`Вопрос ${i+1}: отметьте правильный ответ`,true);return}
         const kept=[];let ci=null; opts.forEach((o,oi)=>{if(o){if(oi===q.correct)ci=kept.length;kept.push(o)}});
-        qs.push({q:q.q.trim(),options:kept}); keys.push(ci);
+        qs.push({q:q.q.trim(),options:kept}); keys.push(ci); exs.push((q.ex||'').trim()||null);
       }
       const row={title:f.title.trim(),description:f.description.trim()||null,time_limit_min:tl,pass_pct:pp,required:!!f.required,due_date:f.due_date||null,questions:qs};
+      if(f.topic_id||D.tests.some(t=>'topic_id' in t))row.topic_id=f.topic_id||null;
+      if(f.topic_id){row.required=false;row.due_date=null}
+      const krow={test_id:null,answers:keys}; if(exs.some(Boolean)||D.keys.some(k=>'explanations' in k))krow.explanations=exs;
       return run(async()=>{
         let id=f.id;
-        if(id)await db.update('tests',{id},row); else id=(await db.insert('tests',{...row,created_by:myId()})).id;
-        await db.upsert('test_keys',{test_id:id,answers:keys},'test_id');
+        try{
+          if(id)await db.update('tests',{id},row); else id=(await db.insert('tests',{...row,created_by:myId()})).id;
+          await db.upsert('test_keys',{...krow,test_id:id},'test_id');
+        }catch(e){throw needSql(e)}
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
       },f.id?'Тест сохранён':'Тест создан');
     }
@@ -1615,13 +1919,19 @@ function back(){
   if(!document.getElementById('zoom').hidden){zoom('');return}
   if(!document.getElementById('sheet').hidden){sheet('');return}
   if(cur().name==='quiz'){act('quitask',{});return}
+  if(cur().name==='tquiz'&&S.tq&&(S.tq.i>0||S.tq.fb)){sheet(`<h3>Выйти из теста?</h3><p>Ответы, которые вы уже дали, засчитаются как попытка. Начать заново можно в любой момент.</p><button class="btn btn-p full" data-a="sheetclose">Продолжить тест</button><button class="btn btn-danger full" data-a="tq-quit">Выйти</button>`);return}
+  if(cur().name==='tquiz'||cur().name==='tresult'){const tp=(S.tq&&S.tq.test.topic_id)||(S.tqLast&&S.tqLast.test.topic_id); S.tq=null; if(tp){toTopic(tp);render();return}}
+  const leaving=cur();
   const top=S.stack.pop();
   if(top&&['matEdit','newsEdit'].includes(top.name)&&S.form){
     const orphan=(S.form.newFiles||[]).concat(S.form.newImage?[S.form.newImage]:[]).filter(p=>p&&p!==S.form.origImage);
     if(orphan.length)db.removeFiles(orphan).catch(()=>{});
   }
-  if(top&&top.name!=='lesson'&&top.name!=='newsItem'&&top.name!=='testResults')S.form=null;
-  navFlag=true; render();
+  if(top&&top.name!=='lesson'&&top.name!=='newsItem'&&top.name!=='testResults'&&top.name!=='topic')S.form=null;
+  navFlag=true;
+  if(leaving.name==='topic'&&cur().name==='learn')afterRender=()=>popIn(`.tc[data-id="${leaving.p}"]`);
+  else if(leaving.name==='lesson'&&cur().name==='topic')afterRender=()=>slideIn(-1);
+  render();
 }
 
 /* ---------- events ---------- */
