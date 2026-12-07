@@ -46,9 +46,55 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(var(--top) + 18px) 16px calc(120px + var(--bottom));scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .view{display:flex;flex-direction:column;gap:12px}
-.tabbar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--bottom));height:66px;border-radius:33px;display:grid;padding:5px;z-index:20}
+.tabbar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--bottom));height:66px;border-radius:33px;display:block;padding:5px;z-index:20;touch-action:none;user-select:none;-webkit-user-select:none}
+.tabs{display:grid;height:100%;position:relative;z-index:1}
+/* подсветка вкладки: «жидкое стекло» как в iOS 26 */
+.pill{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;transition:transform .55s cubic-bezier(.3,1.35,.45,1),width .45s cubic-bezier(.3,1.35,.45,1),height .45s ease}
+.pill.drag{transition:none}
+.pill.still{transition:none}
+.pill i{position:absolute;inset:0;border-radius:28px;background:rgba(58,123,218,.12);transition:transform .42s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
+.pill.lens i{transform:scale(1.16,1.42);background:rgba(255,255,255,.52);-webkit-backdrop-filter:blur(2px) saturate(180%) brightness(1.05);backdrop-filter:blur(2px) saturate(180%) brightness(1.05);box-shadow:0 10px 28px rgba(20,44,90,.22),0 2px 6px rgba(20,44,90,.12),0 0 0 .5px rgba(20,44,90,.10),inset 0 0 0 2px rgba(255,255,255,1),inset 7px 0 9px -4px rgba(70,150,255,.75),inset -7px 0 9px -4px rgba(255,90,180,.6),inset 0 -5px 8px -5px rgba(255,190,70,.6)}
+.pill.lens.move i{transform:scale(1.3,1.32)}
+.tab{transition:color .2s}
+.tab.hov{color:var(--blue-ink)}
+.tab.game .gm{width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;margin-top:-30px;border:4px solid #fff;box-shadow:0 8px 20px rgba(58,123,218,.28);position:relative;flex:none}
+.tab.game.on,.tab.game.hov{color:var(--blue-ink)}
+.tab.game .todo{position:absolute;right:-1px;top:-1px;width:14px;height:14px;border-radius:50%;background:var(--bad);border:3px solid #fff}
+.pill.ongame:not(.lens) i{opacity:0}
+.streak{display:flex;align-items:center;gap:14px}
+.fl0{width:60px;height:60px;border-radius:20px;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;flex:none}
+.streak b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.week i{width:32px;height:32px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:#fff}
+.week .d i{background:var(--blue)}
+.week .t i{box-shadow:inset 0 0 0 2px var(--blue);background:#fff}
+.week .d.t i{background:var(--blue)}
+.week .t{color:var(--blue-ink);font-weight:600}
+.daily h3{margin:0;font-size:20px;letter-spacing:-.015em}
+.daily p{margin:4px 0 14px;font-size:14px;color:var(--ink-2);line-height:1.45}
+.gbar{display:flex;align-items:center;gap:12px}
+.gbar .bar{flex:1;height:12px;border-radius:6px}.gbar .bar i{border-radius:6px;transition:width .35s}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}.opt.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}.opt.bad .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{flex:1;border-radius:30px;padding:18px;display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.94)}
+.fb h4{margin:0;display:flex;gap:8px;align-items:center;font-size:18px}
+.actionbar .fb .btn{flex:none}
+.fb p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+.pod{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin-top:6px}
+.pod>div{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;font-weight:600;gap:6px;min-width:0}
+.pod>div>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .ava{width:58px;height:58px;font-size:19px;margin:0}.pod .p1 .ava{width:74px;height:74px;font-size:24px;border-color:var(--blue)}
+.pod .st{width:100%;border-radius:20px;background:var(--surface);padding:12px 4px;color:var(--ink-2);font-weight:500;font-size:12.5px}
+.pod .st b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.02em}
+.pod .p1 .st{background:var(--blue-soft);padding-bottom:40px}.pod .p2 .st{padding-bottom:24px}
+.place{width:22px;text-align:center;font-weight:600;color:var(--ink-2);flex:none}
+.row.me{background:var(--blue-soft)}
+.scroll.enter>*{animation:enter .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px;color:var(--ink-2);font-size:10.5px;font-weight:500;position:relative;min-width:0}
-.tab.on{color:var(--blue-ink);background:rgba(58,123,218,.12);font-weight:600}
+.tab.on{color:var(--blue-ink);font-weight:600}
 .tab .cnt{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--blue);color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center}
 .actionbar{position:absolute;left:16px;right:16px;bottom:calc(14px + var(--bottom));display:flex;gap:10px;z-index:20}
 .actionbar .btn{flex:1}
@@ -262,11 +308,18 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
   .scroll>*{max-width:1040px;margin-left:auto;margin-right:auto}
   .scroll.narrow>*{max-width:760px}
   .scroll>.backrow{display:block}
-  .tabbar,.tabbar.sub{display:flex;flex-direction:column;gap:4px;left:20px;right:auto;top:calc(20px + var(--top));bottom:calc(20px + var(--bottom));width:236px;height:auto;border-radius:30px;padding:14px;overflow-y:auto}
+  .tabbar,.tabbar.sub{display:flex;flex-direction:column;left:20px;right:auto;top:calc(20px + var(--top));bottom:calc(20px + var(--bottom));width:236px;height:auto;border-radius:30px;padding:14px;overflow-y:auto}
   .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:48px;flex:none;padding:0 14px;border-radius:18px;font-size:15px}
   .tab:hover{background:rgba(58,123,218,.07)}
-  .tab.on{background:rgba(58,123,218,.12)}
+  .tabs{display:flex;flex-direction:column;gap:4px;flex:1;height:auto;min-height:0}
+  .pill i{border-radius:18px}
+  .pill.lens i{transform:scale(1.04,1.12)}
+  .pill.lens.move i{transform:scale(1.02,1.22)}
   .tab .cnt{position:static;margin-left:auto}
+  .tab.game .gm{width:auto;height:auto;margin:0;border:0;background:none;color:inherit;box-shadow:none;display:flex}
+  .tab.game .todo{position:static;width:8px;height:8px;border:0;margin:0 0 0 auto;align-self:center}
+  .tab.game{gap:12px}
+  .pill.ongame:not(.lens) i{opacity:1}
   .side-h{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-size:16px;font-weight:700;letter-spacing:-.015em}
   .side-f{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 6px 2px}
   .side-f .r1{font-size:14px}.side-f .r2{font-size:12px}
@@ -311,6 +364,9 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 <script>
 /* ---------- icons ---------- */
 const I={
+  flame:'<path d="M12 3c.6 3.2 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5 .3 1.6 1 2.4 2 2.8C10.3 8.5 10.5 5.5 12 3z"/>',
+  bolt:'<path d="M13 3 5.5 13.5H11l-1 7.5 7.5-10.5H12z"/>',
+  trophy:'<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5h-3c0 3 1 4.8 3.2 5.2M16.5 5.5h3c0 3-1 4.8-3.2 5.2M12 14v3.5M8.5 20.5h7M10 17.5h4"/>',
   logout:'<path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="M10.5 12H21M17.5 8.5 21 12l-3.5 3.5"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   book:'<path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v12.5a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 4.5h-6A3.5 3.5 0 0 0 12 8v12.5a2.5 2.5 0 0 1 2.5-2.5h7z"/>',
@@ -433,7 +489,7 @@ const NEWS_CATS=['Компания','Обучение','Кофейни'];
 const MAX_FILE=50*1024*1024;
 
 /* ---------- state ---------- */
-const D={members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
+const D={game:null,board:[],gq:[],gk:[],members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
 const S={gate:{kind:'loading'},me:null,tab:'profile',stack:[],topic:null,q:'',newsCat:'Все',teamSeg:'req',form:null,quiz:null,last:null,busy:false,preview:null};
 let drawing=false,timerId=null,toastId=null,navFlag=true;
 const imgCache={};
@@ -447,8 +503,8 @@ const isTrainer=()=>['trainer','admin'].includes(role());
 const isAdmin=()=>role()==='admin';
 const cur=()=>S.stack[S.stack.length-1]||{name:S.tab};
 const tapAttrs=(a,extra='')=>`data-a="${a}" ${extra} tabindex="0" role="button"`;
-const fullName=m=>m?([m.first_name,m.last_name].filter(Boolean).join(' ')||(m.username?'@'+m.username:'Без имени')):'—';
-const initials=m=>{const s=((m&&m.first_name||'')[0]||'')+((m&&m.last_name||'')[0]||'');return (s||(m&&m.username||'?')[0]||'?').toUpperCase()};
+const fullName=m=>m?((m.real_first?[m.real_first,m.real_last]:[m.first_name,m.last_name]).filter(Boolean).join(' ')||(m.username?'@'+m.username:'Без имени')):'—';
+const initials=m=>{const [a,b]=m?(m.real_first?[m.real_first,m.real_last]:[m.first_name,m.last_name]):[],s=((a||'')[0]||'')+((b||'')[0]||'');return (s||(m&&m.username||'?')[0]||'?').toUpperCase()};
 const avatar=(m,cls='')=>`<div class="ava ${cls}">${m&&m.photo_url?`<img src="${esc(m.photo_url)}" alt="" referrerpolicy="no-referrer">`:esc(initials(m))}</div>`;
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)};
 const fmtDate=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
@@ -532,6 +588,10 @@ function zoom(path){
 /* ---------- loading ---------- */
 async function loadAll(){
   const tr=canPreview();
+  const gm=Promise.all([
+    db.rpc('game_state',{}).catch(()=>null), db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).catch(()=>[]),
+    tr?db.list('game_questions',['created_at',false]).catch(()=>[]):[], tr?db.list('game_keys').catch(()=>[]):[]
+  ]);
   const r=await Promise.all([
     db.list('members',['created_at',false]), db.list('locations',['name',true]), db.list('topics',['name',true]),
     db.list('materials',['created_at',false]), db.list('progress'), db.list('news',['created_at',false]),
@@ -539,24 +599,32 @@ async function loadAll(){
     db.list('attempts',['created_at',false])
   ]);
   [D.members,D.locations,D.topics,D.materials,D.progress,D.news,D.reads,D.tests,D.keys,D.attempts]=r;
+  [D.game,D.board,D.gq,D.gk]=await gm; D.board=D.board||[];
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
 }
 async function boot(){
   stopTimer(); S.stack=[]; S.preview=null; sheet('');
   if(!db){ return gate(window.__MOCK_DB||window.supabase?'setup':'offline') }
-  S.me=null;
+  S.me=null; S.form=null;
   gate('loading');
   try{
     S.me=IN_TG?await db.auth({initData:TG.initData}):(S.idToken?await db.auth({idToken:S.idToken}):await db.webSession());
     S.idToken=null;
     if(!S.me)return showLogin();
-    if(S.me.role==='pending')return gate('pending');
+    if(S.me.role==='pending')return S.me.registered_at||!('registered_at' in S.me)?gate('pending'):showRegister();
     if(S.me.role==='blocked')return gate('blocked');
     await loadAll();
     if(S.me.role==='pending')return gate('pending');
     if(S.me.role==='blocked')return gate('blocked');
     S.gate=null; S.tab='profile'; navFlag=true; loadedAt=Date.now(); render();
   }catch(e){ S.idToken=null; console.error(e); gate('error',errMsg(e)) }
+}
+/* анкета нового сотрудника */
+async function showRegister(){
+  D.locations=await db.rpc('registration_locations',{});
+  const m=S.me;
+  S.form={first:m.real_first||m.first_name||'',last:m.real_last||m.last_name||'',location_id:m.location_id||null};
+  gate('register');
 }
 /* вход в браузере: официальное окно Telegram Login */
 let loadedAt=0,loginId=null;
@@ -592,7 +660,18 @@ function vGate(){
     setup:()=>`<div class="gate"><span class="ib">${ic('settings',30)}</span><h1>Приложение не подключено</h1><p>Заполните адрес и ключ Supabase в файле config.js. Порядок действий описан в SETUP.md.</p></div>`,
     offline:()=>`<div class="gate"><span class="ib">${ic('alert',30)}</span><h1>Нет соединения</h1><p>Не удалось загрузить приложение. Проверьте интернет и откройте его снова.</p><button class="btn btn-s sm" data-a="reload">${ic('refresh',18)}Обновить</button></div>`,
     login:()=>`<div class="gate"><span class="ib">${ic('coffee',30)}</span><h1>Академия бариста</h1><p>Войдите через тот же Telegram, который используете в приложении. Данные и доступ будут те же.</p><button class="btn btn-p" style="margin-top:8px" data-a="tg-login" ${loginId?'':'disabled'}>${ic('send',20)}Войти через Telegram</button></div>`,
-    pending:()=>`<div class="gate">${avatar(m)}<h1>Заявка отправлена</h1><p>${esc(fullName(m))}, администратор скоро откроет вам доступ. После этого здесь появятся обучение, новости и тесты.</p><div class="idbox">${ic('badge',18)}Telegram ID: ${esc(m&&m.tg_id)}</div><button class="btn btn-s sm" style="margin-top:8px" data-a="retry">${ic('refresh',18)}Проверить доступ</button>${outBtn()}</div>`,
+    register:()=>`<div class="view" style="padding-top:12px;max-width:520px">
+  <div class="lt">Регистрация</div>
+  <div class="cap" style="margin:0 4px 4px">Заполните анкету. Администратор увидит её и откроет доступ.</div>
+  ${field('Имя','first','Ваше имя')}
+  ${field('Фамилия','last','Ваша фамилия')}
+  <div class="h3">Точка</div>
+  ${D.locations.length?`<div class="group">${D.locations.map(l=>{const on=S.form.location_id===l.id;return `<div class="row tap" data-a="f-set" data-f="location_id" data-v="${l.id}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>`:`<div class="cap" style="margin:0 4px">Точку назначит администратор.</div>`}
+  <div class="h3">Telegram</div>
+  <div class="group"><div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${m.username?'@'+esc(m.username):esc([m.first_name,m.last_name].filter(Boolean).join(' '))}</div><div class="r2">Привязан автоматически · ID ${esc(m.tg_id)}</div></div><span class="badge ok">${ic('check',13,2.4)}</span></div></div>
+  <button class="btn btn-p full" style="margin-top:6px" data-a="reg-save" ${S.busy?'disabled':''}>${S.busy?'Отправляем…':'Отправить заявку'}</button>
+  ${outBtn()}</div>`,
+    pending:()=>`<div class="gate">${avatar(m)}<h1>Заявка отправлена</h1><p>${esc(fullName(m))}, администратор скоро откроет вам доступ. После этого здесь появятся обучение, новости и тесты.</p><div class="idbox">${ic('badge',18)}Telegram ID: ${esc(m&&m.tg_id)}</div><button class="btn btn-s sm" style="margin-top:8px" data-a="retry">${ic('refresh',18)}Проверить доступ</button>${m&&m.registered_at?`<button class="link-btn" data-a="reg-edit">${ic('edit',16)}Изменить анкету</button>`:''}${outBtn()}</div>`,
     blocked:()=>`<div class="gate"><span class="ib bad">${ic('lock',30)}</span><h1>Доступ закрыт</h1><p>Если это ошибка, обратитесь к администратору академии.</p>${outBtn()}</div>`,
     error:()=>`<div class="gate"><span class="ib bad">${ic('alert',30)}</span><h1>Не удалось войти</h1><p>${esc(g.msg||'')}</p><button class="btn btn-s sm" data-a="retry">${ic('refresh',18)}Попробовать снова</button></div>`
   };
@@ -622,7 +701,7 @@ V.profile=()=>{
     <div class="prole">${[ROLE_L[m.role],m.level].filter(Boolean).map(esc).join(' · ')}</div>
     ${loc?`<div class="ploc">${ic('pin',15)}${esc(loc.name)}</div>`:''}
   </div>
-  ${isAdmin()&&pending?`<div class="card tap" ${tapAttrs('tab','data-v="team"')} style="display:flex;gap:12px;align-items:center"><span class="ib">${ic('userPlus',18)}</span><div class="rt"><div class="r1">${pending} ${plural(pending,'заявка','заявки','заявок')} на доступ</div><div class="r2">Назначьте роль новым сотрудникам</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}
+  ${isAdmin()?`<div class="card tap" ${tapAttrs('go','data-v="team"')} style="display:flex;gap:12px;align-items:center"><span class="ib">${ic(pending?'userPlus':'users',18)}</span><div class="rt"><div class="r1">Команда</div><div class="r2">${pending?`${pending} ${plural(pending,'заявка','заявки','заявок')} на доступ`:'Сотрудники, роли и кофейни'}</div></div>${pending?`<span class="badge blue num">${pending}</span>`:''}<span class="chev">${ic('chevR',18)}</span></div>`:''}
   ${role()==='barista'&&required.length?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font-size:16px;font-weight:600">Обязательное обучение</b><span class="num" style="font-weight:600;color:var(--blue-ink)">${reqDone} из ${required.length}</span></div><div class="bar"><i style="width:${Math.round(reqDone/required.length*100)}%"></i></div></div>`:''}
   <div class="stats">${stats}</div>
   <div class="h2">Личная информация</div>
@@ -722,6 +801,110 @@ V.matEdit=()=>{
     ${tglRow('lock','Обязательный материал','Бариста увидят его в списке обязательных','required')}
     ${dateRow('cal','Пройти до','due_date')}
   </div>
+</div>`;
+};
+
+/* game */
+const daysW=n=>plural(n,'день','дня','дней');
+const bAv=(p,cls='')=>{const [a,b]=String(p.r_name||'').split(' ');return avatar({photo_url:p.r_photo,first_name:a,last_name:b},cls)};
+const bUnit=(kind,v)=>kind==='streak'?daysW(v):plural(v,'верный','верных','верных');
+const bRow=(p,i,kind)=>{const me=p.r_id===myId();return `<div class="row ${me?'me':''}"><span class="place num">${i}</span>${bAv(p,'s')}<div class="rt"><div class="r1">${esc(p.r_name)}${me?' (вы)':''}</div></div><span class="badge ${me?'blue':''} num">${kind==='streak'?ic('flame',14):''}${p.r_value} ${bUnit(kind,p.r_value)}</span></div>`};
+const myPlace=()=>D.board.findIndex(p=>p.r_id===myId())+1;
+function weekDots(){
+  const w=(D.game&&D.game.week)||[];
+  return `<div class="week">${w.map((x,i)=>{const t=i===w.length-1,lbl=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][new Date(x.day+'T12:00:00').getDay()];return `<div class="${x.done?'d':''} ${t?'t':''}"><i>${x.done?ic('check',16,2.4):''}</i>${t?'Сегодня':lbl}</div>`}).join('')}</div>`;
+}
+V.game=()=>{
+  const g=D.game, tr=isTrainer();
+  if(!g)return `<div class="view"><div class="lt">Игра</div>${empty('bolt','Игра ещё не подключена',isAdmin()?'Выполните файл supabase/game.sql в Supabase (SQL Editor) и обновите приложение.':'Скоро здесь появятся вопросы дня.')}</div>`;
+  const pl=myPlace(); let daily;
+  if(g.done)daily=`<h3>На сегодня всё</h3><p>Верно ${g.right} из ${g.total}. Новые вопросы появятся завтра.</p><button class="btn btn-ok full" disabled style="opacity:1">${ic('check',18,2.2)}Пройдено</button>`;
+  else if(g.started)daily=`<h3>Вопросы дня</h3><p>Отвечено ${g.answered} из ${g.total}. Продолжите с того же места.</p><button class="btn btn-p full" data-a="g-start" ${S.busy?'disabled':''}>${ic('play',18)}Продолжить</button>`;
+  else if(!g.available)daily=`<h3>Вопросов пока нет</h3><p>${tr?'Добавьте вопросы для игры: раздел ниже.':'Тренер скоро добавит вопросы.'}</p>`;
+  else{const n=Math.min(g.per_day,g.available);daily=`<h3>Вопросы дня</h3><p>${n} ${plural(n,'вопрос','вопроса','вопросов')}, около ${Math.max(1,Math.round(n*.4))} мин. После каждого ответа сразу видно, верно ли, с объяснением.</p><button class="btn btn-p full" data-a="g-start" ${S.busy?'disabled':''}>${ic('play',18)}Играть</button>`}
+  return `
+<div class="view">
+  <div class="lt">Игра</div>
+  <div class="card"><div class="streak"><span class="fl0">${ic('flame',34,1.8)}</span><div><b class="num">${g.streak} ${daysW(g.streak)}</b><div class="cap" style="margin-top:4px">${g.done?'подряд. Сегодня засчитано':g.streak?'подряд. Сыграйте сегодня, чтобы не прервать серию':'подряд. Играйте каждый день'}</div></div></div>${weekDots()}</div>
+  <div class="card daily">${daily}</div>
+  <div class="stats"><div class="stat"><b>${pl||'—'}</b><span>место за месяц</span></div><div class="stat"><b>${g.month_right}</b><span>${plural(g.month_right,'верный','верных','верных')} за месяц</span></div><div class="stat"><b>${g.best}</b><span>рекорд, дней подряд</span></div></div>
+  <div class="h2">Рейтинг месяца <button data-a="g-rating">Весь</button></div>
+  ${D.board.length?`<div class="group">${D.board.slice(0,5).map((p,i)=>bRow(p,i+1,'right')).join('')}</div>`:`<div class="cap" style="margin:0 4px">В этом месяце ещё никто из бариста не играл.</div>`}
+  ${tr?`<div class="h2">Для тренера</div><div class="group"><div class="row tap" ${tapAttrs('go','data-v="gameQs"')}><span class="ib">${ic('text',18)}</span><div class="rt"><div class="r1">Вопросы игры</div><div class="r2">${D.gq.length} всего · ${D.gq.filter(q=>q.active).length} в игре</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
+  ${isAdmin()?`<div class="h3">Вопросов в день</div><div class="seg">${[3,5,7,10,15].map(n=>`<button class="${g.next_per_day===n?'on':''}" data-a="g-per" data-v="${n}">${n}</button>`).join('')}</div><div class="cap" style="margin:-4px 4px 0">${g.next_per_day!==g.per_day?`Сегодня ${g.per_day}, с завтрашнего дня ${g.next_per_day}.`:'Новое число начнёт действовать со следующего дня.'}</div>`:''}
+</div>`;
+};
+V.gamePlay=()=>{
+  const z=S.gp,q=z.q,n=z.total,dn=q.i+(z.fb?1:0);
+  return `
+<div class="view">
+  <div class="gbar"><button class="x" data-a="back" aria-label="Закрыть">${ic('x',20)}</button><div class="bar"><i style="width:${dn/n*100}%"></i></div><b class="num cap">${q.i+1}/${n}</b></div>
+  <div class="qt" style="margin-top:14px">${esc(q.q)}</div>
+  <div class="opts">${q.options.map((o,i)=>{let c='';if(z.fb){if(i===z.fb.answer)c='ok';else if(i===z.sel)c='bad'}else if(i===z.sel)c='on';return `<button class="opt ${c}" data-a="g-pick" data-v="${i}" ${z.fb?'disabled':''}><span class="l">${'АБВГДЕ'[i]}</span><span>${esc(o)}</span></button>`}).join('')}</div>
+</div>`;
+};
+function gamePlayActions(){
+  const z=S.gp;
+  if(!z.fb)return `<button class="btn btn-p" data-a="g-check" ${z.sel==null||S.busy?'disabled':''}>${S.busy?'Проверяем…':'Проверить'}</button>`;
+  const f=z.fb, skip=f.answer==null, ok=f.correct;
+  const txt=skip?'Этот вопрос удалён, он не засчитывается.':`${ok?'':'Правильный ответ: '+esc(z.q.options[f.answer])+'. '}${esc(f.explanation||'')}`;
+  return `<div class="fb glass"><h4 style="color:var(--${skip?'ink-2':ok?'ok':'bad'})">${ic(ok?'checkC':skip?'info':'alert',22)}${skip?'Пропущено':ok?'Верно':'Не совсем'}</h4>${txt.trim()?`<p>${txt}</p>`:''}<button class="btn btn-p full" data-a="g-next">${D.game.done?'Завершить':'Дальше'}</button></div>`;
+}
+V.gameResult=()=>{
+  const g=D.game,pl=myPlace();
+  return `
+<div class="view">
+  <div class="result" style="padding-top:20px"><span class="fl0" style="width:108px;height:108px;border-radius:36px">${ic('flame',60,1.6)}</span><div class="res-ttl" style="margin-top:12px">${g.streak} ${daysW(g.streak)} подряд</div><div class="cap">${g.streak>1?'Серия продолжается. Возвращайтесь завтра.':'Хорошее начало. Возвращайтесь завтра.'}</div></div>
+  <div class="card">${weekDots()}</div>
+  <div class="stats"><div class="stat"><b>${g.right}/${g.total}</b><span>верно сегодня</span></div><div class="stat"><b>${g.month_right}</b><span>верных за месяц</span></div><div class="stat"><b>${pl||'—'}</b><span>место за месяц</span></div></div>
+</div>`;
+};
+const gameResultActions=()=>`<button class="btn btn-s glass" data-a="g-rating">${ic('trophy',18)}Рейтинг</button><button class="btn btn-p" data-a="g-home">Готово</button>`;
+V.gameRating=()=>{
+  const r=S.gr,l=r.list;
+  let body;
+  if(!l)body=`<div class="gate" style="padding-top:40px"><div class="spin"></div></div>`;
+  else if(!l.length)body=empty('trophy','Рейтинг пока пуст','Он появится, когда бариста начнут играть.');
+  else{
+    const top=l.length>=3;
+    body=(top?`<div class="pod">${[1,0,2].map(i=>{const p=l[i];return `<div class="p${i+1}">${bAv(p)}<span>${esc(p.r_name)}</span><div class="st"><b class="num">${p.r_value}</b>${bUnit(r.kind,p.r_value)}</div></div>`}).join('')}</div>`:'')
+      +(l.length>(top?3:0)?`<div class="group">${l.slice(top?3:0).map((p,i)=>bRow(p,i+(top?4:1),r.kind)).join('')}</div>`:'');
+  }
+  return `
+<div class="view">
+  <div class="lt">Рейтинг</div>
+  <div class="seg"><button class="${r.kind==='right'?'on':''}" data-a="g-kind" data-v="right">Верные ответы</button><button class="${r.kind==='streak'?'on':''}" data-a="g-kind" data-v="streak">Дней подряд</button></div>
+  ${r.kind==='right'?`<div class="chips">${[['month','Этот месяц'],['all','Всё время']].map(([k,t])=>`<button class="chip ${r.period===k?'on':''}" data-a="g-period" data-v="${k}">${t}</button>`).join('')}</div>`:''}
+  ${body}
+  <div class="cap" style="margin:0 4px">В рейтинге участвуют бариста. ${r.kind==='streak'?'Серия сохраняется, если игра пройдена сегодня или вчера.':'Месячный рейтинг начинается заново 1-го числа.'}</div>
+</div>`;
+};
+async function loadBoard(){
+  const r=S.gr;
+  try{const l=await db.rpc('game_leaderboard',{p_kind:r.kind,p_period:r.kind==='streak'?'all':r.period}); if(S.gr===r){r.list=l||[];render()}}
+  catch(e){if(S.gr===r){r.list=[];toast(errMsg(e),true);render()}}
+}
+function refreshBoard(){db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).then(l=>{D.board=l||[];if(!S.gate&&!S.form)render()}).catch(()=>{})}
+V.gameQs=()=>`
+<div class="view">
+  <div class="lt md">Вопросы игры</div>
+  <button class="btn btn-p full" data-a="gq-new">${ic('plus',20)}Добавить вопрос</button>
+  <div class="cap" style="margin:0 4px">Каждый день игра берёт ${D.game?D.game.per_day:5} случайных вопросов из включённых, одинаковых для всех. Чем больше вопросов, тем реже повторы.</div>
+  ${D.gq.length?`<div class="group">${D.gq.map(q=>{const n=(q.options||[]).length;return `<div class="row tap" ${tapAttrs('gq-edit',`data-id="${q.id}"`)}><span class="ib ${q.active?'':'mute'}">${ic('text',18)}</span><div class="rt"><div class="r1">${esc(q.q)}</div><div class="r2">${n} ${plural(n,'вариант','варианта','вариантов')}${q.active?'':' · выключен'}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('text','Вопросов пока нет','Добавьте первые вопросы: текст, 2–4 варианта, правильный ответ и короткое объяснение.')}
+</div>`;
+V.gqEdit=()=>{
+  const f=S.form;
+  return `
+<div class="view">
+  <div class="lt md">${f.id?'Изменить вопрос':'Новый вопрос'}</div>
+  <div class="qcard">
+    <div class="qcard-h"><span>Вопрос</span></div>
+    <textarea data-f="q" placeholder="Например: сколько секунд длится пролив двойного эспрессо?">${esc(f.q)}</textarea>
+    ${f.options.map((o,oi)=>`<div class="optrow"><button class="radio ${f.correct===oi?'on':''}" data-a="gq-correct" data-v="${oi}" aria-label="Правильный ответ">${ic('check',15,2.4)}</button><input data-f="options.${oi}" value="${esc(o)}" placeholder="Вариант ${'АБВГ'[oi]}">${f.options.length>2?`<button class="x" data-a="gq-opt-rm" data-v="${oi}" aria-label="Удалить вариант">${ic('x',15)}</button>`:''}</div>`).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${f.options.length<4?`<button class="link-btn" data-a="gq-opt-add">${ic('plus',16)}Вариант</button>`:'<span></span>'}<span class="cap">Отметьте правильный ответ</span></div>
+  </div>
+  ${area('Объяснение','explanation','Почему этот ответ верный. Бариста увидит его после ответа')}
+  <div class="group">${tglRow('eye','Вопрос в игре','Выключенные вопросы не попадают в вопросы дня','active')}</div>
 </div>`;
 };
 
@@ -886,7 +1069,7 @@ V.team=()=>{
   const seg=`<div class="seg"><button class="${S.teamSeg==='req'?'on':''}" data-a="team-seg" data-v="req">Заявки${req.length?' · '+req.length:''}</button><button class="${S.teamSeg==='people'?'on':''}" data-a="team-seg" data-v="people">Сотрудники</button><button class="${S.teamSeg==='loc'?'on':''}" data-a="team-seg" data-v="loc">Кофейни</button></div>`;
   let body='';
   if(S.teamSeg==='req'){
-    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${m.username?'@'+esc(m.username)+' · ':''}${fmtDate(m.created_at)}</div></div><div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div>${'registered_at' in m&&!m.registered_at?'<span class="badge">Без анкеты</span>':''}<div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
       :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Когда они откроют приложение, заявка появится здесь.');
   }else if(S.teamSeg==='people'){
     const groups=[['admin','Администраторы'],['trainer','Тренеры'],['barista','Бариста'],['blocked','Доступ закрыт']];
@@ -906,6 +1089,7 @@ V.person=()=>{
   <div class="stats"><div class="stat"><b>${dn}</b><span>уроков пройдено</span></div><div class="stat"><b>${at.length}</b><span>тестов сдавал</span></div><div class="stat"><b>${at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length)+'%':'—'}</b><span>средний балл</span></div></div>
   <div class="h3">Роль</div>
   <div class="seg">${['barista','trainer','admin','blocked'].map(r=>`<button class="${f.role===r?'on':''}" data-a="f-set" data-f="role" data-v="${r}">${{barista:'Бариста',trainer:'Тренер',admin:'Админ',blocked:'Закрыт'}[r]}</button>`).join('')}</div>
+  ${f.hasReal?field('Имя','real_first','Имя')+field('Фамилия','real_last','Фамилия'):''}
   ${field('Должность','position','Например, старший бариста')}
   ${field('Уровень','level','Например, 2 уровень')}
   ${field('Телефон','phone','+7 …','tel')}
@@ -924,12 +1108,11 @@ const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style=
 
 /* ---------- render ---------- */
 const TABS=()=>{
-  const t=[['profile','user','Профиль'],['learn','book','Обучение'],['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
+  const t=[['profile','user','Профиль'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
   if(S.preview)t.shift();
-  if(isAdmin())t.push(['team','users','Команда']);
   return t;
 };
-const NO_TABS=['lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
+const NO_TABS=['team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
 function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
@@ -937,20 +1120,23 @@ function render(){
   if(!pb.hidden)pb.innerHTML=`${ic('eye',18)}<span>Глазами бариста</span><button class="btn btn-p xs" data-a="pv-off">Выйти</button>`;
   const v=cur(), noNav=!!S.gate||v.name==='quiz';
   document.getElementById('device').classList.toggle('nonav',noNav);
-  sc.classList.toggle('narrow',!S.gate&&(NO_TABS.includes(v.name)||v.name==='profile'));
+  sc.classList.toggle('narrow',!S.gate&&(NO_TABS.includes(v.name)||['profile','game'].includes(v.name)));
   if(S.gate){
     sc.innerHTML=vGate(); tb.hidden=true; ab.hidden=true;
     if(IN_TG)tgTry(()=>{TG.BackButton.hide();TG.disableClosingConfirmation()});
     return;
   }
   drawing=true;
-  sc.innerHTML=(!IN_TG&&S.stack.length?`<div class="backrow"><button class="backbtn" data-a="back">${ic('chevR',18)}Назад</button></div>`:'')+V[v.name](v.p);
+  sc.innerHTML=(!IN_TG&&S.stack.length&&v.name!=='gamePlay'?`<div class="backrow"><button class="backbtn" data-a="back">${ic('chevR',18)}Назад</button></div>`:'')+V[v.name](v.p);
   drawing=false;
   if(navFlag){sc.scrollTop=0;navFlag=false}
   tb.hidden=noNav; tb.classList.toggle('sub',NO_TABS.includes(v.name));
   const tabs=TABS(), pend=D.members.filter(m=>m.role==='pending').length;
-  tb.style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
-  tb.innerHTML=`<div class="side-h"><span class="ib">${ic('coffee',20)}</span>Академия бариста</div>`+tabs.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-current="${S.tab===t[0]}">${ic(t[1],24,S.tab===t[0]?1.9:1.6)}<span>${t[2]}</span>${t[0]==='team'&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('')+`<div class="side-f">${avatar(S.me,'s')}<div class="rt"><div class="r1">${esc(fullName(S.me))}</div><div class="r2">${ROLE_L[role()]||''}</div></div>${IN_TG?'':`<button class="x" data-a="logout" aria-label="Выйти из аккаунта" title="Выйти из аккаунта">${ic('logout',18)}</button>`}</div>`;
+  if(!document.getElementById('tabs'))tb.innerHTML='<div class="pill still" id="pill"><i></i></div><div class="tabs" id="tabs"></div>';
+  const tw=document.getElementById('tabs');
+  tw.style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
+  tw.innerHTML=`<div class="side-h"><span class="ib">${ic('coffee',20)}</span>Академия бариста</div>`+tabs.map(t=>`<button class="tab ${t[0]==='game'?'game':''} ${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}" aria-current="${S.tab===t[0]}">${t[0]==='game'?`<span class="gm">${ic('bolt',27,1.8)}${D.game&&!D.game.done&&D.game.available?'<span class="todo"></span>':''}</span>`:ic(t[1],24,S.tab===t[0]?1.9:1.6)}<span>${t[2]}</span>${t[0]==='profile'&&isAdmin()&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('')+`<div class="side-f">${avatar(S.me,'s')}<div class="rt"><div class="r1">${esc(fullName(S.me))}</div><div class="r2">${ROLE_L[role()]||''}</div></div>${IN_TG?'':`<button class="x" data-a="logout" aria-label="Выйти из аккаунта" title="Выйти из аккаунта">${ic('logout',18)}</button>`}</div>`;
+  if(!tb.hidden)syncPill();
   renderActions();
   bindAfter(v.name);
   loadImages();
@@ -963,6 +1149,7 @@ function renderActions(){
   const ab=document.getElementById('actionbar'); if(S.gate){ab.hidden=true;return}
   const v=cur();
   const acts={
+    gamePlay:gamePlayActions, gameResult:gameResultActions, gqEdit:()=>saveCancel('gq-save',S.form&&S.form.id?'gq-del':null,S.form&&S.form.id),
     lesson:()=>lessonActions(v.p), newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
@@ -980,6 +1167,62 @@ function loadImages(){
     try{ if(!imgFresh(p))imgCache[p]={url:await db.fileUrl(p),t:Date.now()}; if(img.getAttribute('src')!==imgCache[p].url)img.src=imgCache[p].url }catch(e){}
   });
 }
+
+/* ---------- меню: стеклянная линза ----------
+   Нажатие раздувает подсветку в линзу; линза пружинисто едет к вкладке,
+   её можно тянуть пальцем; после отпускания она сжимается обратно. */
+let tabPtr=0, pillAt=null;
+const tabEls=()=>[...document.querySelectorAll('#tabs .tab')];
+function pillTo(el,still){
+  const p=document.getElementById('pill'), tw=document.getElementById('tabs'); if(!p||!el||!tw)return;
+  const r=el.getBoundingClientRect(), b=document.getElementById('tabbar').getBoundingClientRect();
+  if(!r.width)return;
+  const x=r.left-b.left, y=r.top-b.top+document.getElementById('tabbar').scrollTop;
+  const key=[x,y,r.width,r.height].map(Math.round).join();
+  if(still)p.classList.add('still');
+  if(key!==pillAt){p.style.transform=`translate(${x}px,${y}px)`;p.style.width=r.width+'px';p.style.height=r.height+'px';pillAt=key}
+  if(still){p.offsetWidth;p.classList.remove('still')}
+}
+function syncPill(){const on=document.querySelector('#tabs .tab.on'), p=document.getElementById('pill'); if(p){p.style.opacity=on?1:0;p.classList.toggle('ongame',!!on&&on.classList.contains('game'))} if(on)pillTo(on,!pillAt)}
+(function(){
+  const tb=document.getElementById('tabbar'); let drag=null;
+  const vert=()=>getComputedStyle(document.getElementById('tabs')).flexDirection==='column';
+  const hov=el=>tabEls().forEach(t=>t.classList.toggle('hov',t===el));
+  const nearest=(x,y)=>{let best=null,dist=1e9;for(const t of tabEls()){const r=t.getBoundingClientRect(),d=vert()?Math.abs(y-(r.top+r.height/2)):Math.abs(x-(r.left+r.width/2));if(d<dist){dist=d;best=t}}return best};
+  tb.addEventListener('pointerdown',e=>{
+    const t=e.target.closest('.tab'); if(!t||e.button>0||S.gate)return;
+    const p=document.getElementById('pill');
+    drag={t,start:vert()?e.clientY:e.clientX,moved:false,cur:t,id:e.pointerId};
+    try{tb.setPointerCapture(e.pointerId)}catch(_){}
+    p.classList.add('lens'); hov(t);
+    if(!t.classList.contains('on')){p.classList.add('move');pillTo(t)}
+  });
+  tb.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const pos=vert()?e.clientY:e.clientX;
+    if(!drag.moved&&Math.abs(pos-drag.start)<8)return;
+    drag.moved=true;
+    const p=document.getElementById('pill'), b=tb.getBoundingClientRect(), tw=document.getElementById('tabs').getBoundingClientRect();
+    p.classList.add('drag','move');
+    if(vert()){const h=parseFloat(p.style.height)||48, y=Math.max(tw.top,Math.min(tw.bottom-h,e.clientY-h/2))-b.top+tb.scrollTop; p.style.transform=`translate(${(p.style.transform.match(/translate\(([-\d.]+)px/)||[,0])[1]}px,${y}px)`}
+    else{const w=parseFloat(p.style.width)||60, x=Math.max(tw.left,Math.min(tw.right-w,e.clientX-w/2))-b.left; p.style.transform=`translate(${x}px,${(p.style.transform.match(/,\s*([-\d.]+)px/)||[,5])[1]}px)`}
+    pillAt=null;
+    const n=nearest(e.clientX,e.clientY); if(n!==drag.cur){drag.cur=n;hov(n);haptic('sel')}
+  });
+  const end=e=>{
+    if(!drag||(e&&e.pointerId!==drag.id))return;
+    const target=e&&e.type==='pointercancel'?document.querySelector('#tabs .tab.on'):drag.cur;
+    const p=document.getElementById('pill'); drag=null;
+    p.classList.remove('drag'); hov(null);
+    if(target)pillTo(target);
+    setTimeout(()=>p.classList.remove('move'),120);
+    setTimeout(()=>{p.classList.remove('lens');if(!document.getElementById('tabs'))return;syncPill()},target&&!target.classList.contains('on')?300:160);
+    tabPtr=Date.now();
+    if(target&&target.dataset.v!==S.tab)act('tab',target.dataset);
+  };
+  tb.addEventListener('pointerup',end); tb.addEventListener('pointercancel',end); tb.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.id)end({type:'pointerup',pointerId:e.pointerId})});
+  window.addEventListener('resize',()=>{pillAt=null;syncPill()});
+})();
 
 /* ---------- quiz ---------- */
 function startQuiz(id){
@@ -1051,7 +1294,7 @@ async function uploadFiles(files,onDone){
 }
 
 /* ---------- actions ---------- */
-const SEL_ACTS=['pick','topic','ncat','f-set','f-tgl','tab','team-seg','q-correct'];
+const SEL_ACTS=['g-pick','g-kind','g-period','gq-correct','pick','topic','ncat','f-set','f-tgl','tab','team-seg','q-correct'];
 async function act(a,d){
   if(SEL_ACTS.includes(a))haptic('sel');
   else if(['next','go','test-ask','person','loc-edit','mat-new','news-new','test-new'].includes(a))haptic('imp','light');
@@ -1059,11 +1302,23 @@ async function act(a,d){
   switch(a){
     case 'reload': location.reload(); return;
     case 'retry': boot(); return;
+    case 'reg-edit': return showRegister().catch(e=>toast(errMsg(e),true));
+    case 'reg-save': {
+      const first=f.first.trim(), last=f.last.trim();
+      if(first.length<2||last.length<2){toast('Укажите имя и фамилию',true);return}
+      if(D.locations.length&&!f.location_id){toast('Выберите точку',true);return}
+      return run(async()=>{
+        await db.rpc('submit_registration',{p_first:first,p_last:last,p_location:f.location_id||null});
+        S.me={...S.me,real_first:first,real_last:last,location_id:f.location_id||null,registered_at:new Date().toISOString()};
+        S.form=null; S.gate={kind:'pending'};
+      },'Заявка отправлена');
+    }
     case 'tg-login': tgLogin(); return;
     case 'logout': sheet(`<h3>Выйти из аккаунта?</h3><p>${S.form?'Несохранённые изменения пропадут. ':''}На этом компьютере нужно будет снова войти через Telegram.</p><button class="btn btn-danger full" data-a="logout-yes">Выйти</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
     case 'logout-yes': sheet(''); stopTimer(); S.quiz=null; dropForm(); try{await db.signOut()}catch(e){} location.reload(); return;
     case 'leave-yes': sheet(''); dropForm(); return act('tab',d);
     case 'tab':
+      if(d.v!==S.tab||S.stack.length){const sc=document.getElementById('scroll');sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');setTimeout(()=>sc.classList.remove('enter'),320)}
       if(S.form){sheet(`<h3>Выйти без сохранения?</h3><p>Введённые изменения пропадут.</p><button class="btn btn-danger full" data-a="leave-yes" data-v="${esc(d.v)}">Не сохранять</button><button class="btn btn-s full" data-a="sheetclose">Продолжить</button>`);return}
       stopTimer(); S.quiz=null; S.tab=d.v; S.stack=[]; navFlag=true; break;
     case 'back': back(); return;
@@ -1101,6 +1356,46 @@ async function act(a,d){
       return run(async()=>{const t=await db.insert('topics',{name});D.topics.push(t);D.topics.sort((x,y)=>x.name.localeCompare(y.name,'ru'));f.topic_id=t.id},'Тема добавлена');
     }
     case 'f-rm-file': {const [x]=f.files.splice(+d.v,1); if(x&&x.path)(f.removed=f.removed||[]).push(x.path); break}
+    /* game */
+    case 'g-start': return run(async()=>{D.game=await db.rpc('game_start',{}); if(D.game.done||!D.game.current)return; S.gp={q:D.game.current,sel:null,fb:null,total:D.game.total}; S.tab='game'; S.stack=[{name:'gamePlay'}]; navFlag=true});
+    case 'g-pick': if(S.gp&&!S.gp.fb)S.gp.sel=+d.v; break;
+    case 'g-check': {
+      const z=S.gp; if(!z||z.sel==null||z.fb)return;
+      return run(async()=>{
+        try{const r=await db.rpc('game_answer',{p_index:z.q.i,p_choice:z.sel}); z.fb=r; D.game=r.state; if(r.answer!=null)haptic('note',r.correct?'success':'error')}
+        catch(e){D.game=await db.rpc('game_state',{}).catch(()=>D.game); S.stack=[]; S.tab='game'; navFlag=true; throw e}
+      });
+    }
+    case 'g-next':
+      if(D.game.done){S.stack=[{name:'gameResult'}]; refreshBoard()}
+      else S.gp={q:D.game.current,sel:null,fb:null,total:D.game.total};
+      navFlag=true; break;
+    case 'g-home': S.stack=[]; S.tab='game'; navFlag=true; break;
+    case 'g-rating': S.gr={kind:'right',period:'month',list:null}; S.stack.push({name:'gameRating'}); navFlag=true; loadBoard(); break;
+    case 'g-kind': S.gr={...S.gr,kind:d.v,list:null}; loadBoard(); break;
+    case 'g-period': S.gr={...S.gr,period:d.v,list:null}; loadBoard(); break;
+    case 'g-per': return run(async()=>{D.game=await db.rpc('game_set_per_day',{n:+d.v})},`С завтрашнего дня: ${d.v} ${plural(+d.v,'вопрос','вопроса','вопросов')}`);
+    case 'gq-new': openForm('gqEdit',{id:null,q:'',options:['','',''],correct:null,explanation:'',active:true}); break;
+    case 'gq-edit': {const q=D.gq.find(x=>x.id===d.id),k=D.gk.find(x=>x.question_id===d.id); if(!q)return; openForm('gqEdit',{id:q.id,q:q.q,options:(q.options||[]).slice(),correct:k?k.answer:null,explanation:(k&&k.explanation)||'',active:!!q.active}); break}
+    case 'gq-correct': f.correct=+d.v; break;
+    case 'gq-opt-add': f.options.push(''); break;
+    case 'gq-opt-rm': {const oi=+d.v; f.options.splice(oi,1); if(f.correct===oi)f.correct=null; else if(f.correct>oi)f.correct--; break}
+    case 'gq-save': {
+      const qt=f.q.trim(), opts=f.options.map(o=>o.trim());
+      if(!qt){toast('Введите текст вопроса',true);return}
+      if(opts.filter(Boolean).length<2){toast('Нужно минимум два варианта',true);return}
+      if(f.correct==null||!opts[f.correct]){toast('Отметьте правильный ответ',true);return}
+      const kept=[];let ci=null; opts.forEach((o,oi)=>{if(o){if(oi===f.correct)ci=kept.length;kept.push(o)}});
+      const row={q:qt,options:kept,active:!!f.active};
+      return run(async()=>{
+        let id=f.id;
+        if(id)await db.update('game_questions',{id},row); else id=(await db.insert('game_questions',{...row,created_by:myId()})).id;
+        await db.upsert('game_keys',{question_id:id,answer:ci,explanation:f.explanation.trim()||null},'question_id');
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
+      },f.id?'Вопрос сохранён':'Вопрос добавлен');
+    }
+    case 'gq-del': confirmSheet('Удалить вопрос?','Вопрос пропадёт из игры. Уже засчитанные ответы и рейтинг не изменятся.','gq-del-yes',d.id); return;
+    case 'gq-del-yes': sheet(''); return run(async()=>{await db.remove('game_questions',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Вопрос удалён');
     case 'zoom': zoom(d.path); return;
     case 'zoom-x': zoom(''); return;
     case 'blk-text': f.blocks.push({t:'text',v:''}); f.at=null; render(); {const t=[...document.querySelectorAll('textarea[data-blk]')].pop(); t&&t.focus()} return;
@@ -1202,10 +1497,11 @@ async function act(a,d){
     case 'approve': return run(async()=>{await db.update('members',{tg_id:+d.id},{role:d.v,approved_at:new Date().toISOString()}); await loadAll()},d.v==='trainer'?'Доступ открыт: тренер':'Доступ открыт: бариста');
     case 'reject': confirmSheet('Отклонить заявку?','Человек не получит доступ. Позже его можно разблокировать в списке сотрудников.','reject-yes',d.id,'Отклонить'); return;
     case 'reject-yes': sheet(''); return run(async()=>{await db.update('members',{tg_id:+d.id},{role:'blocked'}); await loadAll()},'Заявка отклонена');
-    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,role:m.role==='pending'?'barista':m.role,position:m.position||'',level:m.level||'',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,wasPending:m.role==='pending'}); break}
+    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,role:m.role==='pending'?'barista':m.role,position:m.position||'',level:m.level||'',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,hasReal:'real_first' in m,real_first:m.real_first||m.first_name||'',real_last:(m.real_first?m.real_last:m.last_name)||'',wasPending:m.role==='pending'}); break}
     case 'person-save': {
       if(f.tg_id===myId()&&f.role!=='admin'){toast('Нельзя снять роль администратора с себя',true);return}
       const row={role:f.role,position:f.position.trim()||null,level:f.level.trim()||null,phone:f.phone.trim()||null,hired_at:f.hired_at||null,location_id:f.location_id||null};
+      if(f.hasReal){row.real_first=f.real_first.trim()||null;row.real_last=f.real_last.trim()||null}
       if(f.wasPending&&f.role!=='blocked')row.approved_at=new Date().toISOString();
       return run(async()=>{await db.update('members',{tg_id:f.tg_id},row); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
     }
@@ -1247,6 +1543,7 @@ function back(){
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]'); if(!el||el.disabled)return;
+  if(el.dataset.a==='tab'&&e.detail>0&&Date.now()-tabPtr<700)return; /* уже обработано линзой */
   act(el.dataset.a,el.dataset);
 });
 document.addEventListener('keydown',e=>{
