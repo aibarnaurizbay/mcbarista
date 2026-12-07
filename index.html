@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Академия бариста</title>
+<link rel="preconnect" href="https://metwiwvegjfelkurvnqd.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: one-column app; phone frame on wide screens, full-bleed inside Telegram and on phones */
 :root{
@@ -440,7 +442,7 @@ async function openFile(path){
 const CFG=window.APP_CONFIG||{};
 function supabaseDb(){
   const base=String(CFG.supabaseUrl).replace(/\/+$/,'');
-  const sb=window.supabase.createClient(base,CFG.supabaseKey,{auth:{persistSession:!IN_TG,autoRefreshToken:true,detectSessionInUrl:false}});
+  const sb=window.supabase.createClient(base,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const ok=({data,error})=>{if(error)throw error;return data};
   const match=(q,m)=>{for(const k in m)q=q.eq(k,m[k]);return q};
   const call=async body=>{
@@ -465,6 +467,14 @@ function supabaseDb(){
       const rows=ok(await sb.from('members').select('*').eq('auth_uid',session.user.id));
       return rows[0]||null;
     },
+    /* сохранённый вход в Telegram: без серверной функции, если вход того же человека */
+    async tgSession(tgId){
+      const {session}=ok(await sb.auth.getSession());
+      if(!session||!tgId||+((session.user.user_metadata||{}).tg_id)!==+tgId)return null;
+      const rows=ok(await sb.from('members').select('*').eq('auth_uid',session.user.id));
+      return rows[0]&&+rows[0].tg_id===+tgId?rows[0]:null;
+    },
+    async sessionUid(){const {session}=ok(await sb.auth.getSession());return session?session.user.id:null},
     async signOut(){await sb.auth.signOut({scope:'local'})},
     async list(t,order){let q=sb.from(t).select('*'); if(order)q=q.order(order[0],{ascending:!!order[1]}); return ok(await q)},
     async insert(t,row){return ok(await sb.from(t).insert(row).select().single())},
@@ -609,15 +619,52 @@ async function loadAll(){
   [D.members,D.locations,D.topics,D.materials,D.progress,D.news,D.reads,D.tests,D.keys,D.attempts]=r;
   [D.game,D.board,D.gq,D.gk]=await gm; D.board=D.board||[];
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
+  saveCache();
+}
+/* последние данные хранятся на устройстве: приложение открывается сразу, свежие данные приходят следом */
+const CACHE_KEY='mcb-cache-v1', DKEYS=['members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk'];
+const STAFF=['barista','trainer','admin'];
+function saveCache(){
+  try{
+    if(!S.me||!STAFF.includes(S.me.role)){localStorage.removeItem(CACHE_KEY);return}
+    const d={}; DKEYS.forEach(k=>d[k]=D[k]);
+    const txt=JSON.stringify({me:S.me,d,at:Date.now()});
+    if(txt.length<3e6)localStorage.setItem(CACHE_KEY,txt); else localStorage.removeItem(CACHE_KEY);
+  }catch(e){try{localStorage.removeItem(CACHE_KEY)}catch(_){}}
+}
+function clearCache(){try{localStorage.removeItem(CACHE_KEY)}catch(e){}}
+const tgUserId=()=>IN_TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user?TG.initDataUnsafe.user.id:null;
+async function readCache(){
+  try{
+    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(!c||!c.me||!STAFF.includes(c.me.role)||Date.now()-c.at>14*864e5)return null;
+    if(IN_TG){if(!tgUserId()||+c.me.tg_id!==+tgUserId())return null}
+    else{if(!db.sessionUid||!c.me.auth_uid||await db.sessionUid()!==c.me.auth_uid)return null}
+    return c;
+  }catch(e){return null}
+}
+const AUTH_AT='mcb-auth-at';
+async function signIn(){
+  if(S.idToken){const m=await db.auth({idToken:S.idToken});S.idToken=null;return m}
+  if(!IN_TG)return db.webSession();
+  let m=null, at=+(localStorage.getItem(AUTH_AT)||0);
+  if(db.tgSession&&Date.now()-at<864e5){try{m=await db.tgSession(tgUserId())}catch(e){m=null}}
+  if(!m){m=await db.auth({initData:TG.initData});try{localStorage.setItem(AUTH_AT,String(Date.now()))}catch(e){}}
+  return m;
 }
 async function boot(){
   stopTimer(); S.stack=[]; S.preview=null; sheet('');
   if(!db){ return gate(window.__MOCK_DB||window.supabase?'setup':'offline') }
   S.me=null; S.form=null;
+  const c=S.idToken?null:await readCache();
+  if(c){
+    S.me=c.me; DKEYS.forEach(k=>D[k]=c.d[k]); D.board=D.board||[];
+    S.gate=null; S.tab='profile'; navFlag=true; render();
+    return refreshAfterCache();
+  }
   gate('loading');
   try{
-    S.me=IN_TG?await db.auth({initData:TG.initData}):(S.idToken?await db.auth({idToken:S.idToken}):await db.webSession());
-    S.idToken=null;
+    S.me=await signIn();
     if(!S.me)return showLogin();
     if(S.me.role==='pending')return S.me.registered_at||!('registered_at' in S.me)?gate('pending'):showRegister();
     if(S.me.role==='blocked')return gate('blocked');
@@ -626,6 +673,17 @@ async function boot(){
     if(S.me.role==='blocked')return gate('blocked');
     S.gate=null; S.tab='profile'; navFlag=true; loadedAt=Date.now(); render();
   }catch(e){ S.idToken=null; console.error(e); gate('error',errMsg(e)) }
+}
+async function refreshAfterCache(){
+  try{
+    const m=await signIn();
+    if(!m){clearCache();return boot()}
+    S.me=m;
+    if(!STAFF.includes(m.role)){clearCache();return boot()}
+    await loadAll(); loadedAt=Date.now();
+    if(!STAFF.includes(S.me.role)){clearCache();return boot()}
+    if(!S.gate&&!S.form&&!S.quiz&&!S.busy)render();
+  }catch(e){console.error(e);toast('Нет связи с сервером. Показаны сохранённые данные',true)}
 }
 /* анкета нового сотрудника */
 async function showRegister(){
@@ -1337,7 +1395,7 @@ async function act(a,d){
     }
     case 'tg-login': tgLogin(); return;
     case 'logout': sheet(`<h3>Выйти из аккаунта?</h3><p>${S.form?'Несохранённые изменения пропадут. ':''}На этом компьютере нужно будет снова войти через Telegram.</p><button class="btn btn-danger full" data-a="logout-yes">Выйти</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
-    case 'logout-yes': sheet(''); stopTimer(); S.quiz=null; dropForm(); try{await db.signOut()}catch(e){} location.reload(); return;
+    case 'logout-yes': sheet(''); stopTimer(); S.quiz=null; dropForm(); clearCache(); try{await db.signOut()}catch(e){} location.reload(); return;
     case 'leave-yes': sheet(''); dropForm(); return act('tab',d);
     case 'tab':
       if(d.v!==S.tab||S.stack.length){const sc=document.getElementById('scroll');sc.classList.remove('enter');void sc.offsetWidth;sc.classList.add('enter');setTimeout(()=>sc.classList.remove('enter'),320)}
