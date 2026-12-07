@@ -175,6 +175,9 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .topic span{font-size:11.5px;color:var(--ink-2)}
 .topic.on{border-color:var(--blue);background:var(--blue-soft)}
 .topic.on .ib{background:#fff}
+.topic em{font-style:normal;font-size:11px;font-weight:600;color:var(--blue-ink);background:var(--blue-soft);border-radius:8px;padding:3px 7px;display:inline-flex;align-items:center;gap:3px}
+.topic.on em{background:#fff}
+.topic em.ok{color:var(--ok);background:var(--ok-soft)}
 
 .media{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:26px;background:var(--blue-soft);display:grid;place-items:center;overflow:hidden;color:var(--blue-ink)}
 .media img{width:100%;height:100%;object-fit:cover;display:block}
@@ -512,6 +515,7 @@ const fmtDateY=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:
 const fmtSec=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(b/1024))+' КБ';
 const topicName=id=>(D.topics.find(t=>t.id===id)||{}).name||'Без темы';
+const usedTopicList=()=>{const l=D.topics.filter(t=>D.materials.some(m=>m.topic_id===t.id));if(D.materials.some(m=>tid(m)==='none'))l.push({id:'none',name:'Без темы'});return l};
 const memberById=id=>D.members.find(m=>m.tg_id===id);
 const myId=()=>S.me&&S.me.tg_id;
 function tenure(d){
@@ -527,6 +531,10 @@ const kv=(icon,label,val)=>`<div class="row"><span class="ib">${ic(icon,18)}</sp
 const empty=(icon,title,text,btn='')=>`<div class="empty"><span class="ib">${ic(icon,26)}</span><b>${title}</b>${text?`<p>${text}</p>`:''}${btn}</div>`;
 const field=(label,path,ph='',type='text')=>`<label class="field"><span class="fl">${label}</span><input type="${type}" data-f="${path}" value="${esc(getPath(S.form,path)??'')}" placeholder="${esc(ph)}"></label>`;
 const area=(label,path,ph='',cls='')=>`<label class="field"><span class="fl">${label}</span><textarea class="${cls}" data-f="${path}" placeholder="${esc(ph)}">${esc(getPath(S.form,path)??'')}</textarea></label>`;
+const tglRowRaw=(icon,title,sub,on,act)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${on?'on':''}" data-a="${act}" role="switch" aria-checked="${!!on}" aria-label="${esc(title)}"></button></div>`;
+const tid=m=>D.topics.some(t=>t.id===m.topic_id)?m.topic_id:'none';
+const topicReq=id=>{const ms=D.materials.filter(m=>tid(m)===id);return ms.length>0&&ms.every(m=>m.required)};
+const sortMats=l=>l.slice().sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true,sensitivity:'base'}));
 const tglRow=(icon,title,sub,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${getPath(S.form,path)?'on':''}" data-a="f-tgl" data-f="${path}" role="switch" aria-checked="${!!getPath(S.form,path)}" aria-label="${esc(title)}"></button></div>`;
 const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div></div><input class="date-in" type="date" data-f="${path}" value="${esc(getPath(S.form,path)||'')}">${getPath(S.form,path)?`<button class="x" data-a="f-clear" data-f="${path}" aria-label="Очистить дату">${ic('x',15)}</button>`:''}</div>`;
 const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
@@ -715,7 +723,7 @@ V.profile=()=>{
   <div class="cap" style="margin:0 4px">Данные профиля заполняет администратор.</div>
   ${role()==='barista'?`
   <div class="h2">Пройденные уроки</div>
-  ${myDone.length?`<div class="group">${myDone.map(p=>{const x=D.materials.find(y=>y.id===p.material_id);return x?`<div class="row tap" ${tapAttrs('go',`data-v="lesson" data-id="${x.id}"`)}><span class="ib ok">${ic('check',18,2)}</span><div class="rt"><div class="r1">${esc(x.title)}</div><div class="r2">${esc(topicName(x.topic_id))} · ${fmtDate(p.completed_at)}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}).join('')}</div>`:empty('book','Пока нет пройденных уроков','Откройте раздел «Обучение» и начните с обязательных материалов.')}
+  ${myDone.length?`<div class="group">${myDone.map(p=>{const x=D.materials.find(y=>y.id===p.material_id);return x?`<div class="row tap" ${tapAttrs('go',`data-v="lesson" data-id="${x.id}"`)}><span class="ib ok">${ic('check',18,2)}</span><div class="rt"><div class="r1">${esc(x.title)}</div><div class="r2">${esc(topicName(x.topic_id))} · ${fmtDate(p.completed_at)}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}).join('')}</div>`:empty('book','Пока нет пройденных уроков','Откройте раздел «Обучение» и начните с обязательных тем.')}
   <div class="h2">Результаты тестов</div>
   ${bestList.length?`<div class="group">${bestList.map(a=>{const t=D.tests.find(x=>x.id===a.test_id);return `<div class="row"><span class="ib">${ic('award',18)}</span><div class="rt"><div class="r1">${esc(t?t.title:'Тест удалён')}</div><div class="r2">${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:empty('exam','Тесты ещё не сданы','Результаты появятся здесь после первой попытки.')}`:''}
   ${outBtn('out-m')}
@@ -727,20 +735,28 @@ V.learn=()=>{
   const tr=isTrainer();
   const addBtn=tr?`<button class="btn btn-p full" data-a="mat-new">${ic('plus',20)}Добавить материал</button>`:'';
   if(!D.materials.length)return `<div class="view"><div class="lt">Обучение</div>${empty('book','Материалов пока нет',tr?'Добавьте первый урок: видео по ссылке, текст или PDF.':'Тренер скоро добавит первые уроки.',tr?`<button class="btn btn-p sm" data-a="mat-new">${ic('plus',18)}Добавить материал</button>`:'')}</div>`;
-  const list=D.materials.filter(m=>!S.topic||m.topic_id===S.topic);
-  const todo=role()==='barista'?D.materials.filter(m=>m.required&&!done(m.id)):[];
-  const usedTopics=D.topics.filter(t=>D.materials.some(m=>m.topic_id===t.id));
+  if(S.topic&&!D.materials.some(m=>tid(m)===S.topic))S.topic=null;
+  const list=sortMats(D.materials.filter(m=>!S.topic||tid(m)===S.topic));
+  const usedTopics=usedTopicList();
+  const bar=role()==='barista';
+  const topicCard=t=>{
+    const ms=D.materials.filter(m=>tid(m)===t.id), n=ms.length, req=topicReq(t.id), dn=ms.filter(m=>done(m.id)).length;
+    const sub=bar&&dn?`${dn} из ${n} пройдено`:`${n} ${plural(n,'материал','материала','материалов')}`;
+    const tag=bar&&dn===n?`<em class="ok">${ic('check',12,2.4)}Пройдено</em>`:(req?`<em>Обязательно</em>`:'');
+    return `<button class="topic ${S.topic===t.id?'on':''}" data-a="topic" data-v="${t.id}"><span class="ib">${ic('layers',18)}</span><b>${esc(t.name)}</b><span>${sub}</span>${tag}</button>`;
+  };
+  const head=S.topic
+    ?`<div class="h2">${esc(topicName(S.topic))} <span class="cap num">${list.length}</span></div>${tr?`<div class="group">${tglRowRaw('lock','Обязательная тема','Все уроки темы станут обязательными для бариста',topicReq(S.topic),'topic-req')}</div>`:''}`
+    :`<div class="h2">Найдено <span class="cap num" id="mcount"></span></div>`;
   return `
 <div class="view">
   <div class="lt">Обучение</div>
   ${addBtn}
   ${pvBtn()}
   <label class="search">${ic('search',18)}<input id="q" type="search" placeholder="Поиск по материалам" value="${esc(S.q)}" aria-label="Поиск по материалам"></label>
-  ${todo.length?`<div class="h2">Обязательно пройти</div><div class="group">${todo.map(matRow).join('')}</div>`:''}
   ${usedTopics.length?`<div class="h2">Темы ${S.topic?`<button data-a="topic" data-v="">Все темы</button>`:''}</div>
-  <div class="topics">${usedTopics.map(t=>{const n=D.materials.filter(m=>m.topic_id===t.id).length;return `<button class="topic ${S.topic===t.id?'on':''}" data-a="topic" data-v="${t.id}"><span class="ib">${ic('layers',18)}</span><b>${esc(t.name)}</b><span>${n} ${plural(n,'материал','материала','материалов')}</span></button>`}).join('')}</div>`:''}
-  <div class="h2">${S.topic?esc(topicName(S.topic)):'Все материалы'} <span class="cap num">${list.length}</span></div>
-  <div class="group" id="mlist">${list.map(matRow).join('')}</div>
+  <div class="topics">${usedTopics.map(topicCard).join('')}</div>`:''}
+  ${`<div id="mwrap" ${S.topic?'':'data-search="1"'}>${head}<div class="group" id="mlist">${list.map(matRow).join('')}</div><div id="mnone" hidden>${empty('search','Ничего не найдено','Попробуйте другое слово.')}</div></div>`}
 </div>`;
 };
 function matRow(m){
@@ -798,7 +814,7 @@ V.matEdit=()=>{
   <label class="drop" for="file-in">${ic('upload',26)}<b>Выбрать файлы</b><span>Можно несколько сразу</span></label>
   ${f.files.length?`<div class="group">${f.files.map((x,i)=>`<div class="row"><span class="ib">${ic(x.uploading?'upload':'file',18)}</span><div class="rt"><div class="r1">${esc(x.name)}</div><div class="r2">${x.uploading?'Загрузка…':fmtSize(x.size||0)}</div></div>${x.uploading?'':`<button class="x" data-a="f-rm-file" data-v="${i}" aria-label="Удалить файл">${ic('x',16)}</button>`}</div>`).join('')}</div>`:''}
   <div class="group">
-    ${tglRow('lock','Обязательный материал','Бариста увидят его в списке обязательных','required')}
+    ${tglRow('lock','Обязательный материал','У бариста урок будет отмечен «Обязательно»','required')}
     ${dateRow('cal','Пройти до','due_date')}
   </div>
 </div>`;
@@ -1160,7 +1176,13 @@ function renderActions(){
 function bindAfter(name){
   if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
 }
-function filterList(){const q=S.q.trim().toLowerCase();document.querySelectorAll('#mlist .row').forEach(r=>r.hidden=!!q&&!r.dataset.s.includes(q))}
+function filterList(){
+  const q=S.q.trim().toLowerCase(), w=document.getElementById('mwrap'); if(!w)return;
+  let n=0; document.querySelectorAll('#mlist .row').forEach(r=>{r.hidden=!!q&&!r.dataset.s.includes(q); if(!r.hidden)n++});
+  const search=!!w.dataset.search; w.hidden=search&&!q;
+  const c=document.getElementById('mcount'); if(c)c.textContent=n;
+  document.getElementById('mlist').hidden=!n; document.getElementById('mnone').hidden=!!n;
+}
 function loadImages(){
   document.querySelectorAll('img[data-img]').forEach(async img=>{
     const p=img.dataset.img;
@@ -1324,6 +1346,10 @@ async function act(a,d){
     case 'back': back(); return;
     case 'go': S.stack.push({name:d.v,p:d.id}); navFlag=true; break;
     case 'topic': S.topic=d.v&&S.topic!==d.v?d.v:null; break;
+    case 'topic-req': {
+      if(!isTrainer()||!S.topic)return; const on=!topicReq(S.topic), ms=D.materials.filter(m=>tid(m)===S.topic&&m.required!==on);
+      return run(async()=>{for(const m of ms)await db.update('materials',{id:m.id},{required:on}); await loadAll()},on?'Тема стала обязательной':'Тема больше не обязательная');
+    }
     case 'ncat': S.newsCat=d.v; break;
     case 'open-url': openUrl(d.url); return;
     case 'open-file': try{await openFile(d.path)}catch(e){toast('Не удалось открыть файл',true)} return;
@@ -1345,7 +1371,7 @@ async function act(a,d){
       if(!['lesson','newsItem'].includes(cur().name))S.stack=[];
       navFlag=true; break;
     case 'complete': if(S.preview){S.preview.done.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
-    case 'mat-new': openForm('matEdit',{id:null,title:'',topic_id:D.topics[0]?D.topics[0].id:null,format:'video',description:'',video_url:'',blocks:[{t:'text',v:''}],files:[],required:false,due_date:''}); break;
+    case 'mat-new': {const tp=S.topic&&S.topic!=='none'?S.topic:(D.topics[0]?D.topics[0].id:null); openForm('matEdit',{id:null,title:'',topic_id:tp,format:'video',description:'',video_url:'',blocks:[{t:'text',v:''}],files:[],required:!!tp&&topicReq(tp),due_date:''}); break}
     case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); const all=(m.files||[]).map(x=>({...x})), blocks=toBlocks(m.body,all), inBl=new Set(blocks.map(b=>b.file)); openForm('matEdit',{...m,files:all.filter(x=>!inBl.has(x)),blocks:blocks.length?blocks:[{t:'text',v:''}],description:m.description||'',video_url:m.video_url||'',due_date:m.due_date||'',removed:[]}); break}
     case 'topic-new': sheet(`<h3>Новая тема</h3><label class="field"><span class="fl">Название темы</span><input id="topic-in" placeholder="Например, «Эспрессо»"></label><button class="btn btn-p full" data-a="topic-add">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); setTimeout(()=>{const i=document.getElementById('topic-in');i&&i.focus()},50); return;
     case 'topic-add': {
