@@ -595,6 +595,10 @@ function supabaseDb(){
   };
 }
 const db=window.__MOCK_DB||(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey?supabaseDb():null);
+/* фото, лежащие рядом с приложением на GitHub (например, тех карты из импорта): путь вида site:cards/x.png */
+if(db){const fu=db.fileUrl.bind(db), rf=db.removeFiles?db.removeFiles.bind(db):async()=>{};
+  db.fileUrl=async p=>/^site:/.test(p)?new URL(p.slice(5),location.href).href:fu(p);
+  db.removeFiles=async ps=>rf((ps||[]).filter(p=>p&&!/^site:/.test(p)));}
 
 /* ---------- constants ---------- */
 const ROLE_L={barista:'Бариста',trainer:'Тренер',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
@@ -949,13 +953,14 @@ function vMe(){
 const cardVols=c=>(c.volumes||[]).filter(Boolean);
 function vCards(){
   const tr=isTrainer(), list=(D.cards||[]).slice().sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true}));
-  const cats=[...new Set(list.map(c=>(c.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const byAge=(D.cards||[]).slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const cats=[...new Set(byAge.map(c=>(c.category||'').trim()).filter(Boolean))];
   const cf=S.cardCat&&cats.includes(S.cardCat)?S.cardCat:'';
   const shown=list.filter(c=>!cf||(c.category||'').trim()===cf);
   const add=tr?`<button class="btn btn-p full" data-a="card-new">${ic('plus',20)}Добавить тех карту</button>`:'';
   if(D.cards==null)return `<div class="view">${empty('cup','Тех карты ещё не подключены',tr?'Выполните supabase/home.sql в Supabase, затем обновите приложение.':'Скоро здесь появятся тех карты напитков.')}</div>`;
   if(!list.length)return `<div class="view">${add}${empty('cup','Тех карт пока нет',tr?'Добавьте первую: фото, объёмы, ингредиенты и шаги приготовления.':'Тренер скоро добавит тех карты напитков.')}</div>`;
-  const row=c=>{const v=cardVols(c);return `<div class="row tap" ${tapAttrs('go',`data-v="card" data-id="${c.id}"`)}><span class="thumb">${c.photo_path?`<img data-img="${esc(c.photo_path)}" alt="">`:ic('cup',22)}</span><div class="rt"><div class="r1">${esc(c.title)}</div><div class="r2">${[c.category,v.join(' / ')].filter(Boolean).map(esc).join(' · ')||'Тех карта'}</div></div><span class="chev">${ic('chevR',18)}</span></div>`};
+  const row=c=>{const v=cardVols(c);return `<div class="row tap" ${tapAttrs('go',`data-v="card" data-id="${c.id}"`)}><span class="thumb">${c.photo_path?`<img data-img="${esc(c.photo_path)}" alt="">`:ic('cup',22)}</span><div class="rt"><div class="r1">${esc(c.title)}</div><div class="r2">${esc(v.join(' / ')||c.category||'Тех карта')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`};
   const groups=cf?[[cf,shown]]:cats.map(k=>[k,shown.filter(c=>(c.category||'').trim()===k)]).concat([['',shown.filter(c=>!(c.category||'').trim())]]).filter(g=>g[1].length);
   return `<div class="view">
   ${add}
