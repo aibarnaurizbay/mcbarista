@@ -170,7 +170,16 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:rgba(116,128,148,.10);color:var(--ink-3)}
 .search input{border:0;background:none;outline:none;flex:1;min-width:0;font-size:16px;color:var(--ink)}
 /* главная: тех карты и поставщики */
-.homeseg{margin-bottom:2px}
+.mrow{display:flex;align-items:center;gap:16px;padding:0 16px;color:var(--blue);cursor:pointer}
+.mrow svg{flex:none}
+.mt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:54px;color:var(--ink);font-size:17px}
+.mt>span:first-child{flex:1}
+.mrow+.mrow .mt{border-top:1px solid var(--line)}
+.mcnt{font-size:15px;color:var(--ink-3)}
+.mdot{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.mme{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+.mme .r1{font-size:18px;font-weight:600}
+.ava.m{width:56px;height:56px;font-size:20px;border:0;box-shadow:none;margin:0}
 .thumb{width:46px;height:46px;border-radius:14px;overflow:hidden;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ingt{width:100%;border-collapse:collapse;font-size:15px}
@@ -874,11 +883,28 @@ function vGate(){
 const V={};
 
 V.profile=()=>{
-  const seg=S.homeSeg||'me';
-  const tabs=`<div class="seg homeseg"><button class="${seg==='me'?'on':''}" data-a="home-seg" data-v="me">Профиль</button><button class="${seg==='cards'?'on':''}" data-a="home-seg" data-v="cards">Тех карта</button><button class="${seg==='sup'?'on':''}" data-a="home-seg" data-v="sup">Поставщики</button></div>`;
-  const body=seg==='cards'?vCards():seg==='sup'?vSups():vMe();
-  return body.replace('<div class="view">',`<div class="view"><div class="lt">Главная</div>${tabs}`);
+  const m=S.me, loc=D.locations.find(l=>l.id===m.location_id), pend=D.members.filter(x=>x.role==='pending').length;
+  const cnt=n=>n?`<span class="mcnt num">${n}</span>`:'';
+  const row=(i,t,a,v,extra='')=>`<div class="mrow tap" ${tapAttrs(a,`data-v="${v}"`)}>${ic(i,26,1.6)}<div class="mt"><span>${t}</span>${extra}<span class="chev">${ic('chevR',18)}</span></div></div>`;
+  return `
+<div class="view">
+  <div class="lt">Главная</div>
+  <div class="group"><div class="mme tap" ${tapAttrs('home-go','data-v="me"')}>${avatar(m,'m')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc([m.position||ROLE_L[m.role],loc&&loc.name].filter(Boolean).join(' · '))}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>
+  <div class="group">
+    ${row('user','Профиль','home-go','me')}
+    ${row('cup','Тех карта','home-go','cards',cnt((D.cards||[]).length))}
+    ${row('truck','Поставщики','home-go','sups',cnt((D.sups||[]).length))}
+  </div>
+  ${isAdmin()?`<div class="h2">Администратор</div>
+  <div class="group">
+    ${row('users','Команда','team-open','req',pend?`<span class="mdot num">${pend}</span>`:'')}
+    ${row('store','Кофейни','team-open','loc',cnt(D.locations.length))}
+  </div>`:''}
+</div>`;
 };
+V.me=()=>vMe();
+V.cards=()=>vCards().replace('<div class="view">','<div class="view"><div class="lt">Тех карта</div>');
+V.sups=()=>vSups().replace('<div class="view">','<div class="view"><div class="lt">Поставщики</div>');
 function vMe(){
   const m=S.me, loc=D.locations.find(l=>l.id===m.location_id);
   const myDone=D.progress.filter(p=>p.member_id===m.tg_id);
@@ -899,7 +925,6 @@ function vMe(){
     <div class="prole">${[ROLE_L[m.role],m.level].filter(Boolean).map(esc).join(' · ')}</div>
     ${loc?`<div class="ploc">${ic('pin',15)}${esc(loc.name)}</div>`:''}
   </div>
-  ${isAdmin()?`<div class="card tap" ${tapAttrs('go','data-v="team"')} style="display:flex;gap:12px;align-items:center"><span class="ib">${ic(pending?'userPlus':'users',18)}</span><div class="rt"><div class="r1">Команда</div><div class="r2">${pending?`${pending} ${plural(pending,'заявка','заявки','заявок')} на доступ`:'Сотрудники, роли и кофейни'}</div></div>${pending?`<span class="badge blue num">${pending}</span>`:''}<span class="chev">${ic('chevR',18)}</span></div>`:''}
   ${role()==='barista'&&required.length?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font-size:16px;font-weight:600">Обязательное обучение</b><span class="num" style="font-weight:600;color:var(--blue-ink)">${reqDone} из ${required.length}</span></div><div class="bar"><i style="width:${Math.round(reqDone/required.length*100)}%"></i></div></div>`:''}
   <div class="stats">${stats}</div>
   <div class="h2">Личная информация</div>
@@ -1532,7 +1557,7 @@ const TABS=()=>{
   if(S.preview)t.shift();
   return t;
 };
-const NO_TABS=['card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
+const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
 function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
@@ -1858,7 +1883,8 @@ async function act(a,d){
       return run(async()=>{for(const m of ms)await db.update('materials',{id:m.id},{required:on}); await loadAll()},on?'Тема стала обязательной':'Тема больше не обязательная');
     }
     case 'ncat': S.newsCat=d.v; break;
-    case 'home-seg': S.homeSeg=d.v; navFlag=true; break;
+    case 'home-go': S.stack.push({name:d.v}); navFlag=true; afterRender=()=>slideIn(1); break;
+    case 'team-open': S.teamSeg=d.v; S.stack.push({name:'team'}); navFlag=true; afterRender=()=>slideIn(1); break;
     case 'card-cat': S.cardCat=d.v; break;
     case 'card-new': openForm('cardEdit',{id:null,title:'',category:S.cardCat||'',vol:'',image_path:null,ingredients:[{name:'',q:['']}],steps:[''],notes:''}); break;
     case 'card-edit': {const c=D.cards.find(x=>x.id===d.id); if(!c)return; openForm('cardEdit',{id:c.id,title:c.title,category:c.category||'',vol:cardVols(c).join(', '),image_path:c.photo_path||null,origImage:c.photo_path||null,ingredients:(c.ingredients||[]).map(x=>({name:x.name||'',q:(x.q||[]).slice()})),steps:(c.steps||[]).slice(),notes:c.notes||''}); break}
@@ -1879,7 +1905,7 @@ async function act(a,d){
       },f.id?'Тех карта сохранена':'Тех карта добавлена');
     }
     case 'card-del': confirmSheet('Удалить тех карту?','Тех карта пропадёт у всех сотрудников.','card-del-yes',d.id); return;
-    case 'card-del-yes': {sheet(''); const c=D.cards.find(x=>x.id===d.id); return run(async()=>{await db.remove('tech_cards',{id:d.id}); if(c&&c.photo_path)await db.removeFiles([c.photo_path]).catch(()=>{}); await loadAll(); S.stack=[]; navFlag=true},'Тех карта удалена')}
+    case 'card-del-yes': {sheet(''); const c=D.cards.find(x=>x.id===d.id); return run(async()=>{await db.remove('tech_cards',{id:d.id}); if(c&&c.photo_path)await db.removeFiles([c.photo_path]).catch(()=>{}); await loadAll(); S.stack.pop(); navFlag=true},'Тех карта удалена')}
     case 'sup-new': openForm('supEdit',{id:null,name:'',supplies:'',contact_name:'',phone:'',telegram:'',notes:''}); break;
     case 'sup-edit': {const x=D.sups.find(y=>y.id===d.id); if(!x)return; openForm('supEdit',{id:x.id,name:x.name,supplies:x.supplies||'',contact_name:x.contact_name||'',phone:x.phone||'',telegram:x.telegram||'',notes:x.notes||''}); break}
     case 'sup-save': {
@@ -1888,7 +1914,7 @@ async function act(a,d){
       return run(async()=>{ try{ if(f.id)await db.update('suppliers',{id:f.id},row); else await db.insert('suppliers',row) }catch(e){throw needSql(e)} await loadAll(); S.form=null; S.stack.pop(); navFlag=true },f.id?'Поставщик сохранён':'Поставщик добавлен');
     }
     case 'sup-del': confirmSheet('Удалить поставщика?','Контакт пропадёт у всех сотрудников.','sup-del-yes',d.id); return;
-    case 'sup-del-yes': sheet(''); return run(async()=>{await db.remove('suppliers',{id:d.id}); await loadAll(); S.stack=[]; navFlag=true},'Поставщик удалён');
+    case 'sup-del-yes': sheet(''); return run(async()=>{await db.remove('suppliers',{id:d.id}); await loadAll(); S.stack.pop(); navFlag=true},'Поставщик удалён');
     case 'open-url': openUrl(d.url); return;
     case 'open-file': try{await openFile(d.path)}catch(e){toast('Не удалось открыть файл',true)} return;
     case 'sheetclose': sheet(''); return;
