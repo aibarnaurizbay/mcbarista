@@ -172,6 +172,13 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:rgba(116,128,148,.10);color:var(--ink-3)}
 .search input{border:0;background:none;outline:none;flex:1;min-width:0;font-size:16px;color:var(--ink)}
 /* главная: тех карты и поставщики */
+.opt{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--surface);border-radius:18px;padding:13px 16px;font:inherit;font-size:17px;color:var(--ink);cursor:pointer;margin-bottom:8px;text-align:left}
+.opt .lg{width:38px;height:38px;border-radius:12px;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.prank{position:fixed;inset:0;z-index:999;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.prank img{width:100%;height:100%;object-fit:cover;max-width:600px}
+.prank-wait{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ink-2);font-size:16px}
+.prank-cap{position:absolute;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:22px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.prank-x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;display:grid;place-items:center}
 .mrow{display:flex;align-items:center;gap:16px;padding:0 16px;color:var(--blue);cursor:pointer}
 .mrow svg{flex:none}
 .mt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:54px;color:var(--ink);font-size:17px}
@@ -904,6 +911,7 @@ V.profile=()=>{
     ${row('user','Профиль','home-go','me')}
     ${row('cup','Тех карта','home-go','cards',cnt((D.cards||[]).length))}
     ${row('truck','Поставщики','home-go','sups',cnt((D.sups||[]).length))}
+    ${row('send','Отправить данные конкурентам','prank','')}
   </div>
   ${isAdmin()?`<div class="h2">Администратор</div>
   <div class="group">
@@ -1601,9 +1609,8 @@ const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style=
 
 /* ---------- render ---------- */
 const TABS=()=>{
-  const t=[['profile','home','Главная'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
-  if(S.preview)t.shift();
-  return t;
+  const t=[['news','news','Новости'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['tests','exam',isTrainer()?'Тесты':'Аттестация'],['profile','home','Главная']];
+  return S.preview?t.filter(x=>x[0]!=='profile'):t;
 };
 const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
 function render(){
@@ -1933,6 +1940,9 @@ async function act(a,d){
       return run(async()=>{for(const m of ms)await db.update('materials',{id:m.id},{required:on}); await loadAll()},on?'Тема стала обязательной':'Тема больше не обязательная');
     }
     case 'ncat': S.newsCat=d.v; break;
+    case 'prank': sheet(`<h3>Отправить данные конкурентам</h3><p>Выберите, кому отправить тех карты, рецепты и поставщиков</p>${[['Z','Zebra'],['D','Drinkit'],['ED','Espresso Day']].map(([l,n])=>`<button class="opt" data-a="prank-go" data-v="${n}"><span class="lg">${l}</span>${n}</button>`).join('')}<button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
+    case 'prank-go': {sheet(''); const o=document.createElement('div'); o.className='prank'; o.innerHTML=`<div class="prank-wait"><div class="spin"></div>Отправляем данные в ${esc(d.v)}…</div>`; document.body.appendChild(o);
+      setTimeout(()=>{ haptic('notif','warning'); o.innerHTML=`<img src="prank.webp" alt=""><span class="prank-x">${ic('x',18,2.2)}</span>`; o.animate([{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'}); o.onclick=()=>o.remove() },1300); return}
     case 'home-go': S.stack.push({name:d.v}); navFlag=true; afterRender=()=>slideIn(1); break;
     case 'team-open': S.teamSeg=d.v; S.stack.push({name:'team'}); navFlag=true; afterRender=()=>slideIn(1); break;
     case 'card-cat': S.cardCat=d.v; break;
