@@ -169,6 +169,29 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 
 .search{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;background:rgba(116,128,148,.10);color:var(--ink-3)}
 .search input{border:0;background:none;outline:none;flex:1;min-width:0;font-size:16px;color:var(--ink)}
+/* главная: тех карты и поставщики */
+.homeseg{margin-bottom:2px}
+.thumb{width:46px;height:46px;border-radius:14px;overflow:hidden;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ingt{width:100%;border-collapse:collapse;font-size:15px}
+.ingt th{font-size:12.5px;font-weight:600;color:var(--ink-2);text-align:right;padding:10px 16px 8px;white-space:nowrap}
+.ingt th:first-child,.ingt td:first-child{text-align:left}
+.ingt td{padding:11px 16px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ingt td:first-child{white-space:normal;overflow-wrap:anywhere}
+.steps{counter-reset:st;display:flex;flex-direction:column}
+.steps div{counter-increment:st;display:flex;gap:12px;padding:12px 16px;line-height:1.45}
+.steps div+div{border-top:1px solid var(--line)}
+.steps div::before{content:counter(st);width:26px;height:26px;border-radius:9px;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.ingrow{background:var(--surface);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ingrow .top{display:flex;gap:8px;align-items:center}
+.ingrow input{flex:1;min-width:0;border:0;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;outline:none}
+.ingrow .qs{display:flex;gap:8px}
+.ingrow .qs label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink-2);font-weight:600}
+.ingrow .qs input{width:100%}
+.field.miss{box-shadow:0 0 0 2px var(--bad-soft),0 0 0 1px var(--bad) inset}
+.miss-t{font-size:12.5px;color:var(--bad);margin:-4px 4px 0;font-weight:500}
+.group.miss{box-shadow:0 0 0 1px var(--bad) inset}
+.req{color:var(--bad)}
 /* темы: карточки */
 .tcs{display:flex;flex-direction:column;gap:10px}
 .tc{background:var(--surface);border-radius:24px;padding:16px;display:flex;gap:14px;align-items:center;width:100%;text-align:left;transition:transform .2s cubic-bezier(.32,.72,0,1)}
@@ -444,6 +467,9 @@ const I={
   userPlus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
   chevR:'<path d="m9 18 6-6-6-6"/>',
   chevL:'<path d="m15 18-6-6 6-6"/>',
+  home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',
+  cup:'<path d="M5 8h12v5a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5v2M11 2.5v2M14 2.5v2"/>',
+  truck:'<path d="M3 6.5h11v9H3z"/><path d="M14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   chevD:'<path d="m6 9 6 6 6-6"/>',
   arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -564,6 +590,7 @@ const db=window.__MOCK_DB||(window.supabase&&CFG.supabaseUrl&&CFG.supabaseKey?su
 /* ---------- constants ---------- */
 const ROLE_L={barista:'Бариста',trainer:'Тренер',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
 const FMT_L={video:'Видео',text:'Текст',pdf:'PDF'}, FMT_I={video:'play',text:'text',pdf:'file'};
+const POSITIONS=['Бариста джуниор','Бариста','Менеджер','Управляющий'];
 const NEWS_CATS=['Компания','Обучение','Кофейни'];
 const MAX_FILE=50*1024*1024;
 
@@ -628,7 +655,7 @@ function topicStat(id){
 const miniRing=p=>{const r=22,c=2*Math.PI*r;return `<svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="26" cy="26" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--blue)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg>`};
 const topicIdOf=m=>tid(m);
 /* нет нового поля в базе: подсказать, какой файл запустить */
-const needSql=e=>{const t=String((e&&(e.message||e.details))||'');return /section|topic_id|explanations|topic_answer|topic_runs/.test(t)&&/column|function|schema|not find|does not exist/i.test(t)?new Error('Обновите базу: выполните supabase/topics.sql в Supabase'):e};
+const needSql=e=>{const t=String((e&&(e.message||e.details))||'');return /section|topic_id|explanations|topic_answer|topic_runs|tech_cards|suppliers/.test(t)&&/column|function|schema|not find|does not exist/i.test(t)?new Error(/tech_cards|suppliers/.test(t)?'Обновите базу: выполните supabase/home.sql в Supabase':'Обновите базу: выполните supabase/topics.sql в Supabase'):e};
 const tglRow=(icon,title,sub,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${getPath(S.form,path)?'on':''}" data-a="f-tgl" data-f="${path}" role="switch" aria-checked="${!!getPath(S.form,path)}" aria-label="${esc(title)}"></button></div>`;
 const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div></div><input class="date-in" type="date" data-f="${path}" value="${esc(getPath(S.form,path)||'')}">${getPath(S.form,path)?`<button class="x" data-a="f-clear" data-f="${path}" aria-label="Очистить дату">${ic('x',15)}</button>`:''}</div>`;
 const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
@@ -694,6 +721,7 @@ async function loadAll(){
     db.rpc('game_state',{}).catch(()=>null), db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).catch(()=>[]),
     tr?db.list('game_questions',['created_at',false]).catch(()=>[]):[], tr?db.list('game_keys').catch(()=>[]):[]
   ]);
+  const hm=Promise.all([db.list('tech_cards',['title',true]).catch(()=>null),db.list('suppliers',['name',true]).catch(()=>null)]);
   const r=await Promise.all([
     db.list('members',['created_at',false]), db.list('locations',['name',true]), db.list('topics',['name',true]),
     db.list('materials',['created_at',false]), db.list('progress'), db.list('news',['created_at',false]),
@@ -702,11 +730,12 @@ async function loadAll(){
   ]);
   [D.members,D.locations,D.topics,D.materials,D.progress,D.news,D.reads,D.tests,D.keys,D.attempts]=r;
   [D.game,D.board,D.gq,D.gk]=await gm; D.board=D.board||[];
+  [D.cards,D.sups]=await hm;
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
   saveCache();
 }
 /* последние данные хранятся на устройстве: приложение открывается сразу, свежие данные приходят следом */
-const CACHE_KEY='mcb-cache-v1', DKEYS=['members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk'];
+const CACHE_KEY='mcb-cache-v1', DKEYS=['members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk','cards','sups'];
 const STAFF=['barista','trainer','admin'];
 function saveCache(){
   try{
@@ -773,7 +802,7 @@ async function refreshAfterCache(){
 async function showRegister(){
   D.locations=await db.rpc('registration_locations',{});
   const m=S.me;
-  S.form={first:m.real_first||m.first_name||'',last:m.real_last||m.last_name||'',location_id:m.location_id||null};
+  S.form={first:m.real_first||m.first_name||'',last:m.real_last||m.last_name||'',location_id:m.location_id||null,position:POSITIONS.includes(m.position)?m.position:null,tried:false};
   gate('register');
 }
 /* вход в браузере: официальное окно Telegram Login */
@@ -802,6 +831,16 @@ async function run(fn,okMsg){
   finally{ S.busy=false; render() }
 }
 
+/* анкета: что не заполнено (подсвечивается после первой попытки отправить) */
+function regMissing(f){
+  const m=[];
+  if((f.first||'').trim().length<2)m.push('first');
+  if((f.last||'').trim().length<2)m.push('last');
+  if(!POSITIONS.includes(f.position))m.push('position');
+  if(D.locations.length&&!f.location_id)m.push('location_id');
+  return m;
+}
+const regMiss=k=>!!(S.form&&S.form.tried&&regMissing(S.form).includes(k));
 /* ---------- gate screens ---------- */
 function vGate(){
   const g=S.gate, m=S.me;
@@ -812,11 +851,14 @@ function vGate(){
     login:()=>`<div class="gate"><span class="ib">${ic('coffee',30)}</span><h1>Академия бариста</h1><p>Войдите через тот же Telegram, который используете в приложении. Данные и доступ будут те же.</p><button class="btn btn-p" style="margin-top:8px" data-a="tg-login" ${loginId?'':'disabled'}>${ic('send',20)}Войти через Telegram</button></div>`,
     register:()=>`<div class="view" style="padding-top:12px;max-width:520px">
   <div class="lt">Регистрация</div>
-  <div class="cap" style="margin:0 4px 4px">Заполните анкету. Администратор увидит её и откроет доступ.</div>
-  ${field('Имя','first','Ваше имя')}
-  ${field('Фамилия','last','Ваша фамилия')}
-  <div class="h3">Точка</div>
-  ${D.locations.length?`<div class="group">${D.locations.map(l=>{const on=S.form.location_id===l.id;return `<div class="row tap" data-a="f-set" data-f="location_id" data-v="${l.id}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>`:`<div class="cap" style="margin:0 4px">Точку назначит администратор.</div>`}
+  <div class="cap" style="margin:0 4px 4px">Заполните анкету. Администратор увидит её и откроет доступ. Все поля обязательны.</div>
+  ${regMiss('first')?field('Имя <span class="req">*</span>','first','Ваше имя').replace('class="field"','class="field miss"')+'<div class="miss-t">Укажите имя</div>':field('Имя <span class="req">*</span>','first','Ваше имя')}
+  ${regMiss('last')?field('Фамилия <span class="req">*</span>','last','Ваша фамилия').replace('class="field"','class="field miss"')+'<div class="miss-t">Укажите фамилию</div>':field('Фамилия <span class="req">*</span>','last','Ваша фамилия')}
+  <div class="h3">Должность <span class="req">*</span></div>
+  <div class="group ${regMiss('position')?'miss':''}">${POSITIONS.map(x=>{const on=S.form.position===x;return `<div class="row tap" data-a="f-set" data-f="position" data-v="${esc(x)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(x.startsWith('Бариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(x)}</div></div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
+  ${regMiss('position')?'<div class="miss-t">Выберите должность</div>':''}
+  <div class="h3">Точка${D.locations.length?' <span class="req">*</span>':''}</div>
+  ${D.locations.length?`<div class="group ${regMiss('location_id')?'miss':''}">${D.locations.map(l=>{const on=S.form.location_id===l.id;return `<div class="row tap" data-a="f-set" data-f="location_id" data-v="${l.id}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>${regMiss('location_id')?'<div class="miss-t">Выберите точку</div>':''}`:`<div class="cap" style="margin:0 4px">Точку назначит администратор.</div>`}
   <div class="h3">Telegram</div>
   <div class="group"><div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${m.username?'@'+esc(m.username):esc([m.first_name,m.last_name].filter(Boolean).join(' '))}</div><div class="r2">Привязан автоматически · ID ${esc(m.tg_id)}</div></div><span class="badge ok">${ic('check',13,2.4)}</span></div></div>
   <button class="btn btn-p full" style="margin-top:6px" data-a="reg-save" ${S.busy?'disabled':''}>${S.busy?'Отправляем…':'Отправить заявку'}</button>
@@ -832,6 +874,12 @@ function vGate(){
 const V={};
 
 V.profile=()=>{
+  const seg=S.homeSeg||'me';
+  const tabs=`<div class="seg homeseg"><button class="${seg==='me'?'on':''}" data-a="home-seg" data-v="me">Профиль</button><button class="${seg==='cards'?'on':''}" data-a="home-seg" data-v="cards">Тех карта</button><button class="${seg==='sup'?'on':''}" data-a="home-seg" data-v="sup">Поставщики</button></div>`;
+  const body=seg==='cards'?vCards():seg==='sup'?vSups():vMe();
+  return body.replace('<div class="view">',`<div class="view"><div class="lt">Главная</div>${tabs}`);
+};
+function vMe(){
   const m=S.me, loc=D.locations.find(l=>l.id===m.location_id);
   const myDone=D.progress.filter(p=>p.member_id===m.tg_id);
   const best=bestAttempts(m.tg_id), bestList=Object.values(best);
@@ -870,7 +918,103 @@ V.profile=()=>{
   ${bestList.length?`<div class="group">${bestList.map(a=>{const t=D.tests.find(x=>x.id===a.test_id);return `<div class="row"><span class="ib">${ic('award',18)}</span><div class="rt"><div class="r1">${esc(t?t.title:'Тест удалён')}</div><div class="r2">${fmtDate(a.created_at)}</div></div>${scoreBadge(a.score_pct,t?t.pass_pct:80)}</div>`}).join('')}</div>`:empty('exam','Тесты ещё не сданы','Результаты появятся здесь после первой попытки.')}`:''}
   ${outBtn('out-m')}
 </div>`;
+}
+
+/* тех карты */
+const cardVols=c=>(c.volumes||[]).filter(Boolean);
+function vCards(){
+  const tr=isTrainer(), list=(D.cards||[]).slice().sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true}));
+  const cats=[...new Set(list.map(c=>(c.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const cf=S.cardCat&&cats.includes(S.cardCat)?S.cardCat:'';
+  const shown=list.filter(c=>!cf||(c.category||'').trim()===cf);
+  const add=tr?`<button class="btn btn-p full" data-a="card-new">${ic('plus',20)}Добавить тех карту</button>`:'';
+  if(D.cards==null)return `<div class="view">${empty('cup','Тех карты ещё не подключены',tr?'Выполните supabase/home.sql в Supabase, затем обновите приложение.':'Скоро здесь появятся тех карты напитков.')}</div>`;
+  if(!list.length)return `<div class="view">${add}${empty('cup','Тех карт пока нет',tr?'Добавьте первую: фото, объёмы, ингредиенты и шаги приготовления.':'Тренер скоро добавит тех карты напитков.')}</div>`;
+  const row=c=>{const v=cardVols(c);return `<div class="row tap" ${tapAttrs('go',`data-v="card" data-id="${c.id}"`)}><span class="thumb">${c.photo_path?`<img data-img="${esc(c.photo_path)}" alt="">`:ic('cup',22)}</span><div class="rt"><div class="r1">${esc(c.title)}</div><div class="r2">${[c.category,v.join(' / ')].filter(Boolean).map(esc).join(' · ')||'Тех карта'}</div></div><span class="chev">${ic('chevR',18)}</span></div>`};
+  const groups=cf?[[cf,shown]]:cats.map(k=>[k,shown.filter(c=>(c.category||'').trim()===k)]).concat([['',shown.filter(c=>!(c.category||'').trim())]]).filter(g=>g[1].length);
+  return `<div class="view">
+  ${add}
+  ${cats.length>1?`<div class="tvchips"><button class="chip ${!cf?'on':''}" data-a="card-cat" data-v="">Все</button>${cats.map(k=>`<button class="chip ${cf===k?'on':''}" data-a="card-cat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
+  ${groups.map(([k,l])=>`${groups.length>1||k?`<div class="h2">${esc(k||'Без категории')} <span class="cap num">${l.length}</span></div>`:''}<div class="group">${l.map(row).join('')}</div>`).join('')}
+</div>`;
+}
+V.card=(id)=>{
+  const c=(D.cards||[]).find(x=>x.id===id); if(!c)return empty('alert','Тех карта не найдена','Возможно, её удалили.');
+  const v=cardVols(c), cols=Math.max(1,v.length), ings=(c.ingredients||[]).filter(x=>x&&x.name), steps=(c.steps||[]).filter(Boolean);
+  return `
+<div class="view">
+  ${c.photo_path?`<div class="media" style="aspect-ratio:4/3"><img data-img="${esc(c.photo_path)}" alt="" data-a="zoom" data-path="${esc(c.photo_path)}" style="cursor:zoom-in"></div>`:''}
+  <div class="l-ttl">${esc(c.title)}</div>
+  <div class="meta">${c.category?`<span class="badge blue">${ic('cup',13)}${esc(c.category)}</span>`:''}${v.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}</div>
+  ${ings.length?`<div class="h2">Ингредиенты</div><div class="group"><table class="ingt">${v.length?`<tr><th>Ингредиент</th>${v.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`:''}${ings.map((x,i)=>`<tr><td ${!v.length&&i===0?'style="border-top:0"':''}>${esc(x.name)}</td>${Array.from({length:cols},(_,j)=>`<td ${!v.length&&i===0?'style="border-top:0"':''}>${esc((x.q||[])[j]||'—')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
+  ${steps.length?`<div class="h2">Приготовление</div><div class="group steps">${steps.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${c.notes?`<div class="h2">Заметки</div><div class="card prose" style="margin:0"><p>${esc(c.notes)}</p></div>`:''}
+</div>`;
 };
+const cardActions=id=>isTrainer()?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="card-del" data-id="${id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="card-edit" data-id="${id}">${ic('edit',18)}Изменить</button>`:'';
+const formVols=f=>(f.vol||'').split(/[,;\/]/).map(x=>x.trim()).filter(Boolean).slice(0,4);
+V.cardEdit=()=>{
+  const f=S.form, v=formVols(f), cols=Math.max(1,v.length);
+  const cats=[...new Set((D.cards||[]).map(c=>(c.category||'').trim()).filter(Boolean))];
+  f.ingredients.forEach(x=>{while(x.q.length<cols)x.q.push('')});
+  return `
+<div class="view">
+  <div class="lt md">${f.id?'Изменить тех карту':'Новая тех карта'}</div>
+  ${field('Название напитка','title','Например, «Капучино»')}
+  ${cats.length?`<div class="h3">Категория</div><div class="chips">${cats.map(k=>`<button class="chip ${f.category===k?'on':''}" data-a="f-set" data-f="category" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
+  ${field('Категория','category','Например, «Кофе на молоке»')}
+  <label class="field"><span class="fl">Объёмы через запятую</span><input data-f="vol" data-rr="1" value="${esc(f.vol||'')}" placeholder="Например, 250 мл, 350 мл"></label>
+  <div class="cap" style="margin:-4px 4px 0">Для каждого объёма появится своя колонка граммовок. Можно оставить пустым.</div>
+  <div class="h3">Фото напитка</div>
+  ${f.image_path?`<div class="media" style="aspect-ratio:4/3"><img data-img="${esc(f.image_path)}" alt=""><button class="x glass" style="position:absolute;right:12px;top:12px;color:var(--ink)" data-a="img-rm" aria-label="Убрать фото">${ic('x',16)}</button></div>`
+    :f.imgUploading?`<div class="drop"><div class="spin"></div><span>Загрузка…</span></div>`
+    :`<label class="drop" for="img-in">${ic('image',26)}<b>Выбрать фото</b><span>Необязательно</span></label>`}
+  <div class="h2">Ингредиенты <span class="cap num">${f.ingredients.length}</span></div>
+  ${f.ingredients.map((x,i)=>`<div class="ingrow"><div class="top"><input data-f="ingredients.${i}.name" value="${esc(x.name)}" placeholder="Ингредиент, например «Эспрессо»"><button class="x" data-a="ing-rm" data-v="${i}" aria-label="Удалить ингредиент">${ic('x',15)}</button></div><div class="qs">${Array.from({length:cols},(_,j)=>`<label>${esc(v[j]||'Количество')}<input data-f="ingredients.${i}.q.${j}" value="${esc(x.q[j]||'')}" placeholder="18 г"></label>`).join('')}</div></div>`).join('')}
+  <button class="btn btn-s full" data-a="ing-add">${ic('plus',18)}Ингредиент</button>
+  <div class="h2">Шаги приготовления <span class="cap num">${f.steps.length}</span></div>
+  ${f.steps.map((x,i)=>`<div class="qcard"><div class="qcard-h"><span>Шаг ${i+1}</span><button class="x" data-a="step-rm" data-v="${i}" aria-label="Удалить шаг">${ic('trash',16)}</button></div><textarea data-f="steps.${i}" placeholder="Что сделать">${esc(x)}</textarea></div>`).join('')}
+  <button class="btn btn-s full" data-a="step-add">${ic('plus',18)}Шаг</button>
+  ${area('Заметки','notes','Подача, частые ошибки, замены (необязательно)')}
+</div>`;
+};
+
+/* поставщики */
+const telUrl=p=>'tel:'+String(p||'').replace(/[^\d+]/g,'');
+const tgUrl=t=>{const u=String(t||'').trim().replace(/^@/,'').replace(/^https?:\/\/t\.me\//i,'');return u?'https://t.me/'+encodeURIComponent(u):''};
+function vSups(){
+  const ad=isAdmin(), list=(D.sups||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const add=ad?`<button class="btn btn-p full" data-a="sup-new">${ic('plus',20)}Добавить поставщика</button>`:'';
+  if(D.sups==null)return `<div class="view">${empty('truck','Поставщики ещё не подключены',ad?'Выполните supabase/home.sql в Supabase, затем обновите приложение.':'Скоро здесь появятся контакты поставщиков.')}</div>`;
+  if(!list.length)return `<div class="view">${add}${empty('truck','Поставщиков пока нет',ad?'Добавьте первого: что поставляет, контакт, телефон и Telegram.':'Администратор скоро добавит контакты поставщиков.')}</div>`;
+  return `<div class="view">${add}<div class="group">${list.map(x=>`<div class="row tap" ${tapAttrs('go',`data-v="sup" data-id="${x.id}"`)}><span class="ib">${ic('truck',18)}</span><div class="rt"><div class="r1">${esc(x.name)}</div><div class="r2">${esc([x.supplies,x.contact_name].filter(Boolean).join(' · ')||'Поставщик')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`).join('')}</div></div>`;
+}
+V.sup=(id)=>{
+  const x=(D.sups||[]).find(y=>y.id===id); if(!x)return empty('alert','Поставщик не найден','Возможно, его удалили.');
+  const tg=tgUrl(x.telegram);
+  return `
+<div class="view">
+  <div class="tvh"><span class="ib">${ic('truck',28)}</span><h1>${esc(x.name)}</h1></div>
+  ${x.supplies?`<div class="prose"><p>${esc(x.supplies)}</p></div>`:''}
+  <div class="group">
+    ${kv('user','Контактное лицо',esc(x.contact_name))}
+    ${x.phone?`<a class="row tap" href="${esc(telUrl(x.phone))}" style="color:inherit;text-decoration:none"><span class="ib">${ic('phone',18)}</span><div class="rt"><div class="r2">Телефон</div><div class="r1">${esc(x.phone)}</div></div><span class="chev">${ic('chevR',18)}</span></a>`:kv('phone','Телефон','')}
+    ${tg?`<div class="row tap" ${tapAttrs('open-url',`data-url="${esc(tg)}"`)}><span class="ib">${ic('send',18)}</span><div class="rt"><div class="r2">Telegram</div><div class="r1">@${esc(String(x.telegram).trim().replace(/^@/,'').replace(/^https?:\/\/t\.me\//i,''))}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:kv('send','Telegram','')}
+  </div>
+  ${x.notes?`<div class="h2">Заметки</div><div class="card prose" style="margin:0"><p>${esc(x.notes)}</p></div>`:''}
+</div>`;
+};
+const supActions=id=>isAdmin()?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="sup-del" data-id="${id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="sup-edit" data-id="${id}">${ic('edit',18)}Изменить</button>`:'';
+V.supEdit=()=>`
+<div class="view">
+  <div class="lt md">${S.form.id?'Изменить поставщика':'Новый поставщик'}</div>
+  ${field('Название','name','Например, «Кофейная компания»')}
+  ${area('Что поставляет','supplies','Зерно, молоко, сиропы, стаканы…')}
+  ${field('Контактное лицо','contact_name','Имя менеджера')}
+  ${field('Телефон','phone','+7 …','tel')}
+  ${field('Telegram','telegram','@username')}
+  ${area('Заметки','notes','Дни поставки, минимальный заказ, условия (необязательно)')}
+</div>`;
 
 /* learn */
 V.learn=()=>{
@@ -1344,7 +1488,7 @@ V.team=()=>{
   const seg=`<div class="seg"><button class="${S.teamSeg==='req'?'on':''}" data-a="team-seg" data-v="req">Заявки${req.length?' · '+req.length:''}</button><button class="${S.teamSeg==='people'?'on':''}" data-a="team-seg" data-v="people">Сотрудники</button><button class="${S.teamSeg==='loc'?'on':''}" data-a="team-seg" data-v="loc">Кофейни</button></div>`;
   let body='';
   if(S.teamSeg==='req'){
-    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div>${'registered_at' in m&&!m.registered_at?'<span class="badge">Без анкеты</span>':''}<div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[m.position,(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div>${'registered_at' in m&&!m.registered_at?'<span class="badge">Без анкеты</span>':''}<div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
       :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Когда они откроют приложение, заявка появится здесь.');
   }else if(S.teamSeg==='people'){
     const groups=[['admin','Администраторы'],['trainer','Тренеры'],['barista','Бариста'],['blocked','Доступ закрыт']];
@@ -1365,7 +1509,8 @@ V.person=()=>{
   <div class="h3">Роль</div>
   <div class="seg">${['barista','trainer','admin','blocked'].map(r=>`<button class="${f.role===r?'on':''}" data-a="f-set" data-f="role" data-v="${r}">${{barista:'Бариста',trainer:'Тренер',admin:'Админ',blocked:'Закрыт'}[r]}</button>`).join('')}</div>
   ${f.hasReal?field('Имя','real_first','Имя')+field('Фамилия','real_last','Фамилия'):''}
-  ${field('Должность','position','Например, старший бариста')}
+  <div class="h3">Должность</div>
+  <div class="chips">${POSITIONS.concat(f.position&&!POSITIONS.includes(f.position)?[f.position]:[]).map(x=>`<button class="chip ${f.position===x?'on':''}" data-a="f-set" data-f="position" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   ${field('Уровень','level','Например, 2 уровень')}
   ${field('Телефон','phone','+7 …','tel')}
   <div class="group">${dateRow('cal','Дата начала работы','hired_at')}</div>
@@ -1383,11 +1528,11 @@ const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style=
 
 /* ---------- render ---------- */
 const TABS=()=>{
-  const t=[['profile','user','Профиль'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
+  const t=[['profile','home','Главная'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['news','news','Новости'],['tests','exam',isTrainer()?'Тесты':'Аттестация']];
   if(S.preview)t.shift();
   return t;
 };
-const NO_TABS=['topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
+const NO_TABS=['card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
 function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
@@ -1426,6 +1571,7 @@ function renderActions(){
   const v=cur();
   const acts={
     gamePlay:gamePlayActions, gameResult:gameResultActions, gqEdit:()=>saveCancel('gq-save',S.form&&S.form.id?'gq-del':null,S.form&&S.form.id),
+    card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'),
     lesson:()=>lessonActions(v.p), topic:()=>topicActions(v.p), tquiz:tquizActions, tresult:tresultActions, newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
@@ -1639,12 +1785,12 @@ async function act(a,d){
     case 'retry': boot(); return;
     case 'reg-edit': return showRegister().catch(e=>toast(errMsg(e),true));
     case 'reg-save': {
-      const first=f.first.trim(), last=f.last.trim();
-      if(first.length<2||last.length<2){toast('Укажите имя и фамилию',true);return}
-      if(D.locations.length&&!f.location_id){toast('Выберите точку',true);return}
+      const first=f.first.trim(), last=f.last.trim(), miss=regMissing(f);
+      if(miss.length){f.tried=true; render(); toast({first:'Укажите имя',last:'Укажите фамилию',position:'Выберите должность',location_id:'Выберите точку'}[miss[0]],true); const el=document.querySelector('.field.miss,.group.miss'); el&&el.scrollIntoView({block:'center',behavior:'smooth'}); return}
       return run(async()=>{
-        await db.rpc('submit_registration',{p_first:first,p_last:last,p_location:f.location_id||null});
-        S.me={...S.me,real_first:first,real_last:last,location_id:f.location_id||null,registered_at:new Date().toISOString()};
+        try{await db.rpc('submit_registration',{p_first:first,p_last:last,p_location:f.location_id||null,p_position:f.position})}
+        catch(e){ if(!/submit_registration|function|schema/i.test(String(e&&e.message)))throw e; await db.rpc('submit_registration',{p_first:first,p_last:last,p_location:f.location_id||null}) }
+        S.me={...S.me,real_first:first,real_last:last,location_id:f.location_id||null,position:f.position,registered_at:new Date().toISOString()};
         S.form=null; S.gate={kind:'pending'};
       },'Заявка отправлена');
     }
@@ -1712,6 +1858,37 @@ async function act(a,d){
       return run(async()=>{for(const m of ms)await db.update('materials',{id:m.id},{required:on}); await loadAll()},on?'Тема стала обязательной':'Тема больше не обязательная');
     }
     case 'ncat': S.newsCat=d.v; break;
+    case 'home-seg': S.homeSeg=d.v; navFlag=true; break;
+    case 'card-cat': S.cardCat=d.v; break;
+    case 'card-new': openForm('cardEdit',{id:null,title:'',category:S.cardCat||'',vol:'',image_path:null,ingredients:[{name:'',q:['']}],steps:[''],notes:''}); break;
+    case 'card-edit': {const c=D.cards.find(x=>x.id===d.id); if(!c)return; openForm('cardEdit',{id:c.id,title:c.title,category:c.category||'',vol:cardVols(c).join(', '),image_path:c.photo_path||null,origImage:c.photo_path||null,ingredients:(c.ingredients||[]).map(x=>({name:x.name||'',q:(x.q||[]).slice()})),steps:(c.steps||[]).slice(),notes:c.notes||''}); break}
+    case 'ing-add': f.ingredients.push({name:'',q:[]}); break;
+    case 'ing-rm': f.ingredients.splice(+d.v,1); break;
+    case 'step-add': f.steps.push(''); render(); {const t=[...document.querySelectorAll('textarea[data-f^="steps."]')].pop(); t&&t.focus()} return;
+    case 'step-rm': f.steps.splice(+d.v,1); break;
+    case 'card-save': {
+      if(!f.title.trim()){toast('Добавьте название напитка',true);return}
+      if(f.imgUploading){toast('Дождитесь загрузки фото',true);return}
+      const v=formVols(f), cols=Math.max(1,v.length);
+      const row={title:f.title.trim(),category:f.category.trim()||null,volumes:v,ingredients:f.ingredients.filter(x=>x.name.trim()).map(x=>({name:x.name.trim(),q:x.q.slice(0,cols).map(y=>(y||'').trim())})),steps:f.steps.map(x=>x.trim()).filter(Boolean),notes:f.notes.trim()||null,photo_path:f.image_path||null,updated_at:new Date().toISOString()};
+      const old=f.id&&D.cards.find(x=>x.id===f.id);
+      return run(async()=>{
+        try{ if(f.id)await db.update('tech_cards',{id:f.id},row); else await db.insert('tech_cards',{...row,created_by:myId()}) }catch(e){throw needSql(e)}
+        if(old&&old.photo_path&&old.photo_path!==row.photo_path)await db.removeFiles([old.photo_path]).catch(()=>{});
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
+      },f.id?'Тех карта сохранена':'Тех карта добавлена');
+    }
+    case 'card-del': confirmSheet('Удалить тех карту?','Тех карта пропадёт у всех сотрудников.','card-del-yes',d.id); return;
+    case 'card-del-yes': {sheet(''); const c=D.cards.find(x=>x.id===d.id); return run(async()=>{await db.remove('tech_cards',{id:d.id}); if(c&&c.photo_path)await db.removeFiles([c.photo_path]).catch(()=>{}); await loadAll(); S.stack=[]; navFlag=true},'Тех карта удалена')}
+    case 'sup-new': openForm('supEdit',{id:null,name:'',supplies:'',contact_name:'',phone:'',telegram:'',notes:''}); break;
+    case 'sup-edit': {const x=D.sups.find(y=>y.id===d.id); if(!x)return; openForm('supEdit',{id:x.id,name:x.name,supplies:x.supplies||'',contact_name:x.contact_name||'',phone:x.phone||'',telegram:x.telegram||'',notes:x.notes||''}); break}
+    case 'sup-save': {
+      if(!f.name.trim()){toast('Введите название поставщика',true);return}
+      const row={name:f.name.trim(),supplies:f.supplies.trim()||null,contact_name:f.contact_name.trim()||null,phone:f.phone.trim()||null,telegram:f.telegram.trim()||null,notes:f.notes.trim()||null};
+      return run(async()=>{ try{ if(f.id)await db.update('suppliers',{id:f.id},row); else await db.insert('suppliers',row) }catch(e){throw needSql(e)} await loadAll(); S.form=null; S.stack.pop(); navFlag=true },f.id?'Поставщик сохранён':'Поставщик добавлен');
+    }
+    case 'sup-del': confirmSheet('Удалить поставщика?','Контакт пропадёт у всех сотрудников.','sup-del-yes',d.id); return;
+    case 'sup-del-yes': sheet(''); return run(async()=>{await db.remove('suppliers',{id:d.id}); await loadAll(); S.stack=[]; navFlag=true},'Поставщик удалён');
     case 'open-url': openUrl(d.url); return;
     case 'open-file': try{await openFile(d.path)}catch(e){toast('Не удалось открыть файл',true)} return;
     case 'sheetclose': sheet(''); return;
@@ -1914,7 +2091,7 @@ async function act(a,d){
 /* закрыть форму и удалить загруженные, но не сохранённые файлы */
 function dropForm(){
   const f=S.form; if(!f)return;
-  if(['matEdit','newsEdit'].includes(cur().name)){
+  if(['matEdit','newsEdit','cardEdit'].includes(cur().name)){
     const orphan=(f.newFiles||[]).concat(f.newImage?[f.newImage]:[]).filter(p=>p&&p!==f.origImage);
     if(orphan.length)db.removeFiles(orphan).catch(()=>{});
   }
@@ -1928,11 +2105,11 @@ function back(){
   if(cur().name==='tquiz'||cur().name==='tresult'){const tp=(S.tq&&S.tq.test.topic_id)||(S.tqLast&&S.tqLast.test.topic_id); S.tq=null; if(tp){toTopic(tp);render();return}}
   const leaving=cur();
   const top=S.stack.pop();
-  if(top&&['matEdit','newsEdit'].includes(top.name)&&S.form){
+  if(top&&['matEdit','newsEdit','cardEdit'].includes(top.name)&&S.form){
     const orphan=(S.form.newFiles||[]).concat(S.form.newImage?[S.form.newImage]:[]).filter(p=>p&&p!==S.form.origImage);
     if(orphan.length)db.removeFiles(orphan).catch(()=>{});
   }
-  if(top&&top.name!=='lesson'&&top.name!=='newsItem'&&top.name!=='testResults'&&top.name!=='topic')S.form=null;
+  if(top&&!['lesson','newsItem','testResults','topic','card','sup'].includes(top.name))S.form=null;
   navFlag=true;
   if(leaving.name==='topic'&&cur().name==='learn')afterRender=()=>popIn(`.tc[data-id="${leaving.p}"]`);
   else if(leaving.name==='lesson'&&cur().name==='topic')afterRender=()=>slideIn(-1);
@@ -1950,6 +2127,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{const p=e.target.dataset&&e.target.dataset.f; if(p&&S.form)setPath(S.form,p,e.target.value)});
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.rr&&S.form){render();return}
   const p=e.target.dataset&&e.target.dataset.f;
   if(p&&S.form&&e.target.type==='date'){setPath(S.form,p,e.target.value);render()}
 });
