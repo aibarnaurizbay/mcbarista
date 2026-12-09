@@ -202,6 +202,7 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .steps div::before{content:counter(st);width:26px;height:26px;border-radius:9px;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .ingrow{background:var(--surface);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .ingrow .top{display:flex;gap:8px;align-items:center}
+.eqsel{flex:1;min-width:0;border:0;background:var(--bg);border-radius:12px;padding:9px 8px;font:inherit;font-size:14px;font-weight:600;text-overflow:ellipsis;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
 .ingrow input{flex:1;min-width:0;border:0;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;outline:none}
 .ingrow .qs{display:flex;gap:8px}
 .ingrow .qs label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink-2);font-weight:600}
@@ -238,9 +239,10 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .tvchips .chip{flex:none}
 .tvchips .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 /* тех карты: разделы листаются свайпом */
-.cpager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -16px;scrollbar-width:none;align-items:flex-start;transition:height .25s ease;overscroll-behavior-x:contain}
-.cpager::-webkit-scrollbar{display:none}
-.cpage{flex:0 0 100%;box-sizing:border-box;padding:0 16px 2px;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cpager{overflow:hidden;margin:0 -16px;touch-action:pan-y;transition:height .3s cubic-bezier(.2,.8,.2,1)}
+.ctrack{display:flex;align-items:flex-start;will-change:transform}
+.ctrack.anim{transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.cpage{flex:0 0 100%;box-sizing:border-box;padding:0 16px 2px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .cpage>.h2:first-child{margin-top:2px}
 .sec{background:var(--surface);border-radius:22px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left}
@@ -506,11 +508,13 @@ const I={
   chevD:'<path d="m6 9 6 6 6-6"/>',
   arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
-  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
   drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   fridge:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/>',
   grinder:'<path d="M7 3h10l-2 6H9zM8 9h8v6H8zM6 21h12l-2-6H8z"/>',
+  juicer:'<circle cx="12" cy="13" r="7"/><path d="M12 6v14M5 13h14"/>',
+  blender:'<path d="M7 3h10l-1.5 11h-7zM8.5 14h7l1 7h-9z"/>',
+  kettle:'<rect x="6" y="6" width="12" height="15" rx="3"/><path d="M9 3h6v3H9zM10 13h4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   play:'<path d="M8 5.5v13l11-6.5z"/>',
   text:'<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>',
@@ -1056,7 +1060,7 @@ function vCards(){
   <div id="csearch" hidden></div>
   <div id="cbrowse">
   ${pages.length>1?`<div class="tvchips" role="tablist">${pages.map(([k],i)=>`<button class="chip" role="tab" data-p="${i}" data-v="${esc(k)}">${esc(k||'Все')}</button>`).join('')}</div>`:''}
-  <div class="cpager">${pages.map(([,h])=>`<div class="cpage">${h}</div>`).join('')}</div>
+  <div class="cpager"><div class="ctrack">${pages.map(([,h])=>`<div class="cpage">${h}</div>`).join('')}</div></div>
   </div>
 </div>`;
 }
@@ -1640,16 +1644,17 @@ V.person=()=>{
 </div>`;
 };
 /* кофейня: информация, оборудование, сотрудники (видит администратор) */
-const EQ_TYPES=[['Кофемашина','coffee'],['Кофемолка','grinder'],['Холодильник','fridge'],['Фильтр для воды','drop'],['Другое','box']];
-const eqIcon=t=>(EQ_TYPES.find(x=>x[0]===t)||EQ_TYPES[4])[1];
-const locEq=l=>(Array.isArray(l&&l.equipment)?l.equipment:[]).filter(x=>x&&(x.model||'').trim());
+const EQ_TYPES=[['Кофемашина','coffee'],['Кофемолка для эспрессо','grinder'],['Кофемолка для других зёрен','grinder'],['Соковыжималка','juicer'],['Блендер','blender'],['Термопот','kettle'],['Фильтр для воды','drop'],['Холодильник','fridge'],['Другое','box']];
+const eqIcon=t=>t==='Кофемолка'?'grinder':(EQ_TYPES.find(x=>x[0]===t)||EQ_TYPES[EQ_TYPES.length-1])[1];
+const eqRank=t=>{const i=EQ_TYPES.findIndex(x=>x[0]===t);return i<0?(t==='Кофемолка'?1:99):i};
+const locEq=l=>(Array.isArray(l&&l.equipment)?l.equipment:[]).filter(x=>x&&(x.model||'').trim()).map((x,i)=>[x,i]).sort((a,b)=>eqRank(a[0].type)-eqRank(b[0].type)||a[1]-b[1]).map(a=>a[0]);
 V.loc=(id)=>{
   const l=D.locations.find(x=>x.id===id); if(!l)return `<div class="view">${empty('store','Кофейня не найдена','Возможно, её удалили.')}</div>`;
   const staff=staffMembers().filter(m=>m.location_id===l.id).sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
   const eq=locEq(l), ids=new Set(staff.map(m=>m.tg_id));
   const best=Object.values(D.attempts.filter(a=>ids.has(a.member_id)).reduce((o,a)=>{const k=a.member_id+'_'+a.test_id;if(!o[k]||a.score_pct>o[k].score_pct)o[k]=a;return o},{}));
   const avg=best.length?Math.round(best.reduce((s,a)=>s+a.score_pct,0)/best.length)+'%':'—';
-  const info=[['clock','Часы работы',l.hours],['phone','Телефон точки',l.phone],['wifi','Wi-Fi',l.wifi]].filter(x=>(x[2]||'').trim());
+  const info=[['clock','Часы работы',l.hours],['phone','Телефон точки',l.phone]].filter(x=>(x[2]||'').trim());
   return `
 <div class="view">
   <div class="lt">${esc(l.name)}</div>
@@ -1669,9 +1674,8 @@ V.locEdit=()=>{const f=S.form; return `
   ${field('Адрес','address','Улица, дом')}
   ${field('Часы работы','hours','Например, ежедневно 8:00–22:00')}
   ${field('Телефон точки','phone','+7 …','tel')}
-  ${field('Wi-Fi','wifi','Название сети')}
   <div class="h2">Оборудование <span class="cap num">${f.equipment.length}</span></div>
-  ${f.equipment.map((x,i)=>`<div class="ingrow"><div class="top"><div class="chips" style="flex:1;margin:0;padding:0;flex-wrap:wrap">${EQ_TYPES.map(([t])=>`<button class="chip ${x.type===t?'on':''}" data-a="f-set" data-f="equipment.${i}.type" data-v="${t}">${t}</button>`).join('')}</div><button class="x" data-a="eq-rm" data-v="${i}" aria-label="Удалить оборудование">${ic('x',15)}</button></div><input data-f="equipment.${i}.model" value="${esc(x.model)}" placeholder="Модель, например «La Marzocco Linea PB»"><input data-f="equipment.${i}.note" value="${esc(x.note)}" placeholder="Заметка: обслуживание, серийный номер (необязательно)"></div>`).join('')}
+  ${f.equipment.map((x,i)=>`<div class="ingrow"><div class="top"><select class="eqsel" data-f="equipment.${i}.type" data-rr="1" aria-label="Вид оборудования">${EQ_TYPES.map(([t])=>t).concat(EQ_TYPES.some(e=>e[0]===x.type)?[]:[x.type]).map(t=>`<option ${x.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select><button class="x" data-a="eq-rm" data-v="${i}" aria-label="Удалить оборудование">${ic('x',15)}</button></div><input data-f="equipment.${i}.model" value="${esc(x.model)}" placeholder="Модель, например «La Marzocco Linea PB»"><input data-f="equipment.${i}.note" value="${esc(x.note)}" placeholder="Заметка: обслуживание, серийный номер (необязательно)"></div>`).join('')}
   <button class="btn btn-s full" data-a="eq-add">${ic('plus',18)}Оборудование</button>
 </div>`};
 const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="${del}" ${delId!=null?`data-id="${delId}"`:''} aria-label="Удалить">${ic('trash',20)}</button>`:''}<button class="btn btn-p" data-a="${save}" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Сохранить'}</button>`;
@@ -1733,22 +1737,38 @@ function bindAfter(name){
   if(name==='cards'){const q=document.getElementById('cq'); if(q){q.addEventListener('input',()=>{S.cardQ=q.value;filterCards()});filterCards()} bindCardPager()}
   if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
 }
-/* свайп между разделами тех карт: страница = раздел, чипы наверху показывают текущий */
+/* свайп между разделами тех карт: свой жест (страница = раздел), чипы наверху показывают текущий.
+   Не используем scroll-snap: в Telegram на iPhone он останавливается между страницами. */
 function bindCardPager(){
   const tk=document.querySelector('.cpager'); if(!tk)return;
-  const pages=[...tk.children], chips=[...document.querySelectorAll('.tvchips .chip')], row=document.querySelector('.tvchips'), sc=document.getElementById('scroll');
-  let at=-1, t;
-  const sync=()=>{const w=tk.clientWidth; if(!w)return; const x=tk.scrollLeft/w, a=Math.floor(x), b=Math.ceil(x);
-    tk.style.height=Math.max(pages[a]?pages[a].offsetHeight:0,pages[b]?pages[b].offsetHeight:0)+'px';
-    const i=Math.max(0,Math.min(pages.length-1,Math.round(x)));
-    if(i!==at){const first=at<0; at=i; chips.forEach((c,j)=>{c.classList.toggle('on',j===i);c.setAttribute('aria-selected',j===i)});
-      const c=chips[i]; if(c&&row)row.scrollTo({left:c.offsetLeft-row.clientWidth/2+c.offsetWidth/2,behavior:first?'auto':'smooth'});
-      S.cardPage=i; S.cardCat=c?c.dataset.v:''; if(!first)tgTry(()=>TG.HapticFeedback.selectionChanged())}};
-  tk.addEventListener('scroll',()=>{sync(); clearTimeout(t); t=setTimeout(()=>{sync();
-    if(row&&sc){const top=row.getBoundingClientRect().top-sc.getBoundingClientRect().top; if(top<0)sc.scrollTo({top:sc.scrollTop+top-8,behavior:'smooth'})}},140)},{passive:true});
-  chips.forEach((c,i)=>c.onclick=()=>tk.scrollTo({left:i*tk.clientWidth,behavior:'smooth'}));
-  let lw=tk.clientWidth; new ResizeObserver(()=>{if(tk.clientWidth===lw)return; lw=tk.clientWidth; tk.scrollLeft=Math.min(S.cardPage||0,pages.length-1)*lw; sync()}).observe(tk);
-  tk.scrollLeft=Math.min(S.cardPage||0,pages.length-1)*tk.clientWidth; sync();
+  const tr=tk.firstElementChild, pages=[...tr.children], last=pages.length-1;
+  const chips=[...document.querySelectorAll('.tvchips .chip')], row=document.querySelector('.tvchips'), sc=document.getElementById('scroll');
+  let at=Math.min(S.cardPage||0,last), sx=0, sy=0, t0=0, dx=0, drag=null, eatClick=false;
+  const W=()=>tk.clientWidth;
+  const setX=(x,anim)=>{tr.classList.toggle('anim',!!anim); tr.style.transform=`translate3d(${x}px,0,0)`};
+  const fitH=(...ix)=>{tk.style.height=Math.max(...ix.map(k=>pages[k]?pages[k].offsetHeight:0))+'px'};
+  const mark=(smooth)=>{chips.forEach((c,j)=>{c.classList.toggle('on',j===at);c.setAttribute('aria-selected',j===at)});
+    const c=chips[at]; if(c&&row)row.scrollTo({left:c.offsetLeft-row.clientWidth/2+c.offsetWidth/2,behavior:smooth?'smooth':'auto'});
+    S.cardPage=at; S.cardCat=c?c.dataset.v:''};
+  const go=n=>{n=Math.max(0,Math.min(last,n)); const moved=n!==at; at=n; setX(-at*W(),true); fitH(at); mark(true);
+    if(moved){tgTry(()=>TG.HapticFeedback.selectionChanged());
+      if(row&&sc){const top=row.getBoundingClientRect().top-sc.getBoundingClientRect().top; if(top<0)sc.scrollTo({top:sc.scrollTop+top-8,behavior:'smooth'})}}};
+  tk.addEventListener('pointerdown',e=>{if(e.button>0||pages.length<2)return; sx=e.clientX; sy=e.clientY; t0=performance.now(); dx=0; drag=null});
+  tk.addEventListener('pointermove',e=>{
+    if(drag===false||t0===0)return;
+    const mx=e.clientX-sx, my=e.clientY-sy;
+    if(drag===null){ if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)*1.2){drag=true; try{tk.setPointerCapture(e.pointerId)}catch(_){}} else if(Math.abs(my)>8){drag=false; return} else return }
+    dx=mx; const edge=(at===0&&dx>0)||(at===last&&dx<0);
+    setX(-at*W()+(edge?dx/3:dx),false); fitH(at,at-Math.sign(dx)); e.preventDefault()});
+  const end=e=>{ if(drag){ const v=dx/Math.max(1,performance.now()-t0), far=Math.abs(dx)>W()*.2||Math.abs(v)>.45;
+      go(far&&dx?at-Math.sign(dx):at); if(e.type==='pointerup'){eatClick=true; setTimeout(()=>eatClick=false,400)} } drag=null; t0=0 };
+  tk.addEventListener('pointerup',end); tk.addEventListener('pointercancel',end);
+  tk.addEventListener('click',e=>{if(eatClick){eatClick=false; e.stopPropagation(); e.preventDefault()}},true);
+  tk.addEventListener('dragstart',e=>e.preventDefault());
+  chips.forEach((c,k)=>c.onclick=()=>go(k));
+  let lw=W(); new ResizeObserver(()=>{ if(drag)return; if(W()!==lw){lw=W(); setX(-at*lw,false)} fitH(at) }).observe(tk);
+  const ro=new ResizeObserver(()=>{if(!drag)fitH(at)}); pages.forEach(p=>ro.observe(p));
+  setX(-at*W(),false); fitH(at); mark(false);
 }
 function filterList(){
   const q=S.q.trim().toLowerCase(), w=document.getElementById('mwrap'); if(!w)return;
@@ -2257,19 +2277,19 @@ async function act(a,d){
       if(f.wasPending&&!f.blocked)row.approved_at=new Date().toISOString();
       return run(async()=>{await db.update('members',{tg_id:f.tg_id},row); if(row.approved_at)notify('approved',f.tg_id); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
     }
-    case 'loc-new': openForm('locEdit',{id:null,name:'',address:'',hours:'',phone:'',wifi:'',equipment:[],hasInfo:D.locations.some(l=>'equipment' in l)}); break;
-    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); if(!l)return; openForm('locEdit',{id:l.id,name:l.name,address:l.address||'',hours:l.hours||'',phone:l.phone||'',wifi:l.wifi||'',equipment:(Array.isArray(l.equipment)?l.equipment:[]).map(e=>({type:e.type||'Другое',model:e.model||'',note:e.note||''})),hasInfo:'equipment' in l}); break}
+    case 'loc-new': openForm('locEdit',{id:null,name:'',address:'',hours:'',phone:'',equipment:[],hasInfo:D.locations.some(l=>'equipment' in l)}); break;
+    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); if(!l)return; openForm('locEdit',{id:l.id,name:l.name,address:l.address||'',hours:l.hours||'',phone:l.phone||'',equipment:(Array.isArray(l.equipment)?l.equipment:[]).map(e=>({type:e.type||'Другое',model:e.model||'',note:e.note||''})),hasInfo:'equipment' in l}); break}
     case 'eq-add': f.equipment.push({type:'Кофемашина',model:'',note:''}); render(); {const t=[...document.querySelectorAll('input[data-f$=".model"]')].pop(); t&&t.focus()} return;
     case 'eq-rm': f.equipment.splice(+d.v,1); break;
     case 'loc-save': {
       if(!f.name.trim()){toast('Введите название',true);return}
       const row={name:f.name.trim(),address:f.address.trim()||null};
-      const more={hours:f.hours.trim()||null,phone:f.phone.trim()||null,wifi:f.wifi.trim()||null,equipment:f.equipment.map(e=>({type:e.type,model:e.model.trim(),note:e.note.trim()})).filter(e=>e.model)};
-      const extra=f.hasInfo||more.hours||more.phone||more.wifi||more.equipment.length;
+      const more={hours:f.hours.trim()||null,phone:f.phone.trim()||null,equipment:f.equipment.map(e=>({type:e.type,model:e.model.trim(),note:e.note.trim()})).filter(e=>e.model)};
+      const extra=f.hasInfo||more.hours||more.phone||more.equipment.length;
       return run(async()=>{
         const save=r=>f.id?db.update('locations',{id:f.id},r):db.insert('locations',r);
         try{await save(extra?{...row,...more}:row)}
-        catch(e){ if(!/hours|equipment|wifi|phone|column/.test(String(e&&e.message)))throw e; throw new Error('Чтобы сохранять оборудование, администратору нужно обновить базу (supabase/roles.sql)') }
+        catch(e){ if(!/hours|equipment|phone|column/.test(String(e&&e.message)))throw e; throw new Error('Чтобы сохранять оборудование, администратору нужно обновить базу (supabase/roles.sql)') }
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true },'Кофейня сохранена');
     }
     case 'loc-del': confirmSheet('Удалить кофейню?','У сотрудников этой кофейни поле «Кофейня» станет пустым.','loc-del-yes',f.id); return;
