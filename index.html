@@ -416,6 +416,20 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .zoom{position:absolute;inset:0;z-index:70;background:rgba(22,32,46,.94);overflow:auto;display:flex;padding:calc(var(--top) + 8px) 0 8px;cursor:zoom-in}
 .zoom img{margin:auto;max-width:100%;max-height:100%;display:block}
 .zoom.in{cursor:zoom-out}
+/* видео в тех карте: кнопка на фото, плеер на месте фото или вертикальный (Shorts) поверх экрана */
+.media.vid{cursor:pointer}
+.media .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(17,26,43,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.45);transition:transform .2s;pointer-events:none}
+.media.vid:active .vplay{transform:translate(-50%,-50%) scale(.94)}
+.media .vtag{position:absolute;left:12px;bottom:12px;color:#fff;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;background:rgba(17,26,43,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px;padding:5px 9px;pointer-events:none}
+.media.vnone{background:#1b2230}
+.media.playing{background:#000;aspect-ratio:16/9!important}
+.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.media .vx,.vplayer .vx{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(17,26,43,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.vplayer{position:absolute;inset:0;z-index:72;background:rgba(10,14,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(var(--top) + 52px) 16px calc(var(--bottom) + 24px)}
+.vplayer[hidden]{display:none}
+.vplayer iframe{width:min(100%,calc((100vh - var(--top) - var(--bottom) - 120px)*9/16));aspect-ratio:9/16;border:0;border-radius:22px;background:#000}
+.vplayer .vt{color:#fff;font-weight:600;font-size:16px;text-align:center}
+.vplayer .vx{top:calc(var(--top) + 10px);right:14px}
 .zoom.in img{max-width:none;max-height:none;width:220%}
 .zoom-x{position:fixed;right:14px;top:calc(var(--top) + 14px);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;z-index:71}
 .backbtn{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 8px;border-radius:19px;background:var(--surface);color:var(--blue-ink);font-size:14.5px;font-weight:500;margin-bottom:12px}
@@ -480,6 +494,7 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
     <div class="pvbar glass" id="pvbar" hidden></div>
     <div class="toast glass" id="toast" role="status"></div>
     <div class="zoom" id="zoom" hidden></div>
+    <div class="vplayer" id="vplayer" hidden></div>
     <div class="sheet-wrap" id="sheet" hidden></div>
   </div>
 </div>
@@ -559,6 +574,22 @@ function haptic(kind,arg){
   if(!IN_TG)return;
   tgTry(()=>{const h=TG.HapticFeedback; if(kind==='sel')h.selectionChanged(); else if(kind==='imp')h.impactOccurred(arg||'light'); else h.notificationOccurred(arg)});
 }
+/* ссылка на видео → встроенный плеер: YouTube (в т.ч. Shorts) и Google Диск играют в приложении, остальное открывается по ссылке */
+function videoInfo(u){u=String(u||'').trim(); if(!u)return null; let m;
+  if(m=u.match(/youtube\.com\/shorts\/([\w-]{11})/))return {kind:'yt',id:m[1],vertical:true,src:`https://www.youtube.com/embed/${m[1]}?autoplay=1&playsinline=1&rel=0`};
+  if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/)|youtu\.be\/)([\w-]{11})/))return {kind:'yt',id:m[1],vertical:false,src:`https://www.youtube.com/embed/${m[1]}?autoplay=1&playsinline=1&rel=0`};
+  if(m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/))return {kind:'drive',vertical:false,src:`https://drive.google.com/file/d/${m[1]}/preview`};
+  return /^https?:\/\//i.test(u)?{kind:/t\.me\//i.test(u)?'tg':'link',src:null}:null}
+const VIDEO_SRC={yt:'YouTube',drive:'Google Диск',tg:'Telegram',link:'Ссылка'};
+function playCardVideo(c,mediaEl){
+  const v=videoInfo(c&&c.video_url); if(!v)return;
+  if(!v.src){openUrl(c.video_url);return}
+  const x=`<button class="vx" data-a="video-close" aria-label="Закрыть видео">${ic('x',16)}</button>`, fr=`<iframe src="${v.src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Видео: ${esc(c.title)}"></iframe>`;
+  if(v.vertical||!mediaEl){const p=document.getElementById('vplayer'); p.innerHTML=fr+`<div class="vt">${esc(c.title)}</div>`+x; p.hidden=false; return}
+  mediaEl.classList.add('playing'); mediaEl.classList.remove('vid'); mediaEl.removeAttribute('data-a'); mediaEl.innerHTML=fr+x;
+}
+const videoOn=()=>!document.getElementById('vplayer').hidden||!!document.querySelector('.media.playing');
+function closeVideo(){const p=document.getElementById('vplayer'); if(!p.hidden){p.hidden=true; p.innerHTML=''; return true} const m=document.querySelector('.media.playing'); if(m){render(); return true} return false}
 function openUrl(url){
   if(!url)return;
   if(IN_TG){ if(/^https?:\/\/t\.me\//i.test(url))tgTry(()=>TG.openTelegramLink(url)); else tgTry(()=>TG.openLink(url)); }
@@ -865,7 +896,7 @@ async function refreshAfterCache(){
     if(!STAFF.includes(m.role)){clearCache();return boot()}
     await loadAll(); loadedAt=Date.now();
     if(!STAFF.includes(S.me.role)){clearCache();return boot()}
-    if(!S.gate&&!S.form&&!S.quiz&&!S.busy)render();
+    if(!S.gate&&!S.form&&!S.quiz&&!S.busy&&!videoOn())render();
   }catch(e){console.error(e);toast('Нет связи с сервером. Показаны сохранённые данные',true)}
 }
 /* анкета нового сотрудника */
@@ -1069,7 +1100,9 @@ V.card=(id)=>{
   const v=cardVols(c), cols=Math.max(1,v.length), ings=(c.ingredients||[]).filter(x=>x&&x.name), steps=(c.steps||[]).filter(Boolean);
   return `
 <div class="view">
-  ${c.photo_path?`<div class="media" style="aspect-ratio:4/3"><img data-img="${esc(c.photo_path)}" alt="" data-a="zoom" data-path="${esc(c.photo_path)}" style="cursor:zoom-in"></div>`:''}
+  ${(()=>{const v=videoInfo(c.video_url), tag=`<span class="vplay">${ic('play',28,1.8)}</span><span class="vtag">${ic('play',13)}Видео приготовления</span>`;
+    if(v)return `<div class="media vid ${c.photo_path?'':'vnone'}" style="aspect-ratio:${c.photo_path?'4/3':'16/9'}" data-a="card-video" data-id="${c.id}" role="button" tabindex="0" aria-label="Смотреть видео приготовления">${c.photo_path?`<img data-img="${esc(c.photo_path)}" alt="">`:''}${tag}</div>`;
+    return c.photo_path?`<div class="media" style="aspect-ratio:4/3"><img data-img="${esc(c.photo_path)}" alt="" data-a="zoom" data-path="${esc(c.photo_path)}" style="cursor:zoom-in"></div>`:''})()}
   <div class="l-ttl">${esc(c.title)}</div>
   <div class="meta">${c.category?`<span class="badge blue">${ic('cup',13)}${esc(c.category)}</span>`:''}${v.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}</div>
   ${ings.length?`<div class="h2">Ингредиенты</div><div class="group"><table class="ingt">${v.length?`<tr><th>Ингредиент</th>${v.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`:''}${ings.map((x,i)=>`<tr><td ${!v.length&&i===0?'style="border-top:0"':''}>${esc(x.name)}</td>${Array.from({length:cols},(_,j)=>`<td ${!v.length&&i===0?'style="border-top:0"':''}>${esc((x.q||[])[j]||'—')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
@@ -1095,6 +1128,9 @@ V.cardEdit=()=>{
   ${f.image_path?`<div class="media" style="aspect-ratio:4/3"><img data-img="${esc(f.image_path)}" alt=""><button class="x glass" style="position:absolute;right:12px;top:12px;color:var(--ink)" data-a="img-rm" aria-label="Убрать фото">${ic('x',16)}</button></div>`
     :f.imgUploading?`<div class="drop"><div class="spin"></div><span>Загрузка…</span></div>`
     :`<label class="drop" for="img-in">${ic('image',26)}<b>Выбрать фото</b><span>Необязательно</span></label>`}
+  <div class="h3">Видео</div>
+  <label class="field"><span class="fl">Ссылка на видео</span><input type="url" data-f="video_url" data-rr="1" value="${esc(f.video_url||'')}" placeholder="https://youtube.com/shorts/…" autocomplete="off"></label>
+  <div class="cap" style="margin:-4px 4px 0">${(()=>{const v=videoInfo(f.video_url); if(!(f.video_url||'').trim())return 'YouTube с доступом «По ссылке», Shorts тоже подойдут. Необязательно.'; if(!v)return 'Ссылка должна начинаться с https://'; return VIDEO_SRC[v.kind]+(v.src?(v.vertical?': вертикальное видео откроется на весь экран по нажатию на фото.':': видео включится по нажатию на фото.'):': откроется по нажатию на фото.')})()}</div>
   <div class="h2">Ингредиенты <span class="cap num">${f.ingredients.length}</span></div>
   ${f.ingredients.map((x,i)=>`<div class="ingrow"><div class="top"><input data-f="ingredients.${i}.name" value="${esc(x.name)}" placeholder="Ингредиент, например «Эспрессо»"><button class="x" data-a="ing-rm" data-v="${i}" aria-label="Удалить ингредиент">${ic('x',15)}</button></div><div class="qs">${Array.from({length:cols},(_,j)=>`<label>${esc(v[j]||'Количество')}<input data-f="ingredients.${i}.q.${j}" value="${esc(x.q[j]||'')}" placeholder="18 г"></label>`).join('')}</div></div>`).join('')}
   <button class="btn btn-s full" data-a="ing-add">${ic('plus',18)}Ингредиент</button>
@@ -1378,7 +1414,7 @@ async function loadBoard(){
   try{const l=await db.rpc('game_leaderboard',{p_kind:r.kind,p_period:r.kind==='streak'?'all':r.period}); if(r.kind==='right'&&r.period==='month')D.board=l||[]; if(S.gr===r){r.list=l||[];render()}}
   catch(e){if(S.gr===r){r.list=[];toast(errMsg(e),true);render()}}
 }
-function refreshBoard(){db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).then(l=>{D.board=l||[];if(!S.gate&&!S.form)render()}).catch(()=>{})}
+function refreshBoard(){db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).then(l=>{D.board=l||[];if(!S.gate&&!S.form&&!videoOn())render()}).catch(()=>{})}
 /* при открытии вкладки «Игра» подтянуть свежие рейтинг и состояние дня */
 function refreshGame(){
   Promise.all([db.rpc('game_state',{}).catch(()=>null),db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).catch(()=>null)]).then(([g,l])=>{
@@ -1687,6 +1723,7 @@ const TABS=()=>{
 };
 const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit'];
 function render(){
+  {const vp=document.getElementById('vplayer'); if(vp&&!vp.hidden){vp.hidden=true; vp.innerHTML=''}}
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
   document.getElementById('device').classList.toggle('pv',!pb.hidden);
@@ -2052,8 +2089,8 @@ async function act(a,d){
     case 'home-go': S.stack.push({name:d.v}); navFlag=true; afterRender=()=>slideIn(1); break;
     case 'team-open': S.teamSeg=d.v; S.stack.push({name:'team'}); navFlag=true; afterRender=()=>slideIn(1); break;
     case 'card-cat': S.cardCat=d.v; break;
-    case 'card-new': openForm('cardEdit',{id:null,title:'',category:S.cardCat||'',vol:'',image_path:null,ingredients:[{name:'',q:['']}],steps:[''],notes:''}); break;
-    case 'card-edit': {const c=D.cards.find(x=>x.id===d.id); if(!c)return; openForm('cardEdit',{id:c.id,title:c.title,category:c.category||'',vol:cardVols(c).join(', '),image_path:c.photo_path||null,origImage:c.photo_path||null,ingredients:(c.ingredients||[]).map(x=>({name:x.name||'',q:(x.q||[]).slice()})),steps:(c.steps||[]).slice(),notes:c.notes||''}); break}
+    case 'card-new': openForm('cardEdit',{id:null,title:'',category:S.cardCat||'',vol:'',image_path:null,ingredients:[{name:'',q:['']}],steps:[''],notes:'',video_url:''}); break;
+    case 'card-edit': {const c=D.cards.find(x=>x.id===d.id); if(!c)return; openForm('cardEdit',{id:c.id,title:c.title,category:c.category||'',vol:cardVols(c).join(', '),image_path:c.photo_path||null,origImage:c.photo_path||null,ingredients:(c.ingredients||[]).map(x=>({name:x.name||'',q:(x.q||[]).slice()})),steps:(c.steps||[]).slice(),notes:c.notes||'',video_url:c.video_url||''}); break}
     case 'ing-add': f.ingredients.push({name:'',q:[]}); break;
     case 'ing-rm': f.ingredients.splice(+d.v,1); break;
     case 'step-add': f.steps.push(''); render(); {const t=[...document.querySelectorAll('textarea[data-f^="steps."]')].pop(); t&&t.focus()} return;
@@ -2061,11 +2098,14 @@ async function act(a,d){
     case 'card-save': {
       if(!f.title.trim()){toast('Добавьте название напитка',true);return}
       if(f.imgUploading){toast('Дождитесь загрузки фото',true);return}
+      const vurl=(f.video_url||'').trim(); if(vurl&&!videoInfo(vurl)){toast('Ссылка на видео должна начинаться с https://',true);return}
       const v=formVols(f), cols=Math.max(1,v.length);
       const row={title:f.title.trim(),category:f.category.trim()||null,volumes:v,ingredients:f.ingredients.filter(x=>x.name.trim()).map(x=>({name:x.name.trim(),q:x.q.slice(0,cols).map(y=>(y||'').trim())})),steps:f.steps.map(x=>x.trim()).filter(Boolean),notes:f.notes.trim()||null,photo_path:f.image_path||null,updated_at:new Date().toISOString()};
       const old=f.id&&D.cards.find(x=>x.id===f.id);
+      if(vurl||(old&&old.video_url))row.video_url=vurl||null; /* колонка появляется после supabase/videos.sql */
       return run(async()=>{
-        try{ if(f.id)await db.update('tech_cards',{id:f.id},row); else await db.insert('tech_cards',{...row,created_by:myId()}) }catch(e){throw needSql(e)}
+        try{ if(f.id)await db.update('tech_cards',{id:f.id},row); else await db.insert('tech_cards',{...row,created_by:myId()}) }
+        catch(e){ if(/video_url/.test(String(e&&(e.message||e.details))))throw new Error('Чтобы сохранять видео, администратору нужно обновить базу (supabase/videos.sql)'); throw needSql(e)}
         if(old&&old.photo_path&&old.photo_path!==row.photo_path)await db.removeFiles([old.photo_path]).catch(()=>{});
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
       },f.id?'Тех карта сохранена':'Тех карта добавлена');
@@ -2155,6 +2195,8 @@ async function act(a,d){
     case 'gq-del': confirmSheet('Удалить вопрос?','Вопрос пропадёт из игры. Уже засчитанные ответы и рейтинг не изменятся.','gq-del-yes',d.id); return;
     case 'gq-del-yes': sheet(''); return run(async()=>{await db.remove('game_questions',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Вопрос удалён');
     case 'zoom': zoom(d.path); return;
+    case 'card-video': {const c=(D.cards||[]).find(x=>x.id===d.id); playCardVideo(c,document.querySelector(`.media[data-a="card-video"][data-id="${d.id}"]`)); return}
+    case 'video-close': closeVideo(); return;
     case 'zoom-x': zoom(''); return;
     case 'blk-text': f.blocks.push({t:'text',v:''}); f.at=null; render(); {const t=[...document.querySelectorAll('textarea[data-blk]')].pop(); t&&t.focus()} return;
     case 'blk-mv': {const i=+d.v,j=i+ +d.q; if(!f.blocks[j])return; [f.blocks[i],f.blocks[j]]=[f.blocks[j],f.blocks[i]]; f.at=null; break}
@@ -2308,6 +2350,7 @@ function dropForm(){
   S.form=null;
 }
 function back(){
+  if(closeVideo())return;
   if(!document.getElementById('zoom').hidden){zoom('');return}
   if(!document.getElementById('sheet').hidden){sheet('');return}
   if(cur().name==='quiz'){act('quitask',{});return}
@@ -2356,7 +2399,7 @@ async function uploadImage(file){
 }
 
 /* ---------- браузер ---------- */
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(!document.getElementById('zoom').hidden)zoom(''); else if(!document.getElementById('sheet').hidden)sheet('')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(closeVideo())return; if(!document.getElementById('zoom').hidden)zoom(''); else if(!document.getElementById('sheet').hidden)sheet('')});
 const dropAt=e=>e.target.closest&&e.target.closest('label.drop');
 ['dragover','dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{
   if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();
@@ -2380,7 +2423,7 @@ if(!IN_TG){
   document.addEventListener('visibilitychange',async()=>{
     if(document.hidden||S.gate||S.form||S.quiz||S.busy||S.preview||Date.now()-loadedAt<60000)return;
     loadedAt=Date.now();
-    try{await loadAll(); if(!S.gate&&!S.form&&!S.quiz)render()}catch(e){}
+    try{await loadAll(); if(!S.gate&&!S.form&&!S.quiz&&!videoOn())render()}catch(e){}
   });
 }
 
