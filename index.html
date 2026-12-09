@@ -572,7 +572,7 @@ function supabaseDb(){
     },
     async loginClientId(){return (await call({action:'client_id'})).client_id},
     /* уведомление от бота: новая заявка (администраторам) или открытый доступ (сотруднику) */
-    async notify(event,member){const {session}=ok(await sb.auth.getSession()); if(!session)return; return call({action:'notify',event,member,token:session.access_token})},
+    async notify(event,member,reason){const {session}=ok(await sb.auth.getSession()); if(!session)return; return call({action:'notify',event,member,reason,token:session.access_token})},
     /* сохранённый вход в браузере */
     async webSession(){
       const {session}=ok(await sb.auth.getSession()); if(!session)return null;
@@ -612,6 +612,10 @@ if(db){const fu=db.fileUrl.bind(db), rf=db.removeFiles?db.removeFiles.bind(db):a
   db.removeFiles=async ps=>rf((ps||[]).filter(p=>p&&!/^site:/.test(p)));}
 
 /* ---------- constants ---------- */
+/* заявка считается поданной, только когда анкета заполнена (вход в приложение сам по себе заявкой не является) */
+const formDone=m=>!!m.registered_at||!('registered_at' in m);
+const pendingReq=()=>D.members.filter(m=>m.role==='pending'&&formDone(m));
+const pendingNoForm=()=>D.members.filter(m=>m.role==='pending'&&!formDone(m));
 const ROLE_L={barista:'Бариста',trainer:'Тренер',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
 const FMT_L={video:'Видео',text:'Текст',pdf:'PDF'}, FMT_I={video:'play',text:'text',pdf:'file'};
 const POSITIONS=['Бариста джуниор','Бариста','Менеджер','Управляющий'];
@@ -866,7 +870,7 @@ function regMissing(f){
 }
 const regMiss=k=>!!(S.form&&S.form.tried&&regMissing(S.form).includes(k));
 /* уведомления от бота не мешают основному действию: ошибка только в консоли */
-function notify(event,member){ if(db&&db.notify)db.notify(event,member).catch(e=>console.warn('notify',e&&e.message)) }
+function notify(event,member,reason){ if(db&&db.notify)db.notify(event,member,reason).catch(e=>console.warn('notify',e&&e.message)) }
 /* ---------- gate screens ---------- */
 function vGate(){
   const g=S.gate, m=S.me;
@@ -890,7 +894,8 @@ function vGate(){
   <button class="btn btn-p full" style="margin-top:6px" data-a="reg-save" ${S.busy?'disabled':''}>${S.busy?'Отправляем…':'Отправить заявку'}</button>
   ${outBtn()}</div>`,
     pending:()=>`<div class="gate">${avatar(m)}<h1>Заявка отправлена</h1><p>${esc(fullName(m))}, администратор скоро откроет вам доступ. После этого здесь появятся обучение, новости и тесты.</p><div class="idbox">${ic('badge',18)}Telegram ID: ${esc(m&&m.tg_id)}</div><button class="btn btn-s sm" style="margin-top:8px" data-a="retry">${ic('refresh',18)}Проверить доступ</button>${m&&m.registered_at?`<button class="link-btn" data-a="reg-edit">${ic('edit',16)}Изменить анкету</button>`:''}${outBtn()}</div>`,
-    blocked:()=>`<div class="gate"><span class="ib bad">${ic('lock',30)}</span><h1>Доступ закрыт</h1><p>Если это ошибка, обратитесь к администратору академии.</p>${outBtn()}</div>`,
+    blocked:()=>{const m=S.me||{}, rej=!m.approved_at;
+      return `<div class="gate"><span class="ib bad">${ic('lock',30)}</span><h1>${rej?'Заявка отклонена':'Доступ закрыт'}</h1>${m.reject_reason?`<div class="card" style="text-align:left;margin:4px 0 2px"><div class="cap" style="margin-bottom:4px">Причина</div>${esc(m.reject_reason)}</div>`:''}<p>Если это ошибка, обратитесь к администратору академии.</p>${outBtn()}</div>`},
     error:()=>`<div class="gate"><span class="ib bad">${ic('alert',30)}</span><h1>Не удалось войти</h1><p>${esc(g.msg||'')}</p><button class="btn btn-s sm" data-a="retry">${ic('refresh',18)}Попробовать снова</button></div>`
   };
   return (map[g.kind]||map.error)();
@@ -900,7 +905,7 @@ function vGate(){
 const V={};
 
 V.profile=()=>{
-  const m=S.me, loc=D.locations.find(l=>l.id===m.location_id), pend=D.members.filter(x=>x.role==='pending').length;
+  const m=S.me, loc=D.locations.find(l=>l.id===m.location_id), pend=pendingReq().length;
   const cnt=n=>n?`<span class="mcnt num">${n}</span>`:'';
   const row=(i,t,a,v,extra='')=>`<div class="mrow tap" ${tapAttrs(a,`data-v="${v}"`)}>${ic(i,26,1.6)}<div class="mt"><span>${t}</span>${extra}<span class="chev">${ic('chevR',18)}</span></div></div>`;
   return `
@@ -929,7 +934,6 @@ function vMe(){
   const best=bestAttempts(m.tg_id), bestList=Object.values(best);
   const passed=bestList.filter(a=>{const t=D.tests.find(x=>x.id===a.test_id);return a.score_pct>=(t?t.pass_pct:80)}).length;
   const avg=bestList.length?Math.round(bestList.reduce((s,a)=>s+a.score_pct,0)/bestList.length):0;
-  const pending=D.members.filter(x=>x.role==='pending').length;
   const stats=role()==='barista'
     ?`<div class="stat"><b>${myDone.length}</b><span>${plural(myDone.length,'урок пройден','урока пройдено','уроков пройдено')}</span></div><div class="stat"><b>${passed}</b><span>${plural(passed,'тест сдан','теста сдано','тестов сдано')}</span></div><div class="stat"><b>${bestList.length?avg+'%':'—'}</b><span>средний балл</span></div>`
     :`<div class="stat"><b>${D.materials.length}</b><span>материалов</span></div><div class="stat"><b>${D.tests.length}</b><span>тестов</span></div><div class="stat"><b>${staffMembers().length}</b><span>в команде</span></div>`;
@@ -1565,12 +1569,13 @@ const tresultActions=()=>{const r=S.tqLast; if(!r)return ''; const ok=r.score_pc
 
 /* team (admin) */
 V.team=()=>{
-  const req=D.members.filter(m=>m.role==='pending');
+  const req=pendingReq(), noForm=pendingNoForm();
   const seg=`<div class="seg"><button class="${S.teamSeg==='req'?'on':''}" data-a="team-seg" data-v="req">Заявки${req.length?' · '+req.length:''}</button><button class="${S.teamSeg==='people'?'on':''}" data-a="team-seg" data-v="people">Сотрудники</button><button class="${S.teamSeg==='loc'?'on':''}" data-a="team-seg" data-v="loc">Кофейни</button></div>`;
   let body='';
   if(S.teamSeg==='req'){
-    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[m.position,(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div>${'registered_at' in m&&!m.registered_at?'<span class="badge">Без анкеты</span>':''}<div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
-      :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Когда они откроют приложение, заявка появится здесь.');
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[m.position,(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+      :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Заявка появится здесь, когда сотрудник заполнит анкету.');
+    if(noForm.length)body+=`<div class="h2">Не заполнили анкету <span class="cap num">${noForm.length}</span></div><div class="cap" style="margin:-6px 4px 0">Открыли приложение, но анкету не отправили. Заявка появится выше, когда они заполнят все поля.</div><div class="group">${noForm.map(m=>`<div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(m.username?'@'+m.username:'ID '+m.tg_id)} · ${fmtDate(m.created_at)}</div></div><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div>`).join('')}</div>`;
   }else if(S.teamSeg==='people'){
     const groups=[['admin','Администраторы'],['trainer','Тренеры'],['barista','Бариста'],['blocked','Доступ закрыт']];
     const has=groups.some(([r])=>D.members.some(m=>m.role===r));
@@ -1631,7 +1636,7 @@ function render(){
   drawing=false;
   if(navFlag){sc.scrollTop=0;navFlag=false}
   tb.hidden=noNav; tb.classList.toggle('sub',NO_TABS.includes(v.name));
-  const tabs=TABS(), pend=D.members.filter(m=>m.role==='pending').length;
+  const tabs=TABS(), pend=pendingReq().length;
   if(!document.getElementById('tabs'))tb.innerHTML='<div class="pill still" id="pill"><i></i></div><div class="tabs" id="tabs"></div>';
   const tw=document.getElementById('tabs');
   tw.style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
@@ -1870,7 +1875,7 @@ async function act(a,d){
       if(miss.length){f.tried=true; render(); toast({first:'Укажите имя',last:'Укажите фамилию',position:'Выберите должность',location_id:'Выберите точку'}[miss[0]],true); const el=document.querySelector('.field.miss,.group.miss'); el&&el.scrollIntoView({block:'center',behavior:'smooth'}); return}
       return run(async()=>{
         try{await db.rpc('submit_registration',{p_first:first,p_last:last,p_location:f.location_id||null,p_position:f.position})}
-        catch(e){ if(!/submit_registration|function|schema/i.test(String(e&&e.message)))throw e; await db.rpc('submit_registration',{p_first:first,p_last:last,p_location:f.location_id||null}) }
+        catch(e){ if(/submit_registration|function|schema/i.test(String(e&&e.message)))throw new Error('Анкета временно не отправляется: администратору нужно обновить базу (supabase/reject.sql)'); throw e }
         S.me={...S.me,real_first:first,real_last:last,location_id:f.location_id||null,position:f.position,registered_at:new Date().toISOString()};
         notify('registered');
         S.form=null; S.gate={kind:'pending'};
@@ -2151,8 +2156,16 @@ async function act(a,d){
     /* team */
     case 'team-seg': S.teamSeg=d.v; break;
     case 'approve': return run(async()=>{await db.update('members',{tg_id:+d.id},{role:d.v,approved_at:new Date().toISOString()}); notify('approved',+d.id); await loadAll()},d.v==='trainer'?'Доступ открыт: тренер':'Доступ открыт: бариста');
-    case 'reject': confirmSheet('Отклонить заявку?','Человек не получит доступ. Позже его можно разблокировать в списке сотрудников.','reject-yes',d.id,'Отклонить'); return;
-    case 'reject-yes': sheet(''); return run(async()=>{await db.update('members',{tg_id:+d.id},{role:'blocked'}); await loadAll()},'Заявка отклонена');
+    case 'reject': {const m=memberById(+d.id); sheet(`<h3>Отклонить заявку?</h3><p>${esc(m?fullName(m):'')} не получит доступ. Бот отправит ему сообщение с причиной. Позже доступ можно открыть в списке сотрудников.</p>
+      <div class="chips">${['Не работает в нашей сети','Укажите настоящие имя и фамилию','Выберите правильную точку','Повторная заявка'].map(x=>`<button class="chip" data-a="rej-chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <label class="field"><span class="fl">Причина (необязательно)</span><textarea id="rej-reason" rows="3" maxlength="300" placeholder="Например, «Вы не работаете в нашей сети»"></textarea></label>
+      <button class="btn btn-danger full" data-a="reject-yes" data-id="${d.id}">Отклонить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return}
+    case 'rej-chip': {const t=document.getElementById('rej-reason'); if(t){t.value=d.v; t.focus()} return}
+    case 'reject-yes': {const t=document.getElementById('rej-reason'), reason=(t&&t.value||'').trim().slice(0,300)||null; sheet('');
+      return run(async()=>{
+        try{await db.update('members',{tg_id:+d.id},{role:'blocked',reject_reason:reason})}
+        catch(e){ if(!/reject_reason/.test(String(e&&e.message)))throw e; await db.update('members',{tg_id:+d.id},{role:'blocked'}) } /* reject.sql ещё не выполнен */
+        notify('rejected',+d.id,reason); await loadAll()},'Заявка отклонена')}
     case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,role:m.role==='pending'?'barista':m.role,position:m.position||'',level:m.level||'',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,hasReal:'real_first' in m,real_first:m.real_first||m.first_name||'',real_last:(m.real_first?m.real_last:m.last_name)||'',wasPending:m.role==='pending'}); break}
     case 'person-save': {
       if(f.tg_id===myId()&&f.role!=='admin'){toast('Нельзя снять роль администратора с себя',true);return}
