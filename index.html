@@ -237,6 +237,11 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .tvchips::-webkit-scrollbar{display:none}
 .tvchips .chip{flex:none}
 .tvchips .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* тех карты: разделы листаются свайпом */
+.cpager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -16px;scrollbar-width:none;align-items:flex-start;transition:height .25s ease;overscroll-behavior-x:contain}
+.cpager::-webkit-scrollbar{display:none}
+.cpage{flex:0 0 100%;box-sizing:border-box;padding:0 16px 2px;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cpage>.h2:first-child{margin-top:2px}
 .sec{background:var(--surface);border-radius:22px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left}
 .snum{width:30px;height:30px;border-radius:10px;background:var(--blue-soft);color:var(--blue-ink);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
@@ -384,6 +389,16 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .sheet h3{margin:0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .sheet p{margin:0 4px 10px;font-size:14.5px;color:var(--ink-2);line-height:1.45}
 .sheet .field{background:var(--bg);margin-bottom:6px}
+/* выбор точки: список с поиском */
+.lp-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 2px}
+.lp-x{border:0;background:rgba(116,128,148,.12);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2);cursor:pointer;flex:none}
+.sheet .search{background:var(--bg)}
+.lp-list{max-height:min(56vh,480px);overflow-y:auto;margin:4px -4px 0;padding:0 4px;overscroll-behavior:contain}
+.lp-list .group{background:var(--surface)}
+.lp-cnt{font-size:12.5px;color:var(--ink-3);margin:2px 6px 6px}
+.lp-list [hidden]{display:none}
+.lp-none{text-align:center;color:var(--ink-2);font-size:14.5px;padding:26px 12px}
+.pickrow .r1.ph{color:var(--ink-3);font-weight:400}
 .pic{display:block;width:100%;border-radius:20px;overflow:hidden;background:var(--blue-soft);min-height:120px;cursor:zoom-in}
 .pic img{display:block;width:100%;height:auto}
 .prose .pic{margin:4px 0 14px}
@@ -491,6 +506,11 @@ const I={
   chevD:'<path d="m6 9 6 6 6-6"/>',
   arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  fridge:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/>',
+  grinder:'<path d="M7 3h10l-2 6H9zM8 9h8v6H8zM6 21h12l-2-6H8z"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   play:'<path d="M8 5.5v13l11-6.5z"/>',
   text:'<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>',
@@ -616,9 +636,27 @@ if(db){const fu=db.fileUrl.bind(db), rf=db.removeFiles?db.removeFiles.bind(db):a
 const formDone=m=>!!m.registered_at||!('registered_at' in m);
 const pendingReq=()=>D.members.filter(m=>m.role==='pending'&&formDone(m));
 const pendingNoForm=()=>D.members.filter(m=>m.role==='pending'&&!formDone(m));
-const ROLE_L={barista:'Бариста',trainer:'Тренер',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
+const ROLE_L={barista:'Бариста',trainer:'Бариста',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
 const FMT_L={video:'Видео',text:'Текст',pdf:'PDF'}, FMT_I={video:'play',text:'text',pdf:'file'};
-const POSITIONS=['Бариста джуниор','Бариста','Менеджер','Управляющий'];
+/* Должность и роль объединены: «Администратор» = роль admin (всё может), остальные = роль barista (только проходят обучение) */
+/* поле «Точка»: строка, по нажатию открывается список с поиском */
+const locPickRow=(id,miss)=>{const l=D.locations.find(x=>x.id===id);return `<div class="group ${miss?'miss':''}"><div class="row tap pickrow" ${tapAttrs('loc-pick')} aria-haspopup="dialog"><span class="ib">${ic('store',18)}</span><div class="rt">${l?`<div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}`:'<div class="r1 ph">Выберите из списка</div>'}</div><span class="chev">${ic('chevR',18)}</span></div></div>`};
+function locPicker(){
+  const sel=S.form&&S.form.location_id, locs=D.locations.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true}));
+  sheet(`<div class="lp-h"><h3>Выберите точку</h3><button class="lp-x" data-a="sheetclose" aria-label="Закрыть">${ic('x',16)}</button></div>
+  <label class="search">${ic('search',18)}<input id="lpq" type="search" placeholder="Название или адрес" autocomplete="off" aria-label="Поиск точки"></label>
+  <div class="lp-list"><div class="lp-cnt" id="lpcnt"></div><div class="group" id="lpg">${locs.map(l=>`<div class="row tap" ${tapAttrs('loc-pick-set',`data-v="${l.id}"`)} data-s="${esc(' '+fold(l.name+' '+(l.address||'')).join(' '))}"><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}</div><span class="radio ${l.id===sel?'on':''}">${ic('check',15,2.4)}</span></div>`).join('')}</div><div class="lp-none" id="lpnone" hidden>Точка не найдена. Проверьте название или спросите у менеджера.</div></div>`);
+  const q=document.getElementById('lpq'), rows=[...document.querySelectorAll('#lpg [data-s]')];
+  const f=()=>{const w=fold(q.value); let n=0; rows.forEach(r=>{const ok=w.every(x=>r.dataset.s.includes(x.length<3?' '+x:x)); r.hidden=!ok; if(ok)n++});
+    document.getElementById('lpg').hidden=!n; document.getElementById('lpnone').hidden=!!n;
+    document.getElementById('lpcnt').textContent=w.length?'Найдено: '+n:'Все точки: '+rows.length};
+  q.addEventListener('input',f); f(); if(locs.length>6)setTimeout(()=>q.focus(),250);
+}
+const POSITIONS=['Управляющий','Менеджер','Бариста','Джуниор бариста'];
+const TITLES=['Администратор',...POSITIONS];
+const posNorm=p=>p==='Бариста джуниор'?'Джуниор бариста':p;
+const titleOf=m=>!m?'':m.role==='admin'?'Администратор':POSITIONS.includes(posNorm(m.position))?posNorm(m.position):m.role==='barista'||m.role==='trainer'?'Бариста':'';
+const roleFor=t=>t==='Администратор'?'admin':'barista';
 const NEWS_CATS=['Компания','Обучение','Кофейни'];
 const MAX_FILE=50*1024*1024;
 
@@ -630,10 +668,10 @@ const imgCache={};
 
 /* ---------- helpers ---------- */
 const realRole=()=>S.me&&S.me.role;
-const canPreview=()=>['trainer','admin'].includes(realRole());
+const canPreview=()=>realRole()==='admin';
 /* режим «Глазами бариста»: меняет только вид, в базу ничего не пишет */
 const role=()=>S.preview?'barista':realRole();
-const isTrainer=()=>['trainer','admin'].includes(role());
+const isTrainer=()=>role()==='admin'; /* редактировать обучение может только администратор */
 const isAdmin=()=>role()==='admin';
 const cur=()=>S.stack[S.stack.length-1]||{name:S.tab};
 const tapAttrs=(a,extra='')=>`data-a="${a}" ${extra} tabindex="0" role="button"`;
@@ -830,7 +868,7 @@ async function refreshAfterCache(){
 async function showRegister(){
   D.locations=await db.rpc('registration_locations',{});
   const m=S.me;
-  S.form={first:m.real_first||m.first_name||'',last:m.real_last||m.last_name||'',location_id:m.location_id||null,position:POSITIONS.includes(m.position)?m.position:null,tried:false};
+  S.form={first:m.real_first||m.first_name||'',last:m.real_last||m.last_name||'',location_id:m.location_id||null,position:POSITIONS.includes(posNorm(m.position))?posNorm(m.position):null,tried:false};
   gate('register');
 }
 /* вход в браузере: официальное окно Telegram Login */
@@ -885,10 +923,10 @@ function vGate(){
   ${regMiss('first')?field('Имя <span class="req">*</span>','first','Ваше имя').replace('class="field"','class="field miss"')+'<div class="miss-t">Укажите имя</div>':field('Имя <span class="req">*</span>','first','Ваше имя')}
   ${regMiss('last')?field('Фамилия <span class="req">*</span>','last','Ваша фамилия').replace('class="field"','class="field miss"')+'<div class="miss-t">Укажите фамилию</div>':field('Фамилия <span class="req">*</span>','last','Ваша фамилия')}
   <div class="h3">Должность <span class="req">*</span></div>
-  <div class="group ${regMiss('position')?'miss':''}">${POSITIONS.map(x=>{const on=S.form.position===x;return `<div class="row tap" data-a="f-set" data-f="position" data-v="${esc(x)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(x.startsWith('Бариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(x)}</div></div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
+  <div class="group ${regMiss('position')?'miss':''}">${POSITIONS.map(x=>{const on=S.form.position===x;return `<div class="row tap" data-a="f-set" data-f="position" data-v="${esc(x)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(x.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(x)}</div></div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
   ${regMiss('position')?'<div class="miss-t">Выберите должность</div>':''}
   <div class="h3">Точка${D.locations.length?' <span class="req">*</span>':''}</div>
-  ${D.locations.length?`<div class="group ${regMiss('location_id')?'miss':''}">${D.locations.map(l=>{const on=S.form.location_id===l.id;return `<div class="row tap" data-a="f-set" data-f="location_id" data-v="${l.id}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>${regMiss('location_id')?'<div class="miss-t">Выберите точку</div>':''}`:`<div class="cap" style="margin:0 4px">Точку назначит администратор.</div>`}
+  ${D.locations.length?`${locPickRow(S.form.location_id,regMiss('location_id'))}${regMiss('location_id')?'<div class="miss-t">Выберите точку</div>':''}`:`<div class="cap" style="margin:0 4px">Точку назначит администратор.</div>`}
   <div class="h3">Telegram</div>
   <div class="group"><div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${m.username?'@'+esc(m.username):esc([m.first_name,m.last_name].filter(Boolean).join(' '))}</div><div class="r2">Привязан автоматически · ID ${esc(m.tg_id)}</div></div><span class="badge ok">${ic('check',13,2.4)}</span></div></div>
   <button class="btn btn-p full" style="margin-top:6px" data-a="reg-save" ${S.busy?'disabled':''}>${S.busy?'Отправляем…':'Отправить заявку'}</button>
@@ -911,7 +949,7 @@ V.profile=()=>{
   return `
 <div class="view">
   <div class="lt">Главная</div>
-  <div class="group"><div class="mme tap" ${tapAttrs('home-go','data-v="me"')}>${avatar(m,'m')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc([m.position||ROLE_L[m.role],loc&&loc.name].filter(Boolean).join(' · '))}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>
+  <div class="group"><div class="mme tap" ${tapAttrs('home-go','data-v="me"')}>${avatar(m,'m')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc([titleOf(m)||ROLE_L[m.role],loc&&loc.name].filter(Boolean).join(' · '))}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>
   <div class="group">
     ${row('user','Профиль','home-go','me')}
     ${row('cup','Тех карта','home-go','cards',cnt((D.cards||[]).length))}
@@ -944,7 +982,7 @@ function vMe(){
   <div class="phead">
     ${avatar(m)}
     <div class="pname">${esc(fullName(m))}</div>
-    <div class="prole">${[ROLE_L[m.role],m.level].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="prole">${esc(titleOf(m)||ROLE_L[m.role]||'')}</div>
     ${loc?`<div class="ploc">${ic('pin',15)}${esc(loc.name)}</div>`:''}
   </div>
   ${role()==='barista'&&required.length?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><b style="font-size:16px;font-weight:600">Обязательное обучение</b><span class="num" style="font-weight:600;color:var(--blue-ink)">${reqDone} из ${required.length}</span></div><div class="bar"><i style="width:${Math.round(reqDone/required.length*100)}%"></i></div></div>`:''}
@@ -953,8 +991,7 @@ function vMe(){
   <div class="group">
     ${kv('phone','Телефон',esc(m.phone))}
     ${kv('send','Telegram',m.username?'@'+esc(m.username):'')}
-    ${kv('badge','Должность',esc(m.position))}
-    ${kv('store','Кофейня',loc?esc(loc.name)+(loc.address?', '+esc(loc.address):''):'')}
+        ${kv('store','Кофейня',loc?esc(loc.name)+(loc.address?', '+esc(loc.address):''):'')}
     ${kv('cal','Стаж',m.hired_at?`${tenure(m.hired_at)}, с ${fmtDateY(m.hired_at)}`:'')}
   </div>
   <div class="cap" style="margin:0 4px">Данные профиля заполняет администратор.</div>
@@ -1006,20 +1043,20 @@ function vCards(){
   const tr=isTrainer(), list=(D.cards||[]).slice().sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true}));
   const byAge=(D.cards||[]).slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
   const cats=[...new Set(byAge.map(c=>(c.category||'').trim()).filter(Boolean))];
-  const cf=S.cardCat&&cats.includes(S.cardCat)?S.cardCat:'';
-  const shown=list.filter(c=>!cf||(c.category||'').trim()===cf);
   const add=tr?`<button class="btn btn-p full" data-a="card-new">${ic('plus',20)}Добавить тех карту</button>`:'';
   if(D.cards==null)return `<div class="view">${empty('cup','Тех карты ещё не подключены',tr?'Выполните supabase/home.sql в Supabase, затем обновите приложение.':'Скоро здесь появятся тех карты напитков.')}</div>`;
-  if(!list.length)return `<div class="view">${add}${empty('cup','Тех карт пока нет',tr?'Добавьте первую: фото, объёмы, ингредиенты и шаги приготовления.':'Тренер скоро добавит тех карты напитков.')}</div>`;
-  const row=cardRow;
-  const groups=cf?[[cf,shown]]:cats.map(k=>[k,shown.filter(c=>(c.category||'').trim()===k)]).concat([['',shown.filter(c=>!(c.category||'').trim())]]).filter(g=>g[1].length);
+  if(!list.length)return `<div class="view">${add}${empty('cup','Тех карт пока нет',tr?'Добавьте первую: фото, объёмы, ингредиенты и шаги приготовления.':'Скоро здесь появятся тех карты напитков.')}</div>`;
+  const inCat=k=>list.filter(c=>(c.category||'').trim()===k);
+  const groups=cats.map(k=>[k,inCat(k)]).concat([['',inCat('')]]).filter(g=>g[1].length);
+  const all=groups.map(([k,l])=>`${groups.length>1||k?`<div class="h2">${esc(k||'Без категории')} <span class="cap num">${l.length}</span></div>`:''}<div class="group">${l.map(cardRow).join('')}</div>`).join('');
+  const pages=cats.length>1?[['',all],...cats.map(k=>[k,`<div class="group">${inCat(k).map(cardRow).join('')}</div>`])]:[['',all]];
   return `<div class="view">
   ${add}
   <label class="search">${ic('search',18)}<input id="cq" type="search" placeholder="Поиск напитка или ингредиента" value="${esc(S.cardQ||'')}" aria-label="Поиск по тех картам" autocomplete="off"></label>
   <div id="csearch" hidden></div>
   <div id="cbrowse">
-  ${cats.length>1?`<div class="tvchips"><button class="chip ${!cf?'on':''}" data-a="card-cat" data-v="">Все</button>${cats.map(k=>`<button class="chip ${cf===k?'on':''}" data-a="card-cat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
-  ${groups.map(([k,l])=>`${groups.length>1||k?`<div class="h2">${esc(k||'Без категории')} <span class="cap num">${l.length}</span></div>`:''}<div class="group">${l.map(row).join('')}</div>`).join('')}
+  ${pages.length>1?`<div class="tvchips" role="tablist">${pages.map(([k],i)=>`<button class="chip" role="tab" data-p="${i}" data-v="${esc(k)}">${esc(k||'Все')}</button>`).join('')}</div>`:''}
+  <div class="cpager">${pages.map(([,h])=>`<div class="cpage">${h}</div>`).join('')}</div>
   </div>
 </div>`;
 }
@@ -1105,7 +1142,7 @@ V.supEdit=()=>`
 V.learn=()=>{
   const tr=isTrainer();
   const addBtn=tr?`<button class="btn btn-p full" data-a="mat-new">${ic('plus',20)}Добавить материал</button>`:'';
-  if(!D.materials.length)return `<div class="view"><div class="lt">Обучение</div>${empty('book','Материалов пока нет',tr?'Добавьте первый урок: видео по ссылке, текст или PDF.':'Тренер скоро добавит первые уроки.',tr?`<button class="btn btn-p sm" data-a="mat-new">${ic('plus',18)}Добавить материал</button>`:'')}</div>`;
+  if(!D.materials.length)return `<div class="view"><div class="lt">Обучение</div>${empty('book','Материалов пока нет',tr?'Добавьте первый урок: видео по ссылке, текст или PDF.':'Скоро здесь появятся первые уроки.',tr?`<button class="btn btn-p sm" data-a="mat-new">${ic('plus',18)}Добавить материал</button>`:'')}</div>`;
   const tps=usedTopicList();
   return `
 <div class="view">
@@ -1273,7 +1310,7 @@ V.game=()=>{
   const pl=myPlace(); let daily;
   if(g.done)daily=`<h3>На сегодня всё</h3><p>Верно ${g.right} из ${g.total}. Новые вопросы появятся завтра.</p><button class="btn btn-ok full" disabled style="opacity:1">${ic('check',18,2.2)}Пройдено</button>`;
   else if(g.started)daily=`<h3>Вопросы дня</h3><p>Отвечено ${g.answered} из ${g.total}. Продолжите с того же места.</p><button class="btn btn-p full" data-a="g-start" ${S.busy?'disabled':''}>${ic('play',18)}Продолжить</button>`;
-  else if(!g.available)daily=`<h3>Вопросов пока нет</h3><p>${tr?'Добавьте вопросы для игры: раздел ниже.':'Тренер скоро добавит вопросы.'}</p>`;
+  else if(!g.available)daily=`<h3>Вопросов пока нет</h3><p>${tr?'Добавьте вопросы для игры: раздел ниже.':'Скоро здесь появятся вопросы.'}</p>`;
   else{const n=Math.min(g.per_day,g.available);daily=`<h3>Вопросы дня</h3><p>${n} ${plural(n,'вопрос','вопроса','вопросов')}, около ${Math.max(1,Math.round(n*.4))} мин. После каждого ответа сразу видно, верно ли, с объяснением.</p><button class="btn btn-p full" data-a="g-start" ${S.busy?'disabled':''}>${ic('play',18)}Играть</button>`}
   return `
 <div class="view">
@@ -1283,7 +1320,7 @@ V.game=()=>{
   <div class="stats"><div class="stat"><b>${pl||'—'}</b><span>место за месяц</span></div><div class="stat"><b>${g.month_right}</b><span>${plural(g.month_right,'верный','верных','верных')} за месяц</span></div><div class="stat"><b>${g.best}</b><span>рекорд, дней подряд</span></div></div>
   <div class="h2">Рейтинг месяца <button data-a="g-rating">Весь</button></div>
   ${D.board.length?`<div class="group">${D.board.slice(0,5).map((p,i)=>bRow(p,i+1,'right')).join('')}</div>`:`<div class="cap" style="margin:0 4px">В этом месяце ещё никто из бариста не играл.</div>`}
-  ${tr?`<div class="h2">Для тренера</div><div class="group"><div class="row tap" ${tapAttrs('go','data-v="gameQs"')}><span class="ib">${ic('text',18)}</span><div class="rt"><div class="r1">Вопросы игры</div><div class="r2">${D.gq.length} всего · ${D.gq.filter(q=>q.active).length} в игре</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
+  ${tr?`<div class="h2">Для администратора</div><div class="group"><div class="row tap" ${tapAttrs('go','data-v="gameQs"')}><span class="ib">${ic('text',18)}</span><div class="rt"><div class="r1">Вопросы игры</div><div class="r2">${D.gq.length} всего · ${D.gq.filter(q=>q.active).length} в игре</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
   ${isAdmin()?`<div class="h3">Вопросов в день</div><div class="seg">${[3,5,7,10,15].map(n=>`<button class="${g.next_per_day===n?'on':''}" data-a="g-per" data-v="${n}">${n}</button>`).join('')}</div><div class="cap" style="margin:-4px 4px 0">${g.next_per_day!==g.per_day?`Сегодня ${g.per_day}, с завтрашнего дня ${g.next_per_day}.`:'Новое число начнёт действовать со следующего дня.'}</div>`:''}
 </div>`;
 };
@@ -1426,13 +1463,13 @@ V.newsEdit=()=>{
 V.tests=()=>isTrainer()?vTestsManage():vTestsBarista();
 function vTestsBarista(){
   const TL=D.tests.filter(t=>!t.topic_id);
-  if(!TL.length)return `<div class="view"><div class="lt">Аттестация</div>${empty('exam','Тестов пока нет','Когда тренер добавит тест, он появится здесь.')}</div>`;
+  if(!TL.length)return `<div class="view"><div class="lt">Аттестация</div>${empty('exam','Тестов пока нет','Когда администратор добавит тест, он появится здесь.')}</div>`;
   const best=bestAttempts(myId());
   const my=myAttempts();
   return `
 <div class="view">
   <div class="lt">Аттестация</div>
-  <div class="note">${ic('info',16)}<span>Таймер запускается после старта. Вернуться к предыдущему вопросу нельзя. Результат сразу увидит тренер.</span></div>
+  <div class="note">${ic('info',16)}<span>Таймер запускается после старта. Вернуться к предыдущему вопросу нельзя. Результат сразу увидит администратор.</span></div>
   <div class="group">
     ${TL.map(t=>{const b=best[t.id],n=(t.questions||[]).length;return `<div class="row tap" ${tapAttrs('test-ask',`data-id="${t.id}"`)}><span class="ib ${b&&b.score_pct>=t.pass_pct?'ok':''}">${ic(b&&b.score_pct>=t.pass_pct?'check':'exam',18,b?2:1.7)}</span><div class="rt"><div class="r1">${esc(t.title)}</div><div class="r2">${n} ${plural(n,'вопрос','вопроса','вопросов')} · ${t.time_limit_min} мин${t.due_date?' · до '+fmtDate(t.due_date):''}</div></div>${b?scoreBadge(b.score_pct,t.pass_pct):(t.required?'<span class="badge blue">Обязательный</span>':'')}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}
   </div>
@@ -1519,7 +1556,7 @@ V.result=()=>{
   <div class="result">
     <div class="ring"><svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" fill="none" stroke="var(--blue-soft)" stroke-width="12"/><circle cx="84" cy="84" r="70" fill="none" stroke="${ok?'var(--blue)':'var(--bad)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-r.score_pct/100)}"/></svg><div class="ring-c"><b>${r.score_pct}%</b><span>${r.right} из ${r.total}</span></div></div>
     <div class="res-ttl">${ok?'Тест сдан':'Тест не сдан'}</div>
-    <div class="cap" style="max-width:300px">${esc(t.title)}. Проходной балл ${r.pass_pct}%. ${S.preview?'Это просмотр: результат не сохраняется.':'Результат сохранён и виден тренеру.'}</div>
+    <div class="cap" style="max-width:300px">${esc(t.title)}. Проходной балл ${r.pass_pct}%. ${S.preview?'Это просмотр: результат не сохраняется.':'Результат сохранён и виден администратору.'}</div>
   </div>
   <div class="stats"><div class="stat"><b>${r.right}/${r.total}</b><span>верных ответов</span></div><div class="stat"><b>${fmtSec(r.seconds)}</b><span>затрачено</span></div><div class="stat"><b>${r.pass_pct}%</b><span>проходной балл</span></div></div>
   <div class="h2">Разбор ответов</div>
@@ -1573,15 +1610,15 @@ V.team=()=>{
   const seg=`<div class="seg"><button class="${S.teamSeg==='req'?'on':''}" data-a="team-seg" data-v="req">Заявки${req.length?' · '+req.length:''}</button><button class="${S.teamSeg==='people'?'on':''}" data-a="team-seg" data-v="people">Сотрудники</button><button class="${S.teamSeg==='loc'?'on':''}" data-a="team-seg" data-v="loc">Кофейни</button></div>`;
   let body='';
   if(S.teamSeg==='req'){
-    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[m.position,(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><div style="display:flex;gap:6px;width:100%;padding-left:48px"><button class="btn btn-p xs" data-a="approve" data-id="${m.tg_id}" data-v="barista">Бариста</button><button class="btn btn-s xs" data-a="approve" data-id="${m.tg_id}" data-v="trainer">Тренер</button><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[posNorm(m.position),(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:48px"><div class="cap" style="width:100%">Одобрить как:</div>${TITLES.map(t=>`<button class="btn ${posNorm(m.position)===t?'btn-p':'btn-s'} xs" data-a="approve" data-id="${m.tg_id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
       :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Заявка появится здесь, когда сотрудник заполнит анкету.');
     if(noForm.length)body+=`<div class="h2">Не заполнили анкету <span class="cap num">${noForm.length}</span></div><div class="cap" style="margin:-6px 4px 0">Открыли приложение, но анкету не отправили. Заявка появится выше, когда они заполнят все поля.</div><div class="group">${noForm.map(m=>`<div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(m.username?'@'+m.username:'ID '+m.tg_id)} · ${fmtDate(m.created_at)}</div></div><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div>`).join('')}</div>`;
   }else if(S.teamSeg==='people'){
-    const groups=[['admin','Администраторы'],['trainer','Тренеры'],['barista','Бариста'],['blocked','Доступ закрыт']];
-    const has=groups.some(([r])=>D.members.some(m=>m.role===r));
-    body=has?groups.map(([r,l])=>{const list=D.members.filter(m=>m.role===r);return list.length?`<div class="h2">${l} <span class="cap num">${list.length}</span></div><div class="group">${list.map(m=>{const loc=D.locations.find(x=>x.id===m.location_id);return `<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[m.position,m.level,loc&&loc.name].filter(Boolean).map(esc).join(' · ')||(m.username?'@'+esc(m.username):'Профиль не заполнен')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}).join(''):empty('users','Сотрудников пока нет','');
+    const staff=staffMembers(), groups=TITLES.map(t=>[m=>titleOf(m)===t,t]).concat([[m=>m.role==='blocked','Доступ закрыт']]);
+    const has=staff.length||D.members.some(m=>m.role==='blocked');
+    body=has?groups.map(([f,l])=>{const list=D.members.filter(m=>(m.role==='blocked')===(l==='Доступ закрыт')&&f(m));return list.length?`<div class="h2">${l} <span class="cap num">${list.length}</span></div><div class="group">${list.map(m=>{const loc=D.locations.find(x=>x.id===m.location_id);return `<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[loc&&loc.name].filter(Boolean).map(esc).join(' · ')||(m.username?'@'+esc(m.username):'Профиль не заполнен')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}).join(''):empty('users','Сотрудников пока нет','');
   }else{
-    body=`<button class="btn btn-p full" data-a="loc-new">${ic('plus',20)}Добавить кофейню</button>`+(D.locations.length?`<div class="group">${D.locations.map(l=>{const n=D.members.filter(m=>m.location_id===l.id&&m.role!=='blocked').length;return `<div class="row tap" ${tapAttrs('loc-edit',`data-id="${l.id}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div><div class="r2">${l.address?esc(l.address)+' · ':''}${n} ${plural(n,'сотрудник','сотрудника','сотрудников')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('store','Кофеен пока нет','Добавьте точки сети, чтобы указывать их в профилях сотрудников.'));
+    body=`<button class="btn btn-p full" data-a="loc-new">${ic('plus',20)}Добавить кофейню</button>`+(D.locations.length?`<div class="group">${D.locations.map(l=>{const n=staffMembers().filter(m=>m.location_id===l.id).length;return `<div class="row tap" ${tapAttrs('go',`data-v="loc" data-id="${l.id}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div><div class="r2">${l.address?esc(l.address)+' · ':''}${n} ${plural(n,'сотрудник','сотрудника','сотрудников')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('store','Кофеен пока нет','Добавьте точки сети, чтобы указывать их в профилях сотрудников.'));
   }
   return `<div class="view"><div class="lt">Команда</div>${seg}${body}</div>`;
 };
@@ -1592,24 +1629,51 @@ V.person=()=>{
 <div class="view">
   <div class="phead">${avatar(m)}<div class="pname">${esc(fullName(m))}</div><div class="prole">${m&&m.username?'@'+esc(m.username):'Telegram ID '+esc(f.tg_id)}</div></div>
   <div class="stats"><div class="stat"><b>${dn}</b><span>уроков пройдено</span></div><div class="stat"><b>${at.length}</b><span>тестов сдавал</span></div><div class="stat"><b>${at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length)+'%':'—'}</b><span>средний балл</span></div></div>
-  <div class="h3">Роль</div>
-  <div class="seg">${['barista','trainer','admin','blocked'].map(r=>`<button class="${f.role===r?'on':''}" data-a="f-set" data-f="role" data-v="${r}">${{barista:'Бариста',trainer:'Тренер',admin:'Админ',blocked:'Закрыт'}[r]}</button>`).join('')}</div>
   ${f.hasReal?field('Имя','real_first','Имя')+field('Фамилия','real_last','Фамилия'):''}
   <div class="h3">Должность</div>
-  <div class="chips">${POSITIONS.concat(f.position&&!POSITIONS.includes(f.position)?[f.position]:[]).map(x=>`<button class="chip ${f.position===x?'on':''}" data-a="f-set" data-f="position" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  ${field('Уровень','level','Например, 2 уровень')}
+  <div class="group">${TITLES.map(t=>{const on=!f.blocked&&f.title===t;return `<div class="row tap" data-a="f-set" data-f="title" data-v="${esc(t)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(t==='Администратор'?'key':t.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(t)}</div>${t==='Администратор'?'<div class="r2">Редактирует обучение, тех карты, команду и кофейни</div>':''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
+  <div class="group">${tglRow('lock','Доступ закрыт','Сотрудник не сможет войти в приложение','blocked')}</div>
   ${field('Телефон','phone','+7 …','tel')}
   <div class="group">${dateRow('cal','Дата начала работы','hired_at')}</div>
   <div class="h3">Кофейня</div>
-  ${D.locations.length?`<div class="chips">${D.locations.map(l=>`<button class="chip ${f.location_id===l.id?'on':''}" data-a="f-set" data-f="location_id" data-v="${l.id}">${ic('pin',15)}${esc(l.name)}</button>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Сначала добавьте кофейни во вкладке «Кофейни».</div>`}
+  ${D.locations.length?locPickRow(f.location_id):`<div class="cap" style="margin:0 4px">Сначала добавьте кофейни во вкладке «Кофейни».</div>`}
 </div>`;
 };
-V.locEdit=()=>`
+/* кофейня: информация, оборудование, сотрудники (видит администратор) */
+const EQ_TYPES=[['Кофемашина','coffee'],['Кофемолка','grinder'],['Холодильник','fridge'],['Фильтр для воды','drop'],['Другое','box']];
+const eqIcon=t=>(EQ_TYPES.find(x=>x[0]===t)||EQ_TYPES[4])[1];
+const locEq=l=>(Array.isArray(l&&l.equipment)?l.equipment:[]).filter(x=>x&&(x.model||'').trim());
+V.loc=(id)=>{
+  const l=D.locations.find(x=>x.id===id); if(!l)return `<div class="view">${empty('store','Кофейня не найдена','Возможно, её удалили.')}</div>`;
+  const staff=staffMembers().filter(m=>m.location_id===l.id).sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
+  const eq=locEq(l), ids=new Set(staff.map(m=>m.tg_id));
+  const best=Object.values(D.attempts.filter(a=>ids.has(a.member_id)).reduce((o,a)=>{const k=a.member_id+'_'+a.test_id;if(!o[k]||a.score_pct>o[k].score_pct)o[k]=a;return o},{}));
+  const avg=best.length?Math.round(best.reduce((s,a)=>s+a.score_pct,0)/best.length)+'%':'—';
+  const info=[['clock','Часы работы',l.hours],['phone','Телефон точки',l.phone],['wifi','Wi-Fi',l.wifi]].filter(x=>(x[2]||'').trim());
+  return `
 <div class="view">
-  <div class="lt md">${S.form.id?'Кофейня':'Новая кофейня'}</div>
+  <div class="lt">${esc(l.name)}</div>
+  ${l.address?`<div class="ploc" style="justify-content:flex-start;margin:-8px 4px 0">${ic('pin',15)}${esc(l.address)}</div>`:''}
+  <div class="stats"><div class="stat"><b>${staff.length}</b><span>${plural(staff.length,'сотрудник','сотрудника','сотрудников')}</span></div><div class="stat"><b>${eq.length}</b><span>оборудование</span></div><div class="stat"><b>${avg}</b><span>средний балл тестов</span></div></div>
+  ${info.length?`<div class="h2">О точке</div><div class="group">${info.map(([i,t,v])=>`<div class="row"><span class="ib">${ic(i,18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${t}</div><div class="r1">${esc(v)}</div></div></div>`).join('')}</div>`:''}
+  <div class="h2">Оборудование ${eq.length?`<span class="cap num">${eq.length}</span>`:''}</div>
+  ${eq.length?`<div class="group">${eq.map(e=>`<div class="row"><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено. Нажмите «Изменить» внизу.</div>`}
+  <div class="h2">Сотрудники ${staff.length?`<span class="cap num">${staff.length}</span>`:''}</div>
+  ${staff.length?`<div class="group">${staff.map(m=>`<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(titleOf(m))}</div></div><span class="chev">${ic('chevR',18)}</span></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">На этой точке пока никого нет. Точку назначают в карточке сотрудника.</div>`}
+</div>`;
+};
+V.locEdit=()=>{const f=S.form; return `
+<div class="view">
+  <div class="lt md">${f.id?'Кофейня':'Новая кофейня'}</div>
   ${field('Название','name','Например, «Абая»')}
   ${field('Адрес','address','Улица, дом')}
-</div>`;
+  ${field('Часы работы','hours','Например, ежедневно 8:00–22:00')}
+  ${field('Телефон точки','phone','+7 …','tel')}
+  ${field('Wi-Fi','wifi','Название сети')}
+  <div class="h2">Оборудование <span class="cap num">${f.equipment.length}</span></div>
+  ${f.equipment.map((x,i)=>`<div class="ingrow"><div class="top"><div class="chips" style="flex:1;margin:0;padding:0;flex-wrap:wrap">${EQ_TYPES.map(([t])=>`<button class="chip ${x.type===t?'on':''}" data-a="f-set" data-f="equipment.${i}.type" data-v="${t}">${t}</button>`).join('')}</div><button class="x" data-a="eq-rm" data-v="${i}" aria-label="Удалить оборудование">${ic('x',15)}</button></div><input data-f="equipment.${i}.model" value="${esc(x.model)}" placeholder="Модель, например «La Marzocco Linea PB»"><input data-f="equipment.${i}.note" value="${esc(x.note)}" placeholder="Заметка: обслуживание, серийный номер (необязательно)"></div>`).join('')}
+  <button class="btn btn-s full" data-a="eq-add">${ic('plus',18)}Оборудование</button>
+</div>`};
 const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="${del}" ${delId!=null?`data-id="${delId}"`:''} aria-label="Удалить">${ic('trash',20)}</button>`:''}<button class="btn btn-p" data-a="${save}" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Сохранить'}</button>`;
 
 /* ---------- render ---------- */
@@ -1617,7 +1681,7 @@ const TABS=()=>{
   const t=[['news','news','Новости'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['tests','exam',isTrainer()?'Тесты':'Аттестация'],['profile','home','Главная']];
   return S.preview?t.filter(x=>x[0]!=='profile'):t;
 };
-const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','locEdit'];
+const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit'];
 function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
@@ -1656,7 +1720,7 @@ function renderActions(){
   const v=cur();
   const acts={
     gamePlay:gamePlayActions, gameResult:gameResultActions, gqEdit:()=>saveCancel('gq-save',S.form&&S.form.id?'gq-del':null,S.form&&S.form.id),
-    card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'),
+    loc:()=>`<button class="btn btn-p" data-a="loc-edit" data-id="${v.p}">${ic('edit',18)}Изменить</button>`, card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'),
     lesson:()=>lessonActions(v.p), topic:()=>topicActions(v.p), tquiz:tquizActions, tresult:tresultActions, newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
@@ -1666,8 +1730,25 @@ function renderActions(){
 }
 function bindAfter(name){
   if(name==='topic')bindTopicChips();
-  if(name==='cards'){const q=document.getElementById('cq'); if(q){q.addEventListener('input',()=>{S.cardQ=q.value;filterCards()});filterCards()}}
+  if(name==='cards'){const q=document.getElementById('cq'); if(q){q.addEventListener('input',()=>{S.cardQ=q.value;filterCards()});filterCards()} bindCardPager()}
   if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
+}
+/* свайп между разделами тех карт: страница = раздел, чипы наверху показывают текущий */
+function bindCardPager(){
+  const tk=document.querySelector('.cpager'); if(!tk)return;
+  const pages=[...tk.children], chips=[...document.querySelectorAll('.tvchips .chip')], row=document.querySelector('.tvchips'), sc=document.getElementById('scroll');
+  let at=-1, t;
+  const sync=()=>{const w=tk.clientWidth; if(!w)return; const x=tk.scrollLeft/w, a=Math.floor(x), b=Math.ceil(x);
+    tk.style.height=Math.max(pages[a]?pages[a].offsetHeight:0,pages[b]?pages[b].offsetHeight:0)+'px';
+    const i=Math.max(0,Math.min(pages.length-1,Math.round(x)));
+    if(i!==at){const first=at<0; at=i; chips.forEach((c,j)=>{c.classList.toggle('on',j===i);c.setAttribute('aria-selected',j===i)});
+      const c=chips[i]; if(c&&row)row.scrollTo({left:c.offsetLeft-row.clientWidth/2+c.offsetWidth/2,behavior:first?'auto':'smooth'});
+      S.cardPage=i; S.cardCat=c?c.dataset.v:''; if(!first)tgTry(()=>TG.HapticFeedback.selectionChanged())}};
+  tk.addEventListener('scroll',()=>{sync(); clearTimeout(t); t=setTimeout(()=>{sync();
+    if(row&&sc){const top=row.getBoundingClientRect().top-sc.getBoundingClientRect().top; if(top<0)sc.scrollTo({top:sc.scrollTop+top-8,behavior:'smooth'})}},140)},{passive:true});
+  chips.forEach((c,i)=>c.onclick=()=>tk.scrollTo({left:i*tk.clientWidth,behavior:'smooth'}));
+  let lw=tk.clientWidth; new ResizeObserver(()=>{if(tk.clientWidth===lw)return; lw=tk.clientWidth; tk.scrollLeft=Math.min(S.cardPage||0,pages.length-1)*lw; sync()}).observe(tk);
+  tk.scrollLeft=Math.min(S.cardPage||0,pages.length-1)*tk.clientWidth; sync();
 }
 function filterList(){
   const q=S.q.trim().toLowerCase(), w=document.getElementById('mwrap'); if(!w)return;
@@ -1983,6 +2064,8 @@ async function act(a,d){
     case 'open-url': openUrl(d.url); return;
     case 'open-file': try{await openFile(d.path)}catch(e){toast('Не удалось открыть файл',true)} return;
     case 'sheetclose': sheet(''); return;
+    case 'loc-pick': locPicker(); return;
+    case 'loc-pick-set': sheet(''); if(f)f.location_id=d.v; break;
 
     /* form generic */
     case 'f-set': setPath(f,d.f,d.v); break;
@@ -2155,7 +2238,7 @@ async function act(a,d){
 
     /* team */
     case 'team-seg': S.teamSeg=d.v; break;
-    case 'approve': return run(async()=>{await db.update('members',{tg_id:+d.id},{role:d.v,approved_at:new Date().toISOString()}); notify('approved',+d.id); await loadAll()},d.v==='trainer'?'Доступ открыт: тренер':'Доступ открыт: бариста');
+    case 'approve': {if(!TITLES.includes(d.v))return; return run(async()=>{await db.update('members',{tg_id:+d.id},{role:roleFor(d.v),position:d.v,approved_at:new Date().toISOString()}); notify('approved',+d.id); await loadAll()},'Доступ открыт: '+d.v.toLowerCase())}
     case 'reject': {const m=memberById(+d.id); sheet(`<h3>Отклонить заявку?</h3><p>${esc(m?fullName(m):'')} не получит доступ. Бот отправит ему сообщение с причиной. Позже доступ можно открыть в списке сотрудников.</p>
       <div class="chips">${['Не работает в нашей сети','Укажите настоящие имя и фамилию','Выберите правильную точку','Повторная заявка'].map(x=>`<button class="chip" data-a="rej-chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <label class="field"><span class="fl">Причина (необязательно)</span><textarea id="rej-reason" rows="3" maxlength="300" placeholder="Например, «Вы не работаете в нашей сети»"></textarea></label>
@@ -2166,23 +2249,31 @@ async function act(a,d){
         try{await db.update('members',{tg_id:+d.id},{role:'blocked',reject_reason:reason})}
         catch(e){ if(!/reject_reason/.test(String(e&&e.message)))throw e; await db.update('members',{tg_id:+d.id},{role:'blocked'}) } /* reject.sql ещё не выполнен */
         notify('rejected',+d.id,reason); await loadAll()},'Заявка отклонена')}
-    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,role:m.role==='pending'?'barista':m.role,position:m.position||'',level:m.level||'',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,hasReal:'real_first' in m,real_first:m.real_first||m.first_name||'',real_last:(m.real_first?m.real_last:m.last_name)||'',wasPending:m.role==='pending'}); break}
+    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,title:titleOf(m)||(POSITIONS.includes(posNorm(m.position))?posNorm(m.position):'Бариста'),blocked:m.role==='blocked',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,hasReal:'real_first' in m,real_first:m.real_first||m.first_name||'',real_last:(m.real_first?m.real_last:m.last_name)||'',wasPending:m.role==='pending'}); break}
     case 'person-save': {
-      if(f.tg_id===myId()&&f.role!=='admin'){toast('Нельзя снять роль администратора с себя',true);return}
-      const row={role:f.role,position:f.position.trim()||null,level:f.level.trim()||null,phone:f.phone.trim()||null,hired_at:f.hired_at||null,location_id:f.location_id||null};
+      if(f.tg_id===myId()&&(f.blocked||f.title!=='Администратор')){toast('Нельзя снять роль администратора с себя',true);return}
+      const row={role:f.blocked?'blocked':roleFor(f.title),position:f.title,phone:f.phone.trim()||null,hired_at:f.hired_at||null,location_id:f.location_id||null};
       if(f.hasReal){row.real_first=f.real_first.trim()||null;row.real_last=f.real_last.trim()||null}
-      if(f.wasPending&&f.role!=='blocked')row.approved_at=new Date().toISOString();
+      if(f.wasPending&&!f.blocked)row.approved_at=new Date().toISOString();
       return run(async()=>{await db.update('members',{tg_id:f.tg_id},row); if(row.approved_at)notify('approved',f.tg_id); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
     }
-    case 'loc-new': openForm('locEdit',{id:null,name:'',address:''}); break;
-    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); openForm('locEdit',{id:l.id,name:l.name,address:l.address||''}); break}
+    case 'loc-new': openForm('locEdit',{id:null,name:'',address:'',hours:'',phone:'',wifi:'',equipment:[],hasInfo:D.locations.some(l=>'equipment' in l)}); break;
+    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); if(!l)return; openForm('locEdit',{id:l.id,name:l.name,address:l.address||'',hours:l.hours||'',phone:l.phone||'',wifi:l.wifi||'',equipment:(Array.isArray(l.equipment)?l.equipment:[]).map(e=>({type:e.type||'Другое',model:e.model||'',note:e.note||''})),hasInfo:'equipment' in l}); break}
+    case 'eq-add': f.equipment.push({type:'Кофемашина',model:'',note:''}); render(); {const t=[...document.querySelectorAll('input[data-f$=".model"]')].pop(); t&&t.focus()} return;
+    case 'eq-rm': f.equipment.splice(+d.v,1); break;
     case 'loc-save': {
       if(!f.name.trim()){toast('Введите название',true);return}
       const row={name:f.name.trim(),address:f.address.trim()||null};
-      return run(async()=>{ if(f.id)await db.update('locations',{id:f.id},row); else await db.insert('locations',row); await loadAll(); S.form=null; S.stack.pop(); navFlag=true },'Кофейня сохранена');
+      const more={hours:f.hours.trim()||null,phone:f.phone.trim()||null,wifi:f.wifi.trim()||null,equipment:f.equipment.map(e=>({type:e.type,model:e.model.trim(),note:e.note.trim()})).filter(e=>e.model)};
+      const extra=f.hasInfo||more.hours||more.phone||more.wifi||more.equipment.length;
+      return run(async()=>{
+        const save=r=>f.id?db.update('locations',{id:f.id},r):db.insert('locations',r);
+        try{await save(extra?{...row,...more}:row)}
+        catch(e){ if(!/hours|equipment|wifi|phone|column/.test(String(e&&e.message)))throw e; throw new Error('Чтобы сохранять оборудование, администратору нужно обновить базу (supabase/roles.sql)') }
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true },'Кофейня сохранена');
     }
     case 'loc-del': confirmSheet('Удалить кофейню?','У сотрудников этой кофейни поле «Кофейня» станет пустым.','loc-del-yes',f.id); return;
-    case 'loc-del-yes': sheet(''); return run(async()=>{await db.remove('locations',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Кофейня удалена');
+    case 'loc-del-yes': sheet(''); return run(async()=>{await db.remove('locations',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); if(cur().name==='loc')S.stack.pop(); navFlag=true},'Кофейня удалена');
     default: return;
   }
   render();
