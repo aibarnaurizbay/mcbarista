@@ -95,6 +95,10 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .place{width:22px;text-align:center;font-weight:600;color:var(--ink-2);flex:none}
 .row.me{background:var(--blue-soft)}
 .scroll.enter>*{animation:enter .28s cubic-bezier(.2,.8,.3,1)}
+/* переход между экранами: новый въезжает справа, прежний уходит влево (назад — наоборот) */
+.scroll.ghost{pointer-events:none;overflow:hidden;background:var(--bg)}
+.scroll.sliding{background:var(--bg)}
+.scroll.ontop{box-shadow:-10px 0 30px rgba(32,64,112,.12)}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px;color:var(--ink-2);font-size:10.5px;font-weight:500;position:relative;min-width:0}
 .tab.on{color:var(--blue-ink);font-weight:600}
@@ -669,7 +673,7 @@ if(db){const fu=db.fileUrl.bind(db), rf=db.removeFiles?db.removeFiles.bind(db):a
 /* ---------- constants ---------- */
 /* заявка считается поданной, только когда анкета заполнена (вход в приложение сам по себе заявкой не является) */
 const formDone=m=>!!m.registered_at||!('registered_at' in m);
-const pendingReq=()=>D.members.filter(m=>m.role==='pending'&&formDone(m));
+const pendingReq=()=>D.members.filter(m=>m.role==='pending'&&formDone(m)&&(isAdmin()||m.location_id===(S.me&&S.me.location_id)));
 const pendingNoForm=()=>D.members.filter(m=>m.role==='pending'&&!formDone(m));
 const ROLE_L={barista:'Бариста',trainer:'Бариста',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
 const FMT_L={video:'Видео',text:'Текст',pdf:'PDF'}, FMT_I={video:'play',text:'text',pdf:'file'};
@@ -708,6 +712,9 @@ const canPreview=()=>realRole()==='admin';
 const role=()=>S.preview?'barista':realRole();
 const isTrainer=()=>role()==='admin'; /* редактировать обучение может только администратор */
 const isAdmin=()=>role()==='admin';
+/* управляющий принимает заявки на свою точку */
+const isHead=()=>role()==='barista'&&!!S.me&&posNorm(S.me.position)==='Управляющий'&&!!S.me.location_id;
+const HEAD_TITLES=['Менеджер','Бариста','Джуниор бариста'];
 const cur=()=>S.stack[S.stack.length-1]||{name:S.tab};
 const tapAttrs=(a,extra='')=>`data-a="${a}" ${extra} tabindex="0" role="button"`;
 const fullName=m=>m?((m.real_first?[m.real_first,m.real_last]:[m.first_name,m.last_name]).filter(Boolean).join(' ')||(m.username?'@'+m.username:'Без имени')):'—';
@@ -830,6 +837,10 @@ async function loadAll(){
     db.list('attempts',['created_at',false])
   ]);
   [D.members,D.locations,D.topics,D.materials,D.progress,D.news,D.reads,D.tests,D.keys,D.attempts]=r;
+  if(realRole()!=='admin'){ /* коллеги и заявки своей точки (только имя, должность и точка) — supabase/team.sql */
+    const dir=await db.rpc('team_directory',{}).catch(()=>[]);
+    const have=new Set(D.members.map(m=>m.tg_id)); D.members=D.members.concat((dir||[]).filter(m=>!have.has(m.tg_id)));
+  }
   [D.game,D.board,D.gq,D.gk]=await gm; D.board=D.board||[];
   [D.cards,D.sups]=await hm;
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
@@ -943,6 +954,10 @@ function regMissing(f){
 }
 const regMiss=k=>!!(S.form&&S.form.tried&&regMissing(S.form).includes(k));
 /* уведомления от бота не мешают основному действию: ошибка только в консоли */
+async function headDecide(id,position,reason){
+  try{await db.rpc('head_decide',{p_member:id,p_position:position,p_reason:reason})}
+  catch(e){ if(/head_decide|function|schema/i.test(String(e&&e.message)))throw new Error('Администратору нужно обновить базу (supabase/team.sql)'); throw e }
+}
 function notify(event,member,reason){ if(db&&db.notify)db.notify(event,member,reason).catch(e=>console.warn('notify',e&&e.message)) }
 /* ---------- gate screens ---------- */
 function vGate(){
@@ -991,6 +1006,9 @@ V.profile=()=>{
     ${row('truck','Поставщики','home-go','sups',cnt((D.sups||[]).length))}
     ${row('send','Отправить данные конкурентам','prank','')}
   </div>
+  ${!isAdmin()?`<div class="group">
+    ${row('users','Команда','team-open',isHead()?'req':'loc',isHead()&&pend?`<span class="mdot num">${pend}</span>`:cnt(D.locations.length))}
+  </div>`:''}
   ${isAdmin()?`<div class="h2">Администратор</div>
   <div class="group">
     ${row('users','Команда','team-open','req',pend?`<span class="mdot num">${pend}</span>`:'')}
@@ -1647,18 +1665,23 @@ const tresultActions=()=>{const r=S.tqLast; if(!r)return ''; const ok=r.score_pc
 /* team (admin) */
 V.team=()=>{
   const req=pendingReq(), noForm=pendingNoForm();
-  const seg=`<div class="seg"><button class="${S.teamSeg==='req'?'on':''}" data-a="team-seg" data-v="req">Заявки${req.length?' · '+req.length:''}</button><button class="${S.teamSeg==='people'?'on':''}" data-a="team-seg" data-v="people">Сотрудники</button><button class="${S.teamSeg==='loc'?'on':''}" data-a="team-seg" data-v="loc">Кофейни</button></div>`;
+  const ad=isAdmin(), hd=!ad&&isHead();
+  if(!ad&&!(hd&&S.teamSeg==='req'))S.teamSeg='loc';
+  const segBtn=(v,t)=>`<button class="${S.teamSeg===v?'on':''}" data-a="team-seg" data-v="${v}">${t}</button>`;
+  const seg=ad?`<div class="seg">${segBtn('req','Заявки'+(req.length?' · '+req.length:''))}${segBtn('people','Сотрудники')}${segBtn('loc','Кофейни')}</div>`
+    :hd?`<div class="seg">${segBtn('req','Заявки'+(req.length?' · '+req.length:''))}${segBtn('loc','Кофейни')}</div>`:'';
   let body='';
   if(S.teamSeg==='req'){
-    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[posNorm(m.position),(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:48px"><div class="cap" style="width:100%">Одобрить как:</div>${TITLES.map(t=>`<button class="btn ${posNorm(m.position)===t?'btn-p':'btn-s'} xs" data-a="approve" data-id="${m.tg_id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
-      :empty('userPlus','Новых заявок нет','Отправьте сотрудникам ссылку на бота. Заявка появится здесь, когда сотрудник заполнит анкету.');
-    if(noForm.length)body+=`<div class="h2">Не заполнили анкету <span class="cap num">${noForm.length}</span></div><div class="cap" style="margin:-6px 4px 0">Открыли приложение, но анкету не отправили. Заявка появится выше, когда они заполнят все поля.</div><div class="group">${noForm.map(m=>`<div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(m.username?'@'+m.username:'ID '+m.tg_id)} · ${fmtDate(m.created_at)}</div></div><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div>`).join('')}</div>`;
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[posNorm(m.position),(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:48px"><div class="cap" style="width:100%">Одобрить как:</div>${(ad?TITLES:HEAD_TITLES).map(t=>`<button class="btn ${posNorm(m.position)===t?'btn-p':'btn-s'} xs" data-a="approve" data-id="${m.tg_id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+      :empty('userPlus','Новых заявок нет',ad?'Отправьте сотрудникам ссылку на бота. Заявка появится здесь, когда сотрудник заполнит анкету.':'Здесь появятся заявки сотрудников, которые выбрали вашу точку. Бот пришлёт уведомление.');
+    if(hd)body=`<div class="cap" style="margin:0 4px">Заявки на точку «${esc((D.locations.find(l=>l.id===S.me.location_id)||{}).name||'')}». Менеджера, бариста и джуниора одобряете вы, остальных — администратор.</div>`+body;
+    if(ad&&noForm.length)body+=`<div class="h2">Не заполнили анкету <span class="cap num">${noForm.length}</span></div><div class="cap" style="margin:-6px 4px 0">Открыли приложение, но анкету не отправили. Заявка появится выше, когда они заполнят все поля.</div><div class="group">${noForm.map(m=>`<div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(m.username?'@'+m.username:'ID '+m.tg_id)} · ${fmtDate(m.created_at)}</div></div><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div>`).join('')}</div>`;
   }else if(S.teamSeg==='people'){
     const staff=staffMembers(), groups=TITLES.map(t=>[m=>titleOf(m)===t,t]).concat([[m=>m.role==='blocked','Доступ закрыт']]);
     const has=staff.length||D.members.some(m=>m.role==='blocked');
     body=has?groups.map(([f,l])=>{const list=D.members.filter(m=>(m.role==='blocked')===(l==='Доступ закрыт')&&f(m));return list.length?`<div class="h2">${l} <span class="cap num">${list.length}</span></div><div class="group">${list.map(m=>{const loc=D.locations.find(x=>x.id===m.location_id);return `<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[loc&&loc.name].filter(Boolean).map(esc).join(' · ')||(m.username?'@'+esc(m.username):'Профиль не заполнен')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}).join(''):empty('users','Сотрудников пока нет','');
   }else{
-    body=`<button class="btn btn-p full" data-a="loc-new">${ic('plus',20)}Добавить кофейню</button>`+(D.locations.length?`<div class="group">${D.locations.map(l=>{const n=staffMembers().filter(m=>m.location_id===l.id).length;return `<div class="row tap" ${tapAttrs('go',`data-v="loc" data-id="${l.id}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div><div class="r2">${l.address?esc(l.address)+' · ':''}${n} ${plural(n,'сотрудник','сотрудника','сотрудников')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('store','Кофеен пока нет','Добавьте точки сети, чтобы указывать их в профилях сотрудников.'));
+    body=(ad?`<button class="btn btn-p full" data-a="loc-new">${ic('plus',20)}Добавить кофейню</button>`:'')+(D.locations.length?`<div class="group">${(ad?D.locations:D.locations.slice().sort((a,b)=>(b.id===S.me.location_id)-(a.id===S.me.location_id))).map(l=>{const n=staffMembers().filter(m=>m.location_id===l.id).length;return `<div class="row tap" ${tapAttrs('go',`data-v="loc" data-id="${l.id}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div><div class="r2">${!ad&&l.id===S.me.location_id?'Ваша точка · ':''}${l.address?esc(l.address)+' · ':''}${n} ${plural(n,'сотрудник','сотрудника','сотрудников')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('store','Кофеен пока нет','Добавьте точки сети, чтобы указывать их в профилях сотрудников.'));
   }
   return `<div class="view"><div class="lt">Команда</div>${seg}${body}</div>`;
 };
@@ -1679,7 +1702,7 @@ V.person=()=>{
   ${D.locations.length?locPickRow(f.location_id):`<div class="cap" style="margin:0 4px">Сначала добавьте кофейни во вкладке «Кофейни».</div>`}
 </div>`;
 };
-/* кофейня: информация, оборудование, сотрудники (видит администратор) */
+/* кофейня: информация, оборудование, сотрудники (видят все, меняет администратор) */
 const EQ_TYPES=[['Кофемашина','coffee'],['Кофемолка для эспрессо','grinder'],['Кофемолка для других зёрен','grinder'],['Соковыжималка','juicer'],['Блендер','blender'],['Термопот','kettle'],['Фильтр для воды','drop'],['Холодильник','fridge'],['Другое','box']];
 const eqIcon=t=>t==='Кофемолка'?'grinder':(EQ_TYPES.find(x=>x[0]===t)||EQ_TYPES[EQ_TYPES.length-1])[1];
 const eqRank=t=>{const i=EQ_TYPES.findIndex(x=>x[0]===t);return i<0?(t==='Кофемолка'?1:99):i};
@@ -1687,7 +1710,7 @@ const locEq=l=>(Array.isArray(l&&l.equipment)?l.equipment:[]).filter(x=>x&&(x.mo
 V.loc=(id)=>{
   const l=D.locations.find(x=>x.id===id); if(!l)return `<div class="view">${empty('store','Кофейня не найдена','Возможно, её удалили.')}</div>`;
   const staff=staffMembers().filter(m=>m.location_id===l.id).sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
-  const eq=locEq(l), ids=new Set(staff.map(m=>m.tg_id));
+  const eq=locEq(l), ids=new Set(staff.map(m=>m.tg_id)), ad=isAdmin();
   const best=Object.values(D.attempts.filter(a=>ids.has(a.member_id)).reduce((o,a)=>{const k=a.member_id+'_'+a.test_id;if(!o[k]||a.score_pct>o[k].score_pct)o[k]=a;return o},{}));
   const avg=best.length?Math.round(best.reduce((s,a)=>s+a.score_pct,0)/best.length)+'%':'—';
   const info=[['clock','Часы работы',l.hours],['phone','Телефон точки',l.phone]].filter(x=>(x[2]||'').trim());
@@ -1695,12 +1718,12 @@ V.loc=(id)=>{
 <div class="view">
   <div class="lt">${esc(l.name)}</div>
   ${l.address?`<div class="ploc" style="justify-content:flex-start;margin:-8px 4px 0">${ic('pin',15)}${esc(l.address)}</div>`:''}
-  <div class="stats"><div class="stat"><b>${staff.length}</b><span>${plural(staff.length,'сотрудник','сотрудника','сотрудников')}</span></div><div class="stat"><b>${eq.length}</b><span>оборудование</span></div><div class="stat"><b>${avg}</b><span>средний балл тестов</span></div></div>
+  <div class="stats"${ad?'':' style="grid-template-columns:repeat(2,1fr)"'}><div class="stat"><b>${staff.length}</b><span>${plural(staff.length,'сотрудник','сотрудника','сотрудников')}</span></div><div class="stat"><b>${eq.length}</b><span>оборудование</span></div>${ad?`<div class="stat"><b>${avg}</b><span>средний балл тестов</span></div>`:''}</div>
   ${info.length?`<div class="h2">О точке</div><div class="group">${info.map(([i,t,v])=>`<div class="row"><span class="ib">${ic(i,18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${t}</div><div class="r1">${esc(v)}</div></div></div>`).join('')}</div>`:''}
   <div class="h2">Оборудование ${eq.length?`<span class="cap num">${eq.length}</span>`:''}</div>
-  ${eq.length?`<div class="group">${eq.map(e=>`<div class="row"><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено. Нажмите «Изменить» внизу.</div>`}
+  ${eq.length?`<div class="group">${eq.map(e=>`<div class="row"><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено.${ad?' Нажмите «Изменить» внизу.':''}</div>`}
   <div class="h2">Сотрудники ${staff.length?`<span class="cap num">${staff.length}</span>`:''}</div>
-  ${staff.length?`<div class="group">${staff.map(m=>`<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(titleOf(m))}</div></div><span class="chev">${ic('chevR',18)}</span></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">На этой точке пока никого нет. Точку назначают в карточке сотрудника.</div>`}
+  ${staff.length?`<div class="group">${staff.map(m=>`<div class="row${ad?' tap" '+tapAttrs('person',`data-id="${m.tg_id}"`):'"'}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}${m.tg_id===S.me.tg_id?' <span class="cap">· вы</span>':''}</div><div class="r2">${esc(titleOf(m))}</div></div>${ad?`<span class="chev">${ic('chevR',18)}</span>`:''}</div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">На этой точке пока никого нет.${ad?' Точку назначают в карточке сотрудника.':''}</div>`}
 </div>`;
 };
 V.locEdit=()=>{const f=S.form; return `
@@ -1732,10 +1755,15 @@ function render(){
   document.getElementById('device').classList.toggle('nonav',noNav);
   sc.classList.toggle('narrow',!S.gate&&(NO_TABS.includes(v.name)||['profile','game'].includes(v.name)));
   if(S.gate){
+    lastNav=null; dropGhost();
     sc.innerHTML=vGate(); tb.hidden=true; ab.hidden=true;
     if(IN_TG)tgTry(()=>{TG.BackButton.hide();TG.disableClosingConfirmation()});
     return;
   }
+  const depth=S.stack.length;
+  const dir=lastNav&&lastNav.tab===S.tab&&depth!==lastNav.depth&&!afterRender&&!calm()?Math.sign(depth-lastNav.depth):0;
+  lastNav={tab:S.tab,depth};
+  const ghost=dir?snapshotPage(sc,dir):null;
   drawing=true;
   sc.innerHTML=(!IN_TG&&S.stack.length&&v.name!=='gamePlay'?`<div class="backrow"><button class="backbtn" data-a="back">${ic('chevR',18)}Назад</button></div>`:'')+V[v.name](v.p);
   drawing=false;
@@ -1751,6 +1779,7 @@ function render(){
   bindAfter(v.name);
   loadImages();
   if(afterRender){const f=afterRender;afterRender=null;try{f()}catch(e){console.error(e)}}
+  if(ghost)slidePages(sc,ghost,dir);
   if(IN_TG)tgTry(()=>{
     S.stack.length?TG.BackButton.show():TG.BackButton.hide();
     v.name==='quiz'||v.name==='tquiz'?TG.enableClosingConfirmation():TG.disableClosingConfirmation();
@@ -1761,7 +1790,7 @@ function renderActions(){
   const v=cur();
   const acts={
     gamePlay:gamePlayActions, gameResult:gameResultActions, gqEdit:()=>saveCancel('gq-save',S.form&&S.form.id?'gq-del':null,S.form&&S.form.id),
-    loc:()=>`<button class="btn btn-p" data-a="loc-edit" data-id="${v.p}">${ic('edit',18)}Изменить</button>`, card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'),
+    loc:()=>isAdmin()?`<button class="btn btn-p" data-a="loc-edit" data-id="${v.p}">${ic('edit',18)}Изменить</button>`:'', card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'),
     lesson:()=>lessonActions(v.p), topic:()=>topicActions(v.p), tquiz:tquizActions, tresult:tresultActions, newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
@@ -1895,6 +1924,28 @@ function slideIn(dir){
   if(calm())return;
   const v=document.querySelector('#scroll .view'); if(!v)return;
   v.animate([{opacity:0,transform:`translateX(${dir*48}px)`},{opacity:1,transform:'none'}],{duration:340,easing:EASE});
+}
+/* переход вперёд и назад по всему приложению, как в iOS */
+let lastNav=null, ghostEl=null;
+function dropGhost(){
+  if(ghostEl){ghostEl.remove();ghostEl=null}
+  const sc=document.getElementById('scroll'); if(sc){sc.getAnimations().forEach(a=>a.cancel());sc.classList.remove('sliding','ontop')}
+}
+function snapshotPage(sc,dir){
+  dropGhost();
+  const g=sc.cloneNode(true), st=sc.scrollTop;
+  g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  g.classList.remove('enter'); g.classList.add('ghost'); g.setAttribute('aria-hidden','true'); g.inert=true;
+  sc.parentNode.insertBefore(g,dir>0?sc:sc.nextSibling); /* вперёд: новый экран сверху; назад: уходящий сверху */
+  g.scrollTop=st; ghostEl=g; return g;
+}
+function slidePages(sc,g,dir){
+  const o={duration:420,easing:EASE};
+  sc.classList.add('sliding'); if(dir>0)sc.classList.add('ontop'); else g.classList.add('ontop');
+  const a=dir>0
+    ?[sc.animate([{transform:'translateX(100%)'},{transform:'none'}],o), g.animate([{transform:'none',opacity:1},{transform:'translateX(-28%)',opacity:.55}],{...o,fill:'forwards'})]
+    :[g.animate([{transform:'none'},{transform:'translateX(100%)'}],{...o,fill:'forwards'}), sc.animate([{transform:'translateX(-28%)',opacity:.55},{transform:'none',opacity:1}],o)];
+  a[1].finished.then(()=>{if(ghostEl===g)dropGhost()}).catch(()=>{});
 }
 function popIn(sel){
   if(calm())return;
@@ -2036,7 +2087,7 @@ async function act(a,d){
     }
     case 'sec-tog': {const c=S.secClosed||(S.secClosed=new Set()); c.has(d.v)?c.delete(d.v):c.add(d.v); const el=document.getElementById('sec'+d.v.split(':').pop()); if(el){el.classList.toggle('closed');haptic('sel');return} break}
     case 'sec-go': {const el=document.getElementById(d.v), sc=document.getElementById('scroll'); if(!el)return; el.classList.remove('closed'); if(el.id.startsWith('sec')){const k=cur().p+':'+el.id.slice(3); S.secClosed&&S.secClosed.delete(k)} sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-80,behavior:calm()?'auto':'smooth'}); return}
-    case 'lesson-open': S.stack.push({name:'lesson',p:d.id}); navFlag=true; afterRender=()=>slideIn(1); break;
+    case 'lesson-open': S.stack.push({name:'lesson',p:d.id}); navFlag=true; break;
     case 'lesson-step': S.stack[S.stack.length-1]={name:'lesson',p:d.id}; navFlag=true; haptic('imp','light'); afterRender=()=>slideIn(+d.v||1); break;
     case 'complete-next': {
       const P=lessonPos(d.id); if(!P)return;
@@ -2086,8 +2137,8 @@ async function act(a,d){
     case 'prank': sheet(`<h3>Отправить данные конкурентам</h3><p>Выберите, кому отправить тех карты, рецепты и поставщиков</p>${[['Z','Zebra'],['D','Drinkit'],['ED','Espresso Day']].map(([l,n])=>`<button class="opt" data-a="prank-go" data-v="${n}"><span class="lg">${l}</span>${n}</button>`).join('')}<button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
     case 'prank-go': {sheet(''); const o=document.createElement('div'); o.className='prank'; o.innerHTML=`<div class="prank-wait"><div class="spin"></div>Отправляем данные в ${esc(d.v)}…</div>`; document.body.appendChild(o);
       setTimeout(()=>{ haptic('notif','warning'); o.innerHTML=`<img src="prank.webp" alt=""><span class="prank-x">${ic('x',18,2.2)}</span>`; o.animate([{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'}); o.onclick=()=>o.remove() },1300); return}
-    case 'home-go': S.stack.push({name:d.v}); navFlag=true; afterRender=()=>slideIn(1); break;
-    case 'team-open': S.teamSeg=d.v; S.stack.push({name:'team'}); navFlag=true; afterRender=()=>slideIn(1); break;
+    case 'home-go': S.stack.push({name:d.v}); navFlag=true; break;
+    case 'team-open': S.teamSeg=d.v; S.stack.push({name:'team'}); navFlag=true; break;
     case 'card-cat': S.cardCat=d.v; break;
     case 'card-new': openForm('cardEdit',{id:null,title:'',category:S.cardCat||'',vol:'',image_path:null,ingredients:[{name:'',q:['']}],steps:[''],notes:'',video_url:''}); break;
     case 'card-edit': {const c=D.cards.find(x=>x.id===d.id); if(!c)return; openForm('cardEdit',{id:c.id,title:c.title,category:c.category||'',vol:cardVols(c).join(', '),image_path:c.photo_path||null,origImage:c.photo_path||null,ingredients:(c.ingredients||[]).map(x=>({name:x.name||'',q:(x.q||[]).slice()})),steps:(c.steps||[]).slice(),notes:c.notes||'',video_url:c.video_url||''}); break}
@@ -2300,14 +2351,18 @@ async function act(a,d){
 
     /* team */
     case 'team-seg': S.teamSeg=d.v; break;
-    case 'approve': {if(!TITLES.includes(d.v))return; return run(async()=>{await db.update('members',{tg_id:+d.id},{role:roleFor(d.v),position:d.v,approved_at:new Date().toISOString()}); notify('approved',+d.id); await loadAll()},'Доступ открыт: '+d.v.toLowerCase())}
-    case 'reject': {const m=memberById(+d.id); sheet(`<h3>Отклонить заявку?</h3><p>${esc(m?fullName(m):'')} не получит доступ. Бот отправит ему сообщение с причиной. Позже доступ можно открыть в списке сотрудников.</p>
+    case 'approve': {if(!(isAdmin()?TITLES:HEAD_TITLES).includes(d.v))return; return run(async()=>{
+      if(isAdmin())await db.update('members',{tg_id:+d.id},{role:roleFor(d.v),position:d.v,approved_at:new Date().toISOString()});
+      else await headDecide(+d.id,d.v,null);
+      notify('approved',+d.id); await loadAll()},'Доступ открыт: '+d.v.toLowerCase())}
+    case 'reject': {const m=memberById(+d.id); sheet(`<h3>Отклонить заявку?</h3><p>${esc(m?fullName(m):'')} не получит доступ. Бот отправит ему сообщение с причиной.${isAdmin()?' Позже доступ можно открыть в списке сотрудников.':''}</p>
       <div class="chips">${['Не работает в нашей сети','Укажите настоящие имя и фамилию','Выберите правильную точку','Повторная заявка'].map(x=>`<button class="chip" data-a="rej-chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <label class="field"><span class="fl">Причина (необязательно)</span><textarea id="rej-reason" rows="3" maxlength="300" placeholder="Например, «Вы не работаете в нашей сети»"></textarea></label>
       <button class="btn btn-danger full" data-a="reject-yes" data-id="${d.id}">Отклонить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return}
     case 'rej-chip': {const t=document.getElementById('rej-reason'); if(t){t.value=d.v; t.focus()} return}
     case 'reject-yes': {const t=document.getElementById('rej-reason'), reason=(t&&t.value||'').trim().slice(0,300)||null; sheet('');
       return run(async()=>{
+        if(!isAdmin()){await headDecide(+d.id,null,reason); notify('rejected',+d.id,reason); await loadAll(); return}
         try{await db.update('members',{tg_id:+d.id},{role:'blocked',reject_reason:reason})}
         catch(e){ if(!/reject_reason/.test(String(e&&e.message)))throw e; await db.update('members',{tg_id:+d.id},{role:'blocked'}) } /* reject.sql ещё не выполнен */
         notify('rejected',+d.id,reason); await loadAll()},'Заявка отклонена')}
@@ -2365,7 +2420,6 @@ function back(){
   if(top&&!['lesson','newsItem','testResults','topic','card','sup'].includes(top.name))S.form=null;
   navFlag=true;
   if(leaving.name==='topic'&&cur().name==='learn')afterRender=()=>popIn(`.tc[data-id="${leaving.p}"]`);
-  else if(leaving.name==='lesson'&&cur().name==='topic')afterRender=()=>slideIn(-1);
   render();
 }
 
