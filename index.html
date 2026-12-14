@@ -485,6 +485,82 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
   .sheet-wrap{align-items:center;justify-content:center}
   .sheet{max-width:440px;padding:26px 24px 22px}
 }
+/* график как в Календаре iPhone */
+.sch{gap:8px}
+.sch-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.sch-top .lt{transition:opacity .15s}
+.sch-pill{display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px;flex:none}
+.sch-pill button{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--ink)}
+.sch-pill button.on{background:var(--ink);color:#fff}
+.sch-tipw{position:relative;display:flex}
+.sch-tip{position:absolute;top:calc(100% + 12px);right:-4px;white-space:nowrap;background:rgba(22,32,46,.9);color:#fff;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:12px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:6}
+.sch-tip::before{content:"";position:absolute;top:-5px;right:18px;width:10px;height:10px;background:rgba(22,32,46,.9);transform:rotate(45deg);border-radius:2px}
+.sch-tip.on{opacity:1;transform:none}
+.sch-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 4px 0;font-size:14px;color:var(--ink-2)}
+.sch-sub>span{display:inline-flex;align-items:center;gap:5px}
+.sch-loc{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:15px;background:var(--surface);font-size:14px;font-weight:500;color:var(--ink)}
+.sch-dr{color:#B25E09}
+.sch-box{margin:-8px -16px 0}
+.sch-head{position:sticky;top:calc(-18px - var(--top));z-index:4;margin:calc(-18px - var(--top)) -16px 0;padding:calc(var(--top) + 18px) 16px 0;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.backrow+.view .sch-head{margin-top:0;padding-top:calc(var(--top) + 8px)}
+.sch-err{margin:0 4px;font-size:13.5px;color:var(--bad)}
+.sch-wd{display:grid;grid-template-columns:repeat(7,1fr);margin:0 -16px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sch-wd span{text-align:center;font-size:12.5px;font-weight:600}
+.sch-wd span.we{color:var(--ink-3)}
+.sch-wk{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line)}
+.sch-ml+.sch-wk{border-top:0}
+.sch-c{min-height:96px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-width:0}
+.sch-c.none{cursor:default}
+.m2 .sch-c{min-height:112px}
+.sch-n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sch-c.we .sch-n{color:var(--ink-3)}
+.sch-c.today .sch-n{background:var(--blue);color:#fff}
+.sch-ml{display:grid;grid-template-columns:repeat(7,1fr)}
+.sch-ml div{font-size:20px;font-weight:700;letter-spacing:-.02em;padding:16px 0 6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sch-ml div.cur{color:var(--blue-ink)}
+.sch-es{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 2px}
+.sch-e{transition:opacity .25s}
+.m1 .sch-e{width:100%;height:6px;border-radius:3px}
+.sch-e.am{background:#F7D88F}.sch-e.mid{background:#A8DDBE}.sch-e.pm{background:#BCC6F4}
+.sch-e.am.my{background:#E9A21C}.sch-e.mid.my{background:#2E9E63}.sch-e.pm.my{background:#5B6BD8}
+.m2 .sch-e{width:100%;border-radius:6px;padding:3px;text-align:left;font-size:10.5px;line-height:1.2;overflow:hidden}
+.m2 .sch-e b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2 .sch-e span{display:block;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2 .sch-e.am{background:#FCEFCD;color:#8A5A00}.m2 .sch-e.mid{background:#DDF2E5;color:#1D6B42}.m2 .sch-e.pm{background:#E3E7FB;color:#3540A0}
+.m2 .sch-e.my{color:#fff}
+.sch-e.draft{background:none!important;box-shadow:inset 0 0 0 1.5px #E9A21C}
+.sch-e.mid.draft{box-shadow:inset 0 0 0 1.5px #2E9E63}.sch-e.pm.draft{box-shadow:inset 0 0 0 1.5px #5B6BD8}
+.m2 .sch-e.draft{color:var(--ink-2)}
+.sch-more{font-size:11px;color:var(--ink-3);line-height:1}
+.mine .sch-e:not(.my){opacity:.13}
+.mine .sch-more{opacity:0}
+.actionbar .sch-today{flex:0 0 auto;padding:0 22px}
+.actionbar .sch-wal{flex:0 0 52px;padding:0}
+.sch-sheet{max-height:calc(100% - 20px);overflow-y:auto}
+.sch-sheet>*{flex:none}
+.sch-h3{display:flex;align-items:center;gap:6px}
+.sch-bar{width:4px;align-self:stretch;border-radius:2px;flex:none;margin:2px 0}
+.sch-bar.am{background:#E9A21C}.sch-bar.mid{background:#2E9E63}.sch-bar.pm{background:#5B6BD8}
+.sch-busy{opacity:.4}
+.sch-time{height:32px;padding:0 10px;border-radius:16px;background:var(--bg);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.sch-time.odd,.sch-odd{color:#B25E09}
+.sch-time.odd{background:#FCEFCD}
+.sch-step{display:flex;align-items:center;background:var(--bg);border-radius:12px;overflow:hidden;flex:none}
+.sch-step button{width:40px;height:34px;font-size:19px;font-weight:500;color:var(--ink)}
+.sch-step b{min-width:48px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.sch-wr{gap:8px}
+.sch-wos{display:flex;gap:5px;flex:none}
+.sch-wo{height:34px;min-width:36px;padding:0 9px;border-radius:17px;background:var(--bg);font-size:13px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.sch-wo.on{background:var(--ink);color:#fff}
+.sch-legend{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 4px}
+.sch-wkp{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sch-wkp h3{text-align:center;flex:1}
+.sch-wkp button{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--bg);color:var(--ink)}
+.sch-wkp button:disabled{opacity:.3}
+.sch-pay{padding:4px 4px 0}
+.sch-big{font-size:42px;font-weight:800;letter-spacing:-.035em;margin:2px 0}
+.sch-tm{display:flex;justify-content:space-between}
+.sch-adj{font-size:12px;font-weight:600;color:var(--ok)}.sch-adj.m{color:#B25E09}
 @media (max-width:360px){.topics{grid-template-columns:repeat(2,1fr)}.stat b{font-size:21px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
 </style>
@@ -557,6 +633,12 @@ const I={
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   pinT:'<path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5"/>',
+  calBars:'<rect x="3" y="5" width="18" height="6" rx="3"/><rect x="3" y="13" width="18" height="6" rx="3"/>',
+  calBlocks:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 7.5h8M6 16.5h6"/>',
+  sunrise:'<path d="M12 3v3M4.2 8.2l2.1 2.1M19.8 8.2l-2.1 2.1M2 17h20M6 17a6 6 0 0 1 12 0M9 21h6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/>',
@@ -631,7 +713,7 @@ function supabaseDb(){
     },
     async loginClientId(){return (await call({action:'client_id'})).client_id},
     /* уведомление от бота: новая заявка (администраторам) или открытый доступ (сотруднику) */
-    async notify(event,member,reason){const {session}=ok(await sb.auth.getSession()); if(!session)return; return call({action:'notify',event,member,reason,token:session.access_token})},
+    async notify(event,member,reason,extra){const {session}=ok(await sb.auth.getSession()); if(!session)return; return call({...(extra||{}),action:'notify',event,member,reason,token:session.access_token})},
     /* сохранённый вход в браузере */
     async webSession(){
       const {session}=ok(await sb.auth.getSession()); if(!session)return null;
@@ -882,6 +964,7 @@ async function signIn(){
 }
 async function boot(){
   stopTimer(); S.stack=[]; S.preview=null; sheet('');
+  S.sch=null;
   if(!db){ return gate(window.__MOCK_DB||window.supabase?'setup':'offline') }
   S.me=null; S.form=null;
   const c=S.idToken?null:await readCache();
@@ -961,7 +1044,7 @@ async function headDecide(id,position,reason){
   try{await db.rpc('head_decide',{p_member:id,p_position:position,p_reason:reason})}
   catch(e){ if(/head_decide|function|schema/i.test(String(e&&e.message)))throw new Error('Администратору нужно обновить базу (supabase/team.sql)'); throw e }
 }
-function notify(event,member,reason){ if(db&&db.notify)db.notify(event,member,reason).catch(e=>console.warn('notify',e&&e.message)) }
+function notify(event,member,reason,extra){ if(db&&db.notify)db.notify(event,member,reason,extra).catch(e=>console.warn('notify',e&&e.message)) }
 /* ---------- gate screens ---------- */
 function vGate(){
   const g=S.gate, m=S.me;
@@ -1010,12 +1093,14 @@ V.profile=()=>{
     ${row('send','Отправить данные конкурентам','prank','')}
   </div>
   ${!isAdmin()?`<div class="group">
+    ${row('cal','График и зарплата','sch-open','')}
     ${row('users','Команда','team-open',isHead()?'req':'loc',isHead()&&pend?`<span class="mdot num">${pend}</span>`:cnt(D.locations.length))}
   </div>`:''}
   ${isAdmin()?`<div class="h2">Администратор</div>
   <div class="group">
     ${row('users','Команда','team-open','req',pend?`<span class="mdot num">${pend}</span>`:'')}
     ${row('store','Кофейни','team-open','loc',cnt(D.locations.length))}
+    ${row('cal','График и зарплата','sch-open','')}
     ${row('eye','Глазами сотрудника','pv-on','')}
   </div>`:''}
 </div>`;
@@ -1743,12 +1828,337 @@ V.locEdit=()=>{const f=S.form; return `
 </div>`};
 const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="${del}" ${delId!=null?`data-id="${delId}"`:''} aria-label="Удалить">${ic('trash',20)}</button>`:''}<button class="btn btn-p" data-a="${save}" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Сохранить'}</button>`;
 
+/* ---------- график и зарплата (supabase/schedule.sql) ---------- */
+const SH_K=['am','mid','pm'];
+const SH_T={am:{n:'Утро',s:8,e:15},mid:{n:'Мидл',s:11,e:19},pm:{n:'Вечер',s:15,e:22}};
+const RATE_POS=['Управляющий','Менеджер','Бариста','Джуниор бариста'];
+const MON_N=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MON_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD_S=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], WD_F=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pday=s=>{const a=String(s).slice(0,10).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+const day0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const wdi=d=>(d.getDay()+6)%7;
+const hnum=t=>{const a=String(t).split(':').map(Number);return a[0]+(a[1]||0)/60};
+const hstr=h=>`${Math.floor(h)}:${p2(Math.round(h%1*60))}`;
+const hdb=h=>`${p2(Math.floor(h))}:${p2(Math.round(h%1*60))}`;
+const hrs=h=>(Math.round(h*10)/10).toString().replace('.',',');
+const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/[  ,]/g,' ')+' ₸';
+const shLen=r=>hnum(r.ends)-hnum(r.starts);
+const shHours=r=>shLen(r)+(+r.adj_hours||0);
+const shOdd=r=>hnum(r.starts)!==SH_T[r.kind].s||hnum(r.ends)!==SH_T[r.kind].e;
+const shSpan=r=>hstr(hnum(r.starts))+'–'+hstr(hnum(r.ends));
+const weekText=w=>{const a=pday(w),b=addD(a,6);return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MON_G[b.getMonth()]}`:`${a.getDate()} ${MON_G[a.getMonth()]} – ${b.getDate()} ${MON_G[b.getMonth()]}`};
+const dayTitle=d=>{const w=WD_F[wdi(d)];return w[0].toUpperCase()+w.slice(1)+', '+d.getDate()+' '+MON_G[d.getMonth()]};
+
+function schState(){
+  if(!S.sch){
+    let lim=230; try{lim=+localStorage.getItem('mcb-sch-limit')||230}catch(e){}
+    S.sch={loc:null,mode:1,mine:false,rows:null,rates:null,wishes:{},plan:ymd(addD(monday(day0()),7)),need:{am:2,mid:1,pm:2},limit:lim,payM:0,payTab:'me',hinted:false,jump:false,err:null,q:Promise.resolve()};
+  }
+  return S.sch;
+}
+const schPlan=()=>isAdmin()||isHead();
+const schLoc=()=>{const s=schState();if(isAdmin())return s.loc||S.me.location_id||(D.locations[0]&&D.locations[0].id)||null;return viewMe().location_id||null};
+const schMe=()=>viewMe().tg_id;
+const schStaff=loc=>staffMembers().filter(m=>m.location_id===loc&&m.role!=='admin').sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
+const schRate=m=>{const r=(S.sch.rates||[]).find(x=>x.position===titleOf(m));return r?+r.rate:0};
+const schDay=v=>(S.sch.rows||[]).filter(r=>r.day===v).sort((a,b)=>SH_K.indexOf(a.kind)-SH_K.indexOf(b.kind)||hnum(a.starts)-hnum(b.starts));
+const schNoDb=e=>/schedule_|wish_|wishes_|pay_rates|function|schema|relation/i.test(String(e&&e.message))?new Error('Администратору нужно обновить базу (supabase/schedule.sql)'):e;
+const schRO=()=>{if(S.preview){toast('Просмотр: изменения не сохраняются');return true}return false};
+
+async function schLoad(){
+  const s=schState(), loc=schLoc(); s.err=null;
+  if(!loc){s.rows=[];return}
+  const t=day0(), f=monday(new Date(t.getFullYear(),t.getMonth()-1,1)), e=new Date(t.getFullYear(),t.getMonth()+2,0);
+  s.from=ymd(f); s.to=ymd(addD(e,6-wdi(e)));
+  try{
+    const [rows,rates]=await Promise.all([db.rpc('schedule_get',{p_loc:loc,p_from:s.from,p_to:s.to}),s.rates||db.list('pay_rates')]);
+    s.rows=(rows||[]).map(r=>({...r,day:String(r.day).slice(0,10)})).filter(r=>schPlan()||r.published); s.rates=rates||[]; s.lid=loc;
+  }catch(e){console.error(e);s.rows=s.rows||[];s.err=errMsg(schNoDb(e))}
+}
+function schRedraw(){const n=cur().name; if(n==='sched'||n==='pay')render()}
+async function schWishes(week,force){
+  const s=schState(), k=schLoc()+'|'+week;
+  if(!s.wishes[k]||force){try{s.wishes[k]=await db.rpc('wishes_get',{p_loc:schLoc(),p_week:week})||[]}catch(e){s.wishes[k]=[];throw schNoDb(e)}}
+  return s.wishes[k];
+}
+
+/* календарь: месяцы одной лентой, как в Календаре iPhone */
+function schCal(){
+  const s=S.sch, me=schMe(), t0=ymd(day0()), t=day0();
+  const start=monday(new Date(t.getFullYear(),t.getMonth()-1,1)), endM=new Date(t.getFullYear(),t.getMonth()+2,0);
+  const cell=(x,col)=>{
+    if(!x)return '<div class="sch-c none"></div>';
+    const v=ymd(x), list=s.rows?schDay(v):[];
+    let ev='';
+    if(s.mode===1){ev=list.slice(0,5).map(r=>`<i class="sch-e ${r.kind}${r.member_id===me?' my':''}${r.published?'':' draft'}"></i>`).join('')+(list.length>5?`<span class="sch-more">+${list.length-5}</span>`:'')}
+    else ev=SH_K.map(k=>{const g=list.filter(r=>r.kind===k);if(!g.length)return '';const my=g.find(r=>r.member_id===me),w=my||g[0],m=memberById(w.member_id);
+      return `<div class="sch-e ${k}${my?' my':''}${g.some(r=>!r.published)?' draft':''}"><b>${my?'Вы':esc(m?(m.real_first||m.first_name||'—'):'—')}${g.length>1?' +'+(g.length-1):''}</b><span>${hstr(hnum(w.starts))}${shOdd(w)?'–'+hstr(hnum(w.ends)):''}</span></div>`}).join('');
+    return `<div class="sch-c${col>=5?' we':''}${v===t0?' today':''}" ${tapAttrs('sch-day',`data-v="${v}"`)} aria-label="${esc(dayTitle(x))}"><span class="sch-n">${x.getDate()}</span><div class="sch-es">${ev}</div></div>`;
+  };
+  let h='',d=start;
+  while(d<=endM){
+    const wk=[...Array(7)].map((_,i)=>addD(d,i)), cut=wk.findIndex(x=>x.getDate()===1&&x<=endM);
+    const row=a=>`<div class="sch-wk">${a.map((x,i)=>cell(x&&x<=endM?x:null,i)).join('')}</div>`;
+    if(cut>=0){
+      if(cut>0)h+=row(wk.map((x,i)=>i<cut?x:null));
+      const m=wk[cut].getMonth();
+      h+=`<div class="sch-ml" data-m="${m}">${'<span></span>'.repeat(cut)}<div class="${m===t.getMonth()?'cur':''}" style="grid-column:${cut+1}/8">${MON_N[m]}</div></div>`+row(wk.map((x,i)=>i>=cut?x:null));
+    }else h+=row(wk);
+    d=addD(d,7);
+  }
+  return h;
+}
+V.sched=()=>{
+  const s=schState(), loc=D.locations.find(l=>l.id===schLoc()), plan=schPlan();
+  if(!loc)return `<div class="view"><div class="lt">График</div>${empty('cal','Точка не указана',isAdmin()?'Сначала добавьте кофейню.':'Попросите администратора указать вашу точку в профиле.')}</div>`;
+  const drafts=plan&&(s.rows||[]).some(r=>!r.published);
+  return `<div class="view sch">
+  <div class="sch-head"><div class="sch-top"><div class="lt" id="sch-ttl">${MON_N[day0().getMonth()]}</div>
+    <div class="sch-pill glass"><button data-a="sch-mode" aria-label="${s.mode===1?'Подробный вид':'Вид полосками'}" title="${s.mode===1?'Подробный вид':'Вид полосками'}">${ic(s.mode===1?'calBlocks':'calBars',22)}</button><button data-a="sch-mine" class="${s.mine?'on':''}" aria-pressed="${s.mine}" aria-label="Мои смены" title="Мои смены">${ic('user',21)}</button><span class="sch-tipw"><button data-a="sch-plus" id="sch-plus" aria-label="${plan?'Составить график':'Пожелания по графику'}">${ic('plus',22)}</button><span class="sch-tip" id="sch-tip" aria-hidden="true">${plan?'Составить график':'Пожелания по графику'}</span></span></div></div>
+  <div class="sch-sub">${isAdmin()&&!S.preview?`<button class="sch-loc" data-a="sch-loc">${ic('store',15)}${esc(loc.name)}${ic('chevD',14)}</button>`:`<span>${ic('store',15)}${esc(loc.name)}</span>`}${s.rows===null?'<span>· загружаем…</span>':''}${drafts?'<span class="sch-dr">· есть черновик</span>':''}</div>
+  ${s.err?`<div class="sch-err">${esc(s.err)}</div>`:''}
+  <div class="sch-wd">${['п','в','с','ч','п','с','в'].map((x,i)=>`<span${i>=5?' class="we"':''}>${x}</span>`).join('')}</div></div>
+  <div class="sch-box"><div class="sch-cal m${s.mode}${s.mine?' mine':''}">${schCal()}</div></div>
+</div>`;
+};
+function schActions(){
+  const s=S.sch||{}, dr=schPlan()&&(s.rows||[]).some(r=>!r.published);
+  return `<button class="btn btn-s sch-today" data-a="sch-today">Сегодня</button>${dr?`<button class="btn btn-p" data-a="sch-publish" ${S.busy?'disabled':''}>${S.busy?'Публикуем…':'Опубликовать'}</button>`:'<span style="flex:1"></span>'}<button class="btn btn-s sch-wal" data-a="sch-pay" aria-label="Зарплата" title="Зарплата">${ic('wallet',22)}</button>`;
+}
+function schJump(smooth){
+  const sc=document.getElementById('scroll'), t=document.querySelector('.sch-c.today'); if(!t)return;
+  const top=schTop(t);
+  sc.scrollTo({top,behavior:smooth?'smooth':'auto'}); S.sch.jumpTop=top;
+}
+function schTop(el){const sc=document.getElementById('scroll'),h=document.querySelector('.sch-head');return Math.max(0,el.closest('.sch-wk').getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-(h?h.offsetHeight:0)-(el.classList.contains('today')?97:6))}
+function schTitle(){
+  if(cur().name!=='sched')return;
+  const ttl=document.getElementById('sch-ttl'), wd=document.querySelector('.sch-wd'); if(!ttl||!wd)return;
+  const lim=wd.getBoundingClientRect().bottom+30; let m=null;
+  document.querySelectorAll('.sch-ml').forEach(l=>{if(l.getBoundingClientRect().top<lim)m=+l.dataset.m});
+  if(m==null)m=(day0().getMonth()+11)%12;
+  if(ttl.textContent!==MON_N[m])ttl.textContent=MON_N[m];
+}
+document.getElementById('scroll').addEventListener('scroll',schTitle,{passive:true});
+function bindSched(){
+  const s=S.sch; if(!s)return;
+  if(s.jump){s.jump=false;schJump(false)}
+  schTitle();
+  const pb=document.getElementById('sch-plus'), tip=document.getElementById('sch-tip'); if(!pb||!tip)return;
+  let lp; const on=()=>tip.classList.add('on'), off=()=>tip.classList.remove('on');
+  pb.addEventListener('mouseenter',on); pb.addEventListener('mouseleave',off); pb.addEventListener('focus',on); pb.addEventListener('blur',off);
+  pb.addEventListener('touchstart',()=>{lp=setTimeout(on,350)},{passive:true}); pb.addEventListener('touchend',()=>{clearTimeout(lp);setTimeout(off,1400)});
+  if(!s.hinted){s.hinted=true;setTimeout(()=>{if(document.getElementById('sch-tip')===tip)on()},600);setTimeout(off,3400)}
+}
+
+/* карточка дня; у управляющего — редактирование черновика */
+async function schDaySheet(v){
+  const s=S.sch, d=pday(v), list=schDay(v), me=schMe(), loc=schLoc();
+  const edit=schPlan()&&v>=ymd(day0());
+  let wish={};
+  if(edit){try{(await schWishes(ymd(monday(d)))).forEach(w=>wish[w.member_id]=w.days[wdi(d)])}catch(e){}}
+  const WL={any:'любая смена',off:'просит выходной',am:'просит утро',mid:'просит мидл',pm:'просит вечер'};
+  const sec=k=>{
+    const g=list.filter(r=>r.kind===k);
+    if(!edit&&!g.length)return '';
+    const rows=edit?schStaff(loc).map(m=>{const r=list.find(x=>x.member_id===m.tg_id),on=r&&r.kind===k,busy=r&&!on;
+        return `<div class="row${busy?' sch-busy':' tap'}" ${busy?'':tapAttrs('sch-tog',`data-m="${m.tg_id}" data-v="${v}" data-k="${k}"`)}><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span><div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${busy?'на смене «'+SH_T[r.kind].n.toLowerCase()+'»':esc(WL[wish[m.tg_id]]||titleOf(m))}</div></div>${on?`<button class="sch-time${shOdd(r)?' odd':''}" data-a="sch-time" data-m="${m.tg_id}" data-v="${v}">${shSpan(r)}</button>`:''}</div>`}).join('')
+      :g.map(r=>{const m=memberById(r.member_id);return `<div class="row"><span class="sch-bar ${k}"></span><div class="rt"><div class="r1">${esc(fullName(m))}${r.member_id===me?' <span class="cap">· вы</span>':''}</div><div class="r2"><span class="${shOdd(r)?'sch-odd':''}">${shSpan(r)}${shOdd(r)?(hnum(r.starts)>SH_T[k].s?' · позже':'')+(hnum(r.ends)<SH_T[k].e?' · раньше':''):''}</span> · ${esc(titleOf(m))}</div></div></div>`}).join('');
+    return `<div class="h3 sch-h3">${ic(k==='am'?'sunrise':k==='mid'?'sun':'moon',15,2)}${SH_T[k].n} · ${hstr(SH_T[k].s)}–${hstr(SH_T[k].e)}</div><div class="group">${rows||''}</div>`;
+  };
+  const body=SH_K.map(sec).join('');
+  sheet(`<h3>${esc(dayTitle(d))}</h3>${body||`<p>${edit?'':'Смен в этот день нет.'}</p>`}${edit?'<p style="margin-top:4px">Отметьте, кто выходит. Нажмите на время, если человек начинает позже или уходит раньше. Изменения сохраняются как черновик.</p>':''}<button class="btn btn-s full" data-a="sheetclose">Готово</button>`);
+  const sh=document.querySelector('#sheet .sheet'); if(sh)sh.classList.add('sch-sheet');
+}
+/* сохранить неделю целиком; сохранения идут по очереди */
+function schSaveWeek(week){
+  const s=S.sch, loc=schLoc(), end=ymd(addD(pday(week),6));
+  const rows=s.rows.filter(r=>r.day>=week&&r.day<=end).map(r=>({member_id:r.member_id,day:r.day,kind:r.kind,starts:hdb(hnum(r.starts)),ends:hdb(hnum(r.ends))}));
+  s.q=s.q.then(()=>db.rpc('schedule_save',{p_loc:loc,p_week:week,p_rows:rows})).then(()=>schLoad()).catch(e=>{console.error(e);toast(errMsg(schNoDb(e)),true);return schLoad()}).then(schRedraw);
+  return s.q;
+}
+function schTimeSheet(m,v){
+  const r=S.sch.rows.find(x=>x.member_id===m&&x.day===v); if(!r)return;
+  const p=memberById(m), b=(k,dv)=>`<button data-a="sch-tset" data-m="${m}" data-v="${v}" data-k="${k}" data-d="${dv}" aria-label="${dv<0?'Меньше':'Больше'}">${dv<0?'−':'+'}</button>`;
+  sheet(`<h3>${esc(fullName(p))} · ${SH_T[r.kind].n.toLowerCase()}</h3><p>${esc(dayTitle(pday(v)))}. Обычно ${SH_T[r.kind].n.toLowerCase()} — ${hstr(SH_T[r.kind].s)}–${hstr(SH_T[r.kind].e)}.</p>
+  <div class="group"><div class="row"><div class="rt"><div class="r1">Начало</div></div><div class="sch-step">${b('s',-.5)}<b>${hstr(hnum(r.starts))}</b>${b('s',.5)}</div></div>
+  <div class="row"><div class="rt"><div class="r1">Конец</div></div><div class="sch-step">${b('e',-.5)}<b>${hstr(hnum(r.ends))}</b>${b('e',.5)}</div></div>
+  <div class="row"><div class="rt"><div class="r1">Часов</div></div><span class="cap">${hrs(shLen(r))} ч</span></div></div>
+  <button class="btn btn-p full" data-a="sch-tdone" data-m="${m}" data-v="${v}">Готово</button>`);
+}
+
+/* «+»: пожелания сотрудника или подбор графика у управляющего */
+async function schPlus(){
+  const s=S.sch, loc=schLoc(); if(!loc)return;
+  if(schPlan())return schPlanSheet();
+  const week=ymd(addD(monday(day0()),7));
+  let mine=null; try{mine=(await schWishes(week,true)).find(w=>w.member_id===schMe())}catch(e){toast(errMsg(e),true);return}
+  s.wf={week,days:mine?[...mine.days]:Array(7).fill('any'),note:mine&&mine.note||'',sent:!!mine};
+  schWishSheet();
+}
+function schWishSheet(){
+  const f=S.sch.wf, a=pday(f.week);
+  const opt=(i,k,lbl,icon)=>`<button class="sch-wo${f.days[i]===k?' on':''}" data-a="sch-wish" data-i="${i}" data-k="${k}" aria-pressed="${f.days[i]===k}" aria-label="${lbl}" title="${lbl}">${icon?ic(icon,17,2):lbl}</button>`;
+  sheet(`<h3>Пожелания на ${weekText(f.week)}</h3><p>Отметьте, когда удобно работать. Ничего не выбрано — подойдёт любая смена.</p>
+  <div class="group">${WD_S.map((w,i)=>`<div class="row sch-wr"><div class="rt"><div class="r1">${w}, ${addD(a,i).getDate()}</div></div><div class="sch-wos">${opt(i,'am','Утро','sunrise')}${opt(i,'mid','Мидл','sun')}${opt(i,'pm','Вечер','moon')}${opt(i,'off','Выходной')}</div></div>`).join('')}</div>
+  <div class="sch-legend">${ic('sunrise',14,2)}утро ${ic('sun',14,2)}мидл ${ic('moon',14,2)}вечер</div>
+  <label class="field"><textarea id="sch-note" rows="2" style="min-height:52px" placeholder="Комментарий, например «в среду могу только с 12:00»">${esc(f.note)}</textarea></label>
+  <button class="btn btn-p full" data-a="sch-wsend">${f.sent?'Обновить пожелания':'Отправить'}</button>`);
+  const sh=document.querySelector('#sheet .sheet'); if(sh)sh.classList.add('sch-sheet');
+}
+async function schPlanSheet(){
+  const s=S.sch, loc=schLoc(), staff=schStaff(loc);
+  let w=[]; try{w=await schWishes(s.plan)}catch(e){toast(errMsg(e),true)}
+  const has=s.rows.some(r=>r.day>=s.plan&&r.day<=ymd(addD(pday(s.plan),6))), cw=ymd(monday(day0()));
+  const st=(k,lbl,sub)=>`<div class="row"><div class="rt"><div class="r1">${lbl}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><div class="sch-step"><button data-a="sch-need" data-k="${k}" data-d="-1" aria-label="Меньше">−</button><b>${k==='limit'?s.limit:s.need[k]}</b><button data-a="sch-need" data-k="${k}" data-d="1" aria-label="Больше">+</button></div></div>`;
+  sheet(`<div class="sch-wkp"><button data-a="sch-week" data-d="-7" ${s.plan<=cw?'disabled':''} aria-label="Предыдущая неделя">${ic('chevL',20)}</button><h3>График на ${weekText(s.plan)}</h3><button data-a="sch-week" data-d="7" aria-label="Следующая неделя">${ic('chevR',20)}</button></div>
+  <div class="group"><div class="row tap" ${tapAttrs('sch-wishes')}><div class="rt"><div class="r1">Пожелания</div></div><span class="cap">${w.filter(x=>staff.some(m=>m.tg_id===x.member_id)).length} из ${staff.length}</span><span class="chev">${ic('chevR',18)}</span></div>
+  ${st('limit','Часов на неделю','Лимит по ФОТ')}</div>
+  <div class="h3">Человек на смене</div>
+  <div class="group">${st('am','Утро',hstr(SH_T.am.s)+'–'+hstr(SH_T.am.e))}${st('mid','Мидл',hstr(SH_T.mid.s)+'–'+hstr(SH_T.mid.e))}${st('pm','Вечер',hstr(SH_T.pm.s)+'–'+hstr(SH_T.pm.e))}</div>
+  <p style="margin-top:6px">Приложение подберёт смены по пожеланиям и лимиту часов. Черновик появится в календаре пунктиром: людей и время можно поменять, потом нажать «Опубликовать».${has?' Уже составленные смены этой недели будут заменены.':''}</p>
+  <button class="btn btn-p full" data-a="sch-auto" ${S.busy?'disabled':''}>${has?'Подобрать заново':'Подобрать график'}</button>`);
+  const sh=document.querySelector('#sheet .sheet'); if(sh)sh.classList.add('sch-sheet');
+}
+async function schWishList(){
+  const s=S.sch, staff=schStaff(schLoc()); let w=[]; try{w=await schWishes(s.plan,true)}catch(e){toast(errMsg(e),true)}
+  const sum=x=>{const off=x.days.map((v,i)=>v==='off'?WD_S[i].toLowerCase():null).filter(Boolean),c=k=>x.days.filter(v=>v===k).length;
+    return [off.length?'выходные '+off.join(', '):'',c('am')?'утро ×'+c('am'):'',c('mid')?'мидл ×'+c('mid'):'',c('pm')?'вечер ×'+c('pm'):''].filter(Boolean).join(' · ')||'любые смены'};
+  sheet(`<div class="sch-wkp"><button data-a="sch-plus" aria-label="Назад">${ic('chevL',20)}</button><h3>Пожелания · ${weekText(s.plan)}</h3><span style="width:36px"></span></div>
+  <div class="group">${staff.map(m=>{const x=w.find(y=>y.member_id===m.tg_id);return `<div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${x?esc(sum(x))+(x.note?'<br>«'+esc(x.note)+'»':''):'ещё не отправлено'}</div></div>${x?`<span class="ib ok" style="width:28px;height:28px">${ic('check',15,2.4)}</span>`:`<button class="btn btn-s xs" data-a="sch-remind" data-m="${m.tg_id}">Напомнить</button>`}</div>`}).join('')||'<div class="row"><div class="rt"><div class="r2">На точке пока никого нет</div></div></div>'}</div>
+  <button class="btn btn-s full" data-a="sheetclose">Закрыть</button>`);
+  const sh=document.querySelector('#sheet .sheet'); if(sh)sh.classList.add('sch-sheet');
+}
+/* подбор: сначала совпадение с пожеланием, потом меньше смен; не больше 5 смен, после вечера не ставим утро */
+function schBuild(week,wishes){
+  const s=S.sch, staff=schStaff(schLoc()), t0=ymd(day0()), w={};
+  wishes.forEach(x=>w[x.member_id]=x.days);
+  const plan={}, cnt={}; staff.forEach(m=>{plan[m.tg_id]=Array(7).fill(null);cnt[m.tg_id]=0});
+  s.rows.filter(r=>r.day>=week&&r.day<t0&&r.day<=ymd(addD(pday(week),6))).forEach(r=>{const i=wdi(pday(r.day));if(plan[r.member_id]){plan[r.member_id][i]=r.kind;cnt[r.member_id]++}});
+  let tot=0,lack=0;
+  for(let i=0;i<7;i++){
+    const day=ymd(addD(pday(week),i)); if(day<t0)continue;
+    for(const k of SH_K)for(let n=0;n<s.need[k];n++){
+      const len=SH_T[k].e-SH_T[k].s; if(tot+len>s.limit){lack++;continue}
+      const c=staff.filter(m=>!plan[m.tg_id][i]&&cnt[m.tg_id]<5&&!(k==='am'&&i>0&&plan[m.tg_id][i-1]==='pm'));
+      const sc=m=>{const x=(w[m.tg_id]||[])[i]||'any';return (x===k?0:x==='any'?1:x==='off'?9:4)*10+cnt[m.tg_id]};
+      c.sort((a,b)=>sc(a)-sc(b)); const p=c[0]; if(!p){lack++;continue}
+      plan[p.tg_id][i]=k; cnt[p.tg_id]++; tot+=len;
+    }
+  }
+  let ok=0,all=0;
+  staff.forEach(m=>(w[m.tg_id]||[]).forEach((x,i)=>{if(x==='any'||ymd(addD(pday(week),i))<t0)return;all++;const v=plan[m.tg_id][i];if(x==='off'?!v:(!v||v===x))ok++}));
+  const rows=[]; staff.forEach(m=>plan[m.tg_id].forEach((k,i)=>{const day=ymd(addD(pday(week),i));if(k&&day>=t0)rows.push({member_id:m.tg_id,day,kind:k,starts:hdb(SH_T[k].s),ends:hdb(SH_T[k].e)})}));
+  return {rows,ok,all,lack};
+}
+
+/* зарплата */
+function schPayOf(m,mi){
+  const s=S.sch, t0=ymd(day0()), t=day0(), mo=new Date(t.getFullYear(),t.getMonth()+mi,1), a=ymd(mo), b=ymd(new Date(mo.getFullYear(),mo.getMonth()+1,0));
+  const sh=(s.rows||[]).filter(r=>r.member_id===m.tg_id&&r.published&&r.day>=a&&r.day<=b).sort((x,y)=>x.day<y.day?-1:1);
+  const rate=schRate(m), done=sh.filter(r=>r.day<t0), dh=done.reduce((x,r)=>x+shHours(r),0), all=sh.reduce((x,r)=>x+shHours(r),0);
+  return {sh,rate,done,dh,all,sum:dh*rate,fore:all*rate,mo};
+}
+V.pay=()=>{
+  const s=schState(), loc=schLoc(), plan=schPlan(), ad=isAdmin();
+  if(ad)s.payTab='team'; else if(!plan)s.payTab='me';
+  const t=day0(), months=[-1,0].map(i=>new Date(t.getFullYear(),t.getMonth()+i,1));
+  const mseg=`<div class="seg">${months.map((m,i)=>`<button class="${s.payM===i-1?'on':''}" data-a="sch-pm" data-v="${i-1}">${MON_N[m.getMonth()]}</button>`).join('')}</div>`;
+  const tseg=plan&&!ad?`<div class="seg">${[['me','Моя'],['team','Команда']].map(([k,l])=>`<button class="${s.payTab===k?'on':''}" data-a="sch-pt" data-v="${k}">${l}</button>`).join('')}</div>`:'';
+  const mname=MON_N[months[s.payM+1].getMonth()];
+  let body='';
+  if(s.rows===null)body=`<div class="cap" style="margin:0 4px">Загружаем…</div>`;
+  else if(s.payTab==='team'){
+    const list=schStaff(loc).map(m=>({m,...schPayOf(m,s.payM)})), sum=list.reduce((x,r)=>x+r.sum,0), fore=list.reduce((x,r)=>x+r.fore,0);
+    body=`<div class="sch-pay"><div class="cap">ФОТ за ${mname.toLowerCase()}, начислено</div><div class="sch-big num">${money(sum)}</div><div class="cap">${s.payM===0?'Прогноз на месяц — '+money(fore):'Итог месяца'}</div></div>
+    <div class="h2">Сотрудники</div><div class="group">${list.map(r=>`<div class="row tap" ${tapAttrs('sch-who',`data-m="${r.m.tg_id}"`)}>${avatar(r.m,'s')}<div class="rt"><div class="r1">${esc(fullName(r.m))}</div><div class="r2">${hrs(r.dh)} ч · ${r.rate?money(r.rate)+'/ч':'ставка не задана'}</div></div><span class="num">${money(r.sum)}</span><span class="chev">${ic('chevR',18)}</span></div>`).join('')||'<div class="row"><div class="rt"><div class="r2">На точке пока никого нет</div></div></div>'}</div>
+    <div class="cap" style="margin:0 4px">Нажмите на сотрудника, чтобы поправить часы смены.</div>
+    ${ad?`<div class="h2">Ставки за час</div><div class="group">${RATE_POS.map(p=>{const r=(s.rates||[]).find(x=>x.position===p);return `<div class="row tap" ${tapAttrs('sch-rate',`data-v="${esc(p)}"`)}><div class="rt"><div class="r1">${esc(p)}</div></div><span class="cap num">${r?money(r.rate):'—'}</span><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}`;
+  }else{
+    const me=viewMe(), p=schPayOf(me,s.payM), pct=p.all?Math.round(p.dh/p.all*100):0, t0=ymd(day0());
+    const weeks={}; p.sh.filter(r=>r.day<=t0).forEach(r=>{const k=ymd(monday(pday(r.day)));(weeks[k]=weeks[k]||[]).push(r)});
+    body=`<div class="sch-pay"><div class="cap">${mname}, начислено</div><div class="sch-big num">${money(p.sum)}</div><div class="cap">${hrs(p.dh)} ч × ${p.rate?money(p.rate):'ставка не задана'} · до вычета налогов</div>
+      <div class="bar" style="margin:14px 0 6px"><i style="width:${pct}%"></i></div><div class="sch-tm cap"><span>${hrs(p.dh)} ч отработано</span><span>${hrs(p.all)} ч по графику</span></div></div>
+    ${s.payM===0?`<div class="group"><div class="row"><div class="rt"><div class="r1">Прогноз за месяц</div></div><span class="cap num">${money(p.fore)}</span></div><div class="row"><div class="rt"><div class="r1">Смен в месяце</div></div><span class="cap num">${p.sh.length}</span></div></div>`:''}
+    ${Object.keys(weeks).sort().reverse().map(k=>`<div class="h3">${weekText(k)}</div><div class="group">${weeks[k].slice().reverse().map(r=>{const d=pday(r.day),adj=+r.adj_hours||0;return `<div class="row"><span class="sch-bar ${r.kind}"></span><div class="rt"><div class="r1">${WD_S[wdi(d)]}, ${d.getDate()} · ${SH_T[r.kind].n.toLowerCase()}${adj?` <span class="sch-adj${adj<0?' m':''}">${adj>0?'+':''}${hrs(adj)} ч</span>`:''}</div><div class="r2">${r.adj_note?esc(r.adj_note)+' · ':''}<span class="${shOdd(r)?'sch-odd':''}">${shSpan(r)}</span> · ${hrs(shHours(r))} ч</div></div><span class="cap num">${r.day===t0?'сегодня':money(shHours(r)*p.rate)}</span></div>`}).join('')}</div>`).join('')||`<div class="cap" style="margin:0 4px">В этом месяце пока нет отработанных смен.</div>`}
+    <div class="cap" style="margin:4px 4px 0">Расчёт по опубликованному графику и поправкам управляющего. Итог считает бухгалтерия.</div>`;
+  }
+  return `<div class="view"><div class="lt">Зарплата</div>${tseg}${mseg}${body}</div>`;
+};
+function schWhoSheet(id){
+  const s=S.sch, m=memberById(id), p=schPayOf(m,s.payM), t0=ymd(day0()), list=p.sh.filter(r=>r.day<=t0).slice().reverse().slice(0,10);
+  sheet(`<h3>${esc(fullName(m))}</h3><p>${hrs(p.dh)} ч · ${money(p.sum)}. Кнопками поправьте часы смены: задержался или ушёл раньше.</p>
+  <div class="group">${list.map(r=>{const d=pday(r.day);return `<div class="row"><span class="sch-bar ${r.kind}"></span><div class="rt"><div class="r1">${WD_S[wdi(d)]}, ${d.getDate()} · ${hrs(shHours(r))} ч</div><div class="r2">${r.adj_note?esc(r.adj_note):shSpan(r)}</div></div><div class="sch-step"><button data-a="sch-adj" data-id="${r.id}" data-m="${id}" data-d="-0.5" aria-label="Меньше на полчаса">−</button><button data-a="sch-adj" data-id="${r.id}" data-m="${id}" data-d="0.5" aria-label="Больше на полчаса">+</button></div></div>`}).join('')||'<div class="row"><div class="rt"><div class="r2">Отработанных смен в этом месяце нет</div></div></div>'}</div>
+  <button class="btn btn-s full" data-a="sheetclose">Готово</button>`);
+  const sh=document.querySelector('#sheet .sheet'); if(sh)sh.classList.add('sch-sheet');
+}
+
+async function schAct(a,d){
+  const s=schState();
+  switch(a){
+    case 'sch-open': s.jump=true; s.rows=null; s.wishes={}; S.stack.push({name:'sched'}); navFlag=true; render();
+      await schLoad(); if(cur().name==='sched'){const sc=document.getElementById('scroll'),keep=Math.abs(sc.scrollTop-(s.jumpTop||0))<4;render();if(keep)schJump(false)} return;
+    case 'sch-mode': case 'sch-mine': { /* сохранить видимую неделю на месте */
+      const h=document.querySelector('.sch-head'), lim=h?h.getBoundingClientRect().bottom:0, wk=[...document.querySelectorAll('.sch-wk')].find(w=>w.getBoundingClientRect().bottom>lim+20), c=wk&&wk.querySelector('.sch-c:not(.none)'), v=c&&c.dataset.v, off=wk?wk.getBoundingClientRect().top-lim:0;
+      if(a==='sch-mode')s.mode=s.mode===1?2:1; else s.mine=!s.mine; haptic('sel'); render();
+      const n=v&&document.querySelector(`.sch-c[data-v="${v}"]`); if(n){const sc=document.getElementById('scroll'),h2=document.querySelector('.sch-head');sc.scrollTop+=n.closest('.sch-wk').getBoundingClientRect().top-h2.getBoundingClientRect().bottom-off}
+      return; }
+    case 'sch-today': schJump(true); return;
+    case 'sch-loc': sheet(`<h3>Точка</h3><div class="group">${D.locations.map(l=>`<div class="row tap" ${tapAttrs('sch-locset',`data-v="${esc(l.id)}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div></div>${l.id===schLoc()?`<span class="ib ok" style="width:28px;height:28px">${ic('check',15,2.4)}</span>`:''}</div>`).join('')}</div><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
+    case 'sch-locset': s.loc=d.v; s.rows=null; s.wishes={}; s.jump=true; sheet(''); render(); await schLoad(); schRedraw(); schJump(false); return;
+    case 'sch-day': haptic('sel'); return schDaySheet(d.v);
+    case 'sch-tog': { if(schRO())return;
+      const m=+d.m, r=s.rows.find(x=>x.member_id===m&&x.day===d.v);
+      if(r&&r.kind!==d.k)return;
+      if(r)s.rows=s.rows.filter(x=>x!==r); else s.rows.push({id:'new',location_id:schLoc(),member_id:m,day:d.v,kind:d.k,starts:hdb(SH_T[d.k].s),ends:hdb(SH_T[d.k].e),published:false,adj_hours:0});
+      haptic('sel'); schDaySheet(d.v); render(); schSaveWeek(ymd(monday(pday(d.v)))).then(()=>{if(!document.getElementById('sheet').hidden&&document.querySelector('.sch-sheet [data-a="sch-tog"]'))schDaySheet(d.v)}); return; }
+    case 'sch-time': schTimeSheet(+d.m,d.v); return;
+    case 'sch-tset': { const r=s.rows.find(x=>x.member_id===+d.m&&x.day===d.v); if(!r)return;
+      let st=hnum(r.starts), en=hnum(r.ends); if(d.k==='s')st+=+d.d; else en+=+d.d;
+      st=Math.max(5,st); en=Math.min(24,en); if(en-st<1)return;
+      r.starts=hdb(st); r.ends=hdb(en); r.published=false; schTimeSheet(+d.m,d.v); return; }
+    case 'sch-tdone': if(schRO()){schDaySheet(d.v);return} render(); schDaySheet(d.v); schSaveWeek(ymd(monday(pday(d.v)))); return;
+    case 'sch-plus': return schPlus();
+    case 'sch-wish': { const f=s.wf, n=document.getElementById('sch-note'); if(n)f.note=n.value; f.days[+d.i]=f.days[+d.i]===d.k?'any':d.k; haptic('sel'); schWishSheet(); return; }
+    case 'sch-wsend': { if(schRO())return; const f=s.wf, n=document.getElementById('sch-note'); if(n)f.note=n.value;
+      try{await db.rpc('wish_save',{p_week:f.week,p_days:f.days,p_note:f.note});sheet('');toast('Пожелания отправлены управляющему');haptic('note','success');delete s.wishes[schLoc()+'|'+f.week]}
+      catch(e){toast(errMsg(schNoDb(e)),true)} return; }
+    case 'sch-week': { const n=ymd(addD(pday(s.plan),+d.d)); if(n<ymd(monday(day0()))||n>ymd(addD(monday(day0()),35)))return; s.plan=n; return schPlanSheet(); }
+    case 'sch-need': { if(d.k==='limit'){s.limit=Math.max(0,s.limit+8*(+d.d));try{localStorage.setItem('mcb-sch-limit',String(s.limit))}catch(e){}}else s.need[d.k]=Math.max(0,Math.min(6,s.need[d.k]+(+d.d))); return schPlanSheet(); }
+    case 'sch-wishes': return schWishList();
+    case 'sch-remind': if(schRO())return; notify('wish_remind',+d.m,null,{week:s.plan}); toast('Бот напомнит: '+(fullName(memberById(+d.m)).split(' ')[0])); return;
+    case 'sch-auto': { if(schRO())return; let w=[]; try{w=await schWishes(s.plan,true)}catch(e){toast(errMsg(e),true);return}
+      const b=schBuild(s.plan,w);
+      return run(async()=>{try{await db.rpc('schedule_save',{p_loc:schLoc(),p_week:s.plan,p_rows:b.rows})}catch(e){throw schNoDb(e)} await schLoad(); sheet('');
+        afterRender=()=>{const c=document.querySelector(`.sch-c[data-v="${s.plan}"]`);if(c)document.getElementById('scroll').scrollTo({top:schTop(c),behavior:'smooth'})};
+      },`Черновик готов. Учтено ${b.ok} из ${b.all} ${plural(b.all,'пожелания','пожеланий','пожеланий')}${b.lack?' · без людей: '+b.lack+' '+plural(b.lack,'смена','смены','смен'):''}`); }
+    case 'sch-publish': { if(schRO())return; const weeks=[...new Set(s.rows.filter(r=>!r.published).map(r=>ymd(monday(pday(r.day)))))];
+      return run(async()=>{await s.q; for(const w of weeks){await db.rpc('schedule_publish',{p_loc:schLoc(),p_week:w}); notify('schedule',null,null,{location:schLoc(),week:w})} await schLoad()},'Опубликовано. Команда получит уведомление в боте'); }
+    case 'sch-pay': s.payM=0; S.stack.push({name:'pay'}); navFlag=true; render(); return;
+    case 'sch-pm': s.payM=+d.v; render(); return;
+    case 'sch-pt': s.payTab=d.v; render(); return;
+    case 'sch-who': return schWhoSheet(+d.m);
+    case 'sch-adj': { if(schRO())return; const r=s.rows.find(x=>x.id===d.id); if(!r)return; const v=Math.round(((+r.adj_hours||0)+(+d.d))*10)/10;
+      if(shLen(r)+v<0||Math.abs(v)>12)return; r.adj_hours=v; r.adj_note=v?(v>0?'задержался':'ушёл раньше')+' · поправка':null; schWhoSheet(+d.m); render();
+      s.q=s.q.then(()=>db.rpc('shift_adjust',{p_id:r.id,p_hours:v,p_note:r.adj_note})).catch(e=>{toast(errMsg(schNoDb(e)),true);return schLoad().then(schRedraw)}); return; }
+    case 'sch-rate': { const r=(s.rates||[]).find(x=>x.position===d.v);
+      sheet(`<h3>${esc(d.v)}</h3><p>Ставка за час в тенге. Применяется ко всем сотрудникам с этой должностью.</p><label class="field"><span class="fl">Тенге в час</span><input id="sch-rate" type="number" inputmode="numeric" min="0" step="50" value="${r?r.rate:''}"></label><button class="btn btn-p full" data-a="sch-rsave" data-v="${esc(d.v)}">Сохранить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return; }
+    case 'sch-rsave': { if(schRO())return; const v=Math.round(+document.getElementById('sch-rate').value); if(!(v>=0)||v>100000){toast('Укажите ставку числом',true);return}
+      sheet(''); return run(async()=>{await db.upsert('pay_rates',{position:d.v,rate:v,updated_at:new Date().toISOString()},'position'); s.rates=await db.list('pay_rates')},'Ставка сохранена'); }
+  }
+}
+
 /* ---------- render ---------- */
 const TABS=()=>{
   const t=[['news','news','Новости'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['tests','exam',isTrainer()?'Тесты':'Аттестация'],['profile','home','Главная']];
   return t;
 };
-const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit'];
+const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit','sched','pay'];
 function render(){
   {const vp=document.getElementById('vplayer'); if(vp&&!vp.hidden){vp.hidden=true; vp.innerHTML=''}}
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
@@ -1798,12 +2208,14 @@ function renderActions(){
     lesson:()=>lessonActions(v.p), topic:()=>topicActions(v.p), tquiz:tquizActions, tresult:tresultActions, newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
+    sched:schActions,
     person:()=>saveCancel('person-save'), locEdit:()=>saveCancel('loc-save',S.form&&S.form.id?'loc-del':null)
   };
   const h=acts[v.name]?acts[v.name]():''; ab.hidden=!h; ab.innerHTML=h;
 }
 function bindAfter(name){
   if(name==='topic')bindTopicChips();
+  if(name==='sched')bindSched();
   if(name==='cards'){const q=document.getElementById('cq'); if(q){q.addEventListener('input',()=>{S.cardQ=q.value;filterCards()});filterCards()} bindCardPager()}
   if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
 }
@@ -2058,6 +2470,7 @@ const SEL_ACTS=['g-pick','g-kind','g-period','gq-correct','pick','topic','ncat',
 async function act(a,d){
   if(SEL_ACTS.includes(a))haptic('sel');
   else if(['next','go','test-ask','person','loc-edit','mat-new','news-new','test-new'].includes(a))haptic('imp','light');
+  if(a.startsWith('sch-'))return schAct(a,d);
   const f=S.form;
   switch(a){
     case 'reload': location.reload(); return;
