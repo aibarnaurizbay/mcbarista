@@ -136,6 +136,26 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .badge.blue{background:var(--blue-soft);color:var(--blue-ink)}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
 .badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.mid{background:#FBF1DE;color:#9A6A12}
+.bar.hi i{background:var(--ok)}.bar.md i{background:#C08A2A}.bar.lo i{background:var(--bad)}
+.lk{display:block;background:var(--surface);border-radius:22px;padding:14px 16px;margin-bottom:10px}
+.lk-t{display:flex;align-items:center;gap:10px}.lk-i{font-size:13px;color:var(--ink-3);font-weight:600;min-width:14px}
+.lk-n{flex:1;font-weight:600;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-m{display:flex;align-items:center;gap:10px;margin-top:10px}.lk-m .bar{flex:1;height:7px}
+.lk-p{font-weight:700;font-size:14px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.lk-u{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.4}.lk-due{color:var(--bad);font-weight:600}
+.c-hi{color:var(--ok)}.c-md{color:#9A6A12}.c-lo{color:var(--bad)}
+.skc{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px 2px}
+.skr{display:block;padding:10px 16px 12px;border-top:1px solid var(--line)}.skc+.skr{border-top:0}
+.skr .r1{font-size:15px;line-height:1.3}
+.sk3{display:flex;gap:6px;margin-top:9px}
+.sk3 button{flex:1;height:36px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--ink-2);padding:0 2px}
+.sk3 button.on.hi{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.sk3 button.on.md{background:#FBF1DE;border-color:#C08A2A;color:#9A6A12}
+.sk3 button.on.lo{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.skv{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}.skc+.skv{border-top:0}.skv .rt{flex:1;font-size:14.5px;line-height:1.3}
+.ro{display:flex;align-items:center;gap:8px;background:var(--blue-soft);color:var(--blue-ink);border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.35}
+.field.chg{box-shadow:inset 0 0 0 1.5px #C08A2A}.chg-was{display:block;font-size:12px;color:#9A6A12;margin-top:3px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--surface);border-radius:20px;padding:14px 12px 12px;min-width:0}
 .stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -662,6 +682,10 @@ const I={
 };
 const TP_I={"drip": "<path d=\"M5 4h14l-5 7.5h-4z\"/><path d=\"M12 13.5v1.2\"/><path d=\"M7 16.5h10v1.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18z\"/>", "pour": "<path d=\"M4.5 6.5h15L14 14.5h-4z\"/><path d=\"M9.5 14.5v2.5h5v-2.5\"/><path d=\"M6.5 20h11\"/><path d=\"M10 2.8v1.8M14 2.8v1.8\"/>", "chemex": "<path d=\"M7 3.5h10l-4 7.5 4 9.5H7l4-9.5z\"/><path d=\"M10.4 9.5h3.2l-.5 3h-2.2z\"/><path d=\"M8.6 17h6.8\"/>", "press": "<rect x=\"5.5\" y=\"7\" width=\"10\" height=\"13.5\" rx=\"1.8\"/><path d=\"M15.5 9.5h1.5a1.8 1.8 0 0 1 1.8 1.8v4.4a1.8 1.8 0 0 1-1.8 1.8h-1.5\"/><path d=\"M10.5 7V3.5M8.5 3.5h4\"/><path d=\"M6 11.5h9\"/>", "kettle": "<path d=\"M8.5 9h7.5l1 11.5H7.5z\"/><path d=\"M8.8 12 5 8.2 3.5 6.5\"/><path d=\"M16.4 11h1.4a2 2 0 0 1 2 2v2.6a2 2 0 0 1-2 2h-1.1\"/><path d=\"M10.5 9V7h3.5v2\"/>", "pour2": "<path d=\"M10 3v2.5M14 3v2.5M10 8v1.5M14 8v1.5\"/><path d=\"M6 12h12v1.5a4.5 4.5 0 0 1-4.5 4.5h-3A4.5 4.5 0 0 1 6 13.5z\"/><path d=\"M4.5 20.5h15\"/>", "holder": "<path d=\"M3.5 9h11v2.5A3.5 3.5 0 0 1 11 15H7a3.5 3.5 0 0 1-3.5-3.5z\"/><path d=\"M14.5 10.2h6.5\"/><path d=\"M7.5 15v3M10.5 15v3\"/><path d=\"M6.5 21h5\"/>", "tamper": "<circle cx=\"12\" cy=\"5.5\" r=\"2.5\"/><path d=\"M11 8v5M13 8v5\"/><path d=\"M6 13h12v3.5H6z\"/><path d=\"M7.5 20h9\"/>", "art": "<circle cx=\"11\" cy=\"12\" r=\"7.5\"/><path d=\"M18.4 10.5h1.4a1.5 1.5 0 0 1 0 3h-1.4\"/><path d=\"M11 15.6s-3.3-1.9-3.3-4.2A1.7 1.7 0 0 1 11 10.5a1.7 1.7 0 0 1 3.3.9c0 2.3-3.3 4.2-3.3 4.2z\"/>", "pitcher": "<path d=\"M6.5 6h10l-.8 14.5H8.2z\"/><path d=\"M6.5 6 4 4.5\"/><path d=\"M16.3 9h1.4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2\"/><path d=\"M7 11.5h9.2\"/>", "carton": "<path d=\"M8 3.5h8v3l2 3.5v10.5H6V10l2-3.5z\"/><path d=\"M6 10h12M8 6.5h8\"/><path d=\"M12 12.8c1.2 1.5 2 2.6 2 3.5a2 2 0 0 1-4 0c0-.9.8-2 2-3.5z\"/>", "bean": "<ellipse cx=\"12\" cy=\"12\" rx=\"6\" ry=\"8.8\" transform=\"rotate(32 12 12)\"/><path d=\"M15.6 5.3c-1.8 1.4-2.3 3.3-2.6 5.2-.4 2.4-1.2 4.6-4.4 6.9\"/>", "machine": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"5.5\" rx=\"1.8\"/><path d=\"M5.5 9v11.5h13V9\"/><path d=\"M8.5 11.5h7M12 11.5v2.2\"/><path d=\"M10 16.5h4v2.2h-4z\"/>", "grinder": "<path d=\"M7 3.5h10l-1.5 5h-7z\"/><rect x=\"6\" y=\"8.5\" width=\"12\" height=\"8\" rx=\"2\"/><path d=\"M9 16.5 8 20.5h8l-1-4\"/><circle cx=\"12\" cy=\"12.5\" r=\"1.6\"/>", "list": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2.5\"/><path d=\"M9 4.5V3h6v1.5\"/><path d=\"M8.5 10.2l1.3 1.3 2.4-2.6M13.8 10.5h1.8M8.5 15.2l1.3 1.3 2.4-2.6M13.8 15.5h1.8\"/>", "water": "<path d=\"M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z\"/><path d=\"M9.3 14.2a2.8 2.8 0 0 0 2.4 2.6\"/>", "thermo": "<path d=\"M10 4.5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z\"/><path d=\"M12 10v6\"/><circle cx=\"12\" cy=\"16.8\" r=\"1.3\"/>", "guest": "<circle cx=\"12\" cy=\"8\" r=\"3.8\"/><path d=\"M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6\"/>", "star": "<path d=\"m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z\"/>", "leaf": "<path d=\"M5 19c0-8 5-13.5 14-14 0 9-5.5 14-14 14z\"/><path d=\"M5 19c3-4 6-6.5 9.5-8.5\"/>", "cake": "<path d=\"M4.5 12h15v8h-15z\"/><path d=\"M4.5 15.5c2.5 1.2 5 1.2 7.5 0s5-1.2 7.5 0\"/><path d=\"M12 12V8.5\"/><path d=\"M12 3.8c.8 1 .8 1.7 0 2.4-.8-.7-.8-1.4 0-2.4z\"/>", "shield": "<path d=\"M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z\"/><path d=\"m8.8 12 2.2 2.2 4.2-4.4\"/>", "cash": "<rect x=\"3.5\" y=\"6.5\" width=\"17\" height=\"11\" rx=\"2.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\"/><path d=\"M6.5 9.5v5M17.5 9.5v5\"/>", "time": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>"};
 Object.keys(TP_I).forEach(k=>{I['tp_'+k]=TP_I[k]});
+I.chart='<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>';
+I.up='<path d="M12 19V5M6 11l6-6 6 6"/>'; I.down='<path d="M12 5v14M6 13l6 6 6-6"/>'; I.flat='<path d="M5 12h14"/>';
+I.handshake='<path d="M3 11.5 7 8l3.5 1.5L13 8l4 1 4 3"/><path d="m7 15 2 2 2-1.5 2 2 2-1.5 2 1.5 2-2"/><path d="M3 11.5 7 15M21 12l-3 3"/>';
+I.building='<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 7.5h2M13 7.5h2M9 11h2M13 11h2M9 14.5h2M13 14.5h2M10.5 20.5v-3h3v3"/>';
 /* иконка и цвет темы: выбранные администратором или подобранные по названию */
 const TP_C=['blue','sky','teal','green','amber','brown','rose','violet'];
 const TP_RULES=[[/альтернатив|заварив|пуровер|фильтр|воронк/,'drip','sky'],[/рутин|чек.?лист|открыт|закрыт/,'list','teal'],[/эспрессо/,'pour2','blue'],[/молок|латте|капучин/,'art','amber'],[/оборудован|машин|уход|кофемол/,'machine','violet'],[/сервис|гост|продаж/,'guest','rose'],[/гигиен|санитар|безопас|чистот/,'shield','teal'],[/чай|матча/,'leaf','green'],[/десерт|выпечк/,'cake','rose'],[/касс|деньг/,'cash','green'],[/вод[аы]/,'water','sky'],[/знакомств|зерн|кофе|обжар/,'bean','brown']];
@@ -780,7 +804,7 @@ if(db){const fu=db.fileUrl.bind(db), rf=db.removeFiles?db.removeFiles.bind(db):a
 const formDone=m=>!!m.registered_at||!('registered_at' in m);
 const pendingReq=()=>D.members.filter(m=>m.role==='pending'&&formDone(m)&&(isAdmin()||m.location_id===(viewMe()&&viewMe().location_id)));
 const pendingNoForm=()=>D.members.filter(m=>m.role==='pending'&&!formDone(m));
-const ROLE_L={barista:'Бариста',trainer:'Бариста',admin:'Администратор',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
+const ROLE_L={barista:'Бариста',trainer:'Бариста',admin:'Администратор',partner:'Партнёр',office:'Управляющая команда',pending:'Ожидает доступа',blocked:'Доступ закрыт'};
 const FMT_L={video:'Видео',text:'Текст',pdf:'PDF'}, FMT_I={video:'play',text:'text',pdf:'file'};
 /* Должность и роль объединены: «Администратор» = роль admin (всё может), остальные = роль barista (только проходят обучение) */
 /* поле «Точка»: строка, по нажатию открывается список с поиском */
@@ -796,16 +820,16 @@ function locPicker(){
     document.getElementById('lpcnt').textContent=w.length?'Найдено: '+n:'Все точки: '+rows.length};
   q.addEventListener('input',f); f(); if(locs.length>6)setTimeout(()=>q.focus(),250);
 }
-const POSITIONS=['Управляющий','Менеджер','Бариста','Джуниор бариста'];
-const TITLES=['Администратор',...POSITIONS];
+const POSITIONS=['Управляющий','Менеджер','Старший бариста','Бариста','Джуниор бариста'];
+const TITLES=['Администратор','Управляющая команда','Партнёр',...POSITIONS];
 const posNorm=p=>p==='Бариста джуниор'?'Джуниор бариста':p;
-const titleOf=m=>!m?'':m.role==='admin'?'Администратор':POSITIONS.includes(posNorm(m.position))?posNorm(m.position):m.role==='barista'||m.role==='trainer'?'Бариста':'';
-const roleFor=t=>t==='Администратор'?'admin':'barista';
+const titleOf=m=>!m?'':m.role==='admin'?'Администратор':m.role==='partner'?'Партнёр':m.role==='office'?'Управляющая команда':POSITIONS.includes(posNorm(m.position))?posNorm(m.position):m.role==='barista'||m.role==='trainer'?'Бариста':'';
+const roleFor=t=>t==='Администратор'?'admin':t==='Партнёр'?'partner':t==='Управляющая команда'?'office':'barista';
 const NEWS_CATS=['Компания','Обучение','Кофейни'];
 const MAX_FILE=50*1024*1024;
 
 /* ---------- state ---------- */
-const D={game:null,board:[],gq:[],gk:[],members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
+const D={plocs:[],skills:null,rates:[],game:null,board:[],gq:[],gk:[],members:[],locations:[],topics:[],materials:[],progress:[],news:[],reads:[],tests:[],keys:[],attempts:[]};
 const S={gate:{kind:'loading'},me:null,tab:'profile',stack:[],topic:null,q:'',newsCat:'Все',teamSeg:'req',form:null,quiz:null,last:null,busy:false,preview:null};
 let drawing=false,timerId=null,toastId=null,navFlag=true;
 const imgCache={};
@@ -817,12 +841,41 @@ const canPreview=()=>realRole()==='admin';
 const role=()=>S.preview?'barista':realRole();
 /* «я» с учётом просмотра: администратор видит приложение с выбранной должностью и точкой */
 const viewMe=()=>S.preview&&S.me?{...S.me,role:'barista',position:S.preview.pos,location_id:S.preview.loc}:S.me;
-const PV_TITLES=['Управляющий','Менеджер','Бариста','Джуниор бариста'];
-const isTrainer=()=>role()==='admin'; /* редактировать обучение может только администратор */
+const PV_TITLES=['Управляющий','Менеджер','Старший бариста','Бариста','Джуниор бариста'];
+/* редактировать обучение: администратор и управляющая команда с правом «Добавлять материалы» */
+const canEditLearn=()=>realRole()==='admin'||(realRole()==='office'&&!!(S.me&&S.me.can_edit));
+const isTrainer=()=>!S.preview&&canEditLearn();
 const isAdmin=()=>role()==='admin';
 /* управляющий принимает заявки на свою точку */
 const isHead=()=>{const m=viewMe(); return role()==='barista'&&!!m&&posNorm(m.position)==='Управляющий'&&!!m.location_id};
-const HEAD_TITLES=['Менеджер','Бариста','Джуниор бариста'];
+const HEAD_TITLES=['Менеджер','Старший бариста','Бариста','Джуниор бариста'];
+/* партнёр (владелец точек), управляющая команда, старший бариста — supabase/partners.sql */
+const isPartner=()=>role()==='partner', isOffice=()=>role()==='office', isViewer=()=>isPartner()||isOffice();
+const isSenior=()=>{const m=viewMe(); return role()==='barista'&&!!m&&posNorm(m.position)==='Старший бариста'&&!!m.location_id};
+const myLocIds=()=>isAdmin()||isOffice()?D.locations.map(l=>l.id):isPartner()?(D.plocs||[]).filter(p=>p.member_id===myId()).map(p=>p.location_id).filter(id=>D.locations.some(l=>l.id===id)):(viewMe()&&viewMe().location_id?[viewMe().location_id]:[]);
+const seesLoc=id=>!!id&&(isAdmin()||isOffice()||(isPartner()&&myLocIds().includes(id)));
+const ownLoc=id=>!!id&&(isHead()||isSenior())&&id===viewMe().location_id;
+const seesMember=m=>!!m&&((m.tg_id===myId()&&!S.preview)||seesLoc(m.location_id)||ownLoc(m.location_id));
+const seesRate=m=>!!m&&((m.tg_id===myId())||isAdmin()||isOffice()||(isPartner()&&seesLoc(m.location_id))||(isHead()&&m.location_id===viewMe().location_id));
+const canRate=m=>!S.preview&&!!m&&m.tg_id!==myId()&&(isAdmin()||isOffice()||(ownLoc(m.location_id)&&m.role==='barista'));
+/* критерии обученности: ключи хранятся в базе, менять нельзя */
+const SK_CATS={tech:'Базовые технические навыки',drinks:'Навыки приготовления напитков',shop:'Знание продуктов магазина',speed:'Эффективность',cash:'Касса',taste:'Органолептика и знание продукта'};
+const SK=[['espresso','tech','Калибровка эспрессо'],['clean','tech','Базовая чистка'],['alt','drinks','Альтернативный кофе'],['milk','drinks','Молочный напиток'],['art','drinks','Латте-арт'],['signature','drinks','Приготовить авторский напиток по тех карте'],['shelf','shop','Магазинная полка'],['combo','speed','Комбинировать заказы (3 капучино до 2 минут). Работать по книге ролей на разных станциях (основные и второстепенные)'],['cash','cash','Работать с кассой'],['taste','taste','Определить и описать вкус кофе']];
+const SK_L=['Не умеет','Частично','Умеет'], SK_C=['lo','md','hi'];
+const SK_DAYS=182;
+const skillOf=id=>(D.skills||[]).find(k=>k.member_id===id)||null;
+const skDue=k=>!k||Date.now()-new Date(k.checked_at).getTime()>SK_DAYS*864e5;
+const skNext=k=>k?new Date(new Date(k.checked_at).getTime()+SK_DAYS*864e5):null;
+const skLvl=p=>p>=90?['hi','Высокий']:p>=70?['md','Средний']:['lo','Низкий'];
+const locTeam=id=>staffMembers().filter(m=>m.location_id===id&&m.role==='barista');
+function locSkill(id){
+  const t=locTeam(id), ks=t.map(m=>skillOf(m.tg_id)).filter(Boolean);
+  const pct=ks.length?Math.round(ks.reduce((s,k)=>s+k.pct,0)/ks.length):null;
+  const prev=ks.length?Math.round(ks.reduce((s,k)=>s+(k.prev_pct==null?k.pct:k.prev_pct),0)/ks.length):null;
+  return {n:t.length,checked:ks.length,pct,delta:pct==null?0:pct-prev,last:ks.reduce((a,k)=>!a||k.checked_at>a?k.checked_at:a,null),due:t.filter(m=>skDue(skillOf(m.tg_id))).length};
+}
+const rateOf=m=>{if(m&&m.rate!=null&&m.rate!=='')return +m.rate; const r=(D.rates||[]).find(x=>x.position===titleOf(m)); return r?+r.rate:0};
+const needPartners=e=>{const t=String((e&&(e.message||e.details))||'');return /can_edit|\brate\b|partner_locations|skill_|head_approve|members_role_check/.test(t)?new Error('Администратору нужно обновить базу (supabase/partners.sql)'):e};
 const cur=()=>S.stack[S.stack.length-1]||{name:S.tab};
 const tapAttrs=(a,extra='')=>`data-a="${a}" ${extra} tabindex="0" role="button"`;
 const fullName=m=>m?((m.real_first?[m.real_first,m.real_last]:[m.first_name,m.last_name]).filter(Boolean).join(' ')||(m.username?'@'+m.username:'Без имени')):'—';
@@ -884,7 +937,7 @@ function bestAttempts(uid){
   (uid===myId()?myAttempts():D.attempts.filter(a=>a.member_id===uid)).forEach(a=>{if(!best[a.test_id]||a.score_pct>best[a.test_id].score_pct)best[a.test_id]=a});
   return best;
 }
-const staffMembers=()=>D.members.filter(m=>['barista','trainer','admin'].includes(m.role));
+const staffMembers=()=>D.members.filter(m=>['barista','trainer','admin','partner','office'].includes(m.role));
 const baristas=()=>D.members.filter(m=>m.role==='barista');
 const errMsg=e=>(e&&(e.message||e.error_description||e.hint))||'Неизвестная ошибка';
 
@@ -932,7 +985,8 @@ function zoom(path){
 
 /* ---------- loading ---------- */
 async function loadAll(){
-  const tr=canPreview();
+  const tr=canEditLearn();
+  const ex=Promise.all([db.list('partner_locations').catch(()=>[]),db.list('skill_checks').catch(()=>null),db.list('pay_rates').catch(()=>[])]);
   const gm=Promise.all([
     db.rpc('game_state',{}).catch(()=>null), db.rpc('game_leaderboard',{p_kind:'right',p_period:'month'}).catch(()=>[]),
     tr?db.list('game_questions',['created_at',false]).catch(()=>[]):[], tr?db.list('game_keys').catch(()=>[]):[]
@@ -951,12 +1005,13 @@ async function loadAll(){
   }
   [D.game,D.board,D.gq,D.gk]=await gm; D.board=D.board||[];
   [D.cards,D.sups]=await hm;
+  [D.plocs,D.skills,D.rates]=await ex; D.plocs=D.plocs||[]; D.rates=D.rates||[];
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
   saveCache();
 }
 /* последние данные хранятся на устройстве: приложение открывается сразу, свежие данные приходят следом */
-const CACHE_KEY='mcb-cache-v1', DKEYS=['members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk','cards','sups'];
-const STAFF=['barista','trainer','admin'];
+const CACHE_KEY='mcb-cache-v1', DKEYS=['plocs','skills','rates','members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk','cards','sups'];
+const STAFF=['barista','trainer','admin','partner','office'];
 function saveCache(){
   try{
     if(!S.me||!STAFF.includes(S.me.role)){localStorage.removeItem(CACHE_KEY);return}
@@ -1108,14 +1163,21 @@ V.profile=()=>{
   return `
 <div class="view">
   <div class="lt">Главная</div>
-  <div class="group"><div class="mme tap" ${tapAttrs('home-go','data-v="me"')}>${avatar(m,'m')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc([titleOf(m)||ROLE_L[m.role],loc&&loc.name].filter(Boolean).join(' · '))}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>
+  <div class="group"><div class="mme tap" ${tapAttrs('home-go','data-v="me"')}>${avatar(m,'m')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(isPartner()?['Партнёр',myLocIds().length?myLocIds().length+' '+plural(myLocIds().length,'точка','точки','точек'):''].filter(Boolean).join(' · '):[titleOf(m)||ROLE_L[m.role],!isOffice()&&loc&&loc.name].filter(Boolean).join(' · '))}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>
+  ${isPartner()?`<div class="h2">Мои точки <span class="cap num">${myLocIds().length}</span></div>${myLocIds().length?myLocIds().map((id,i)=>locCard(id,i)).join(''):`<div class="cap" style="margin:0 4px">Точки ещё не назначены. Попросите администратора отметить их в вашем профиле.</div>`}`:''}
   <div class="group">
     ${row('user','Профиль','home-go','me')}
     ${row('cup','Тех карта','home-go','cards',cnt((D.cards||[]).length))}
     ${row('truck','Поставщики','home-go','sups',cnt((D.sups||[]).length))}
     ${row('send','Отправить данные конкурентам','prank','')}
   </div>
-  ${!isAdmin()?`<div class="group">
+  ${isViewer()?`<div class="group">
+    ${row('chart','Обученность точек','home-go','skills')}
+    ${row('cal','График и зарплата','sch-open','')}
+    ${row('store','Кофейни','team-open','loc',cnt(D.locations.length))}
+    ${isOffice()?row('users','Сотрудники','team-open','people'):''}
+  </div>`:''}
+  ${!isAdmin()&&!isViewer()?`<div class="group">
     ${row('cal','График и зарплата','sch-open','')}
     ${row('users','Команда','team-open',isHead()?'req':'loc',isHead()&&pend?`<span class="mdot num">${pend}</span>`:cnt(D.locations.length))}
   </div>`:''}
@@ -1123,6 +1185,7 @@ V.profile=()=>{
   <div class="group">
     ${row('users','Команда','team-open','req',pend?`<span class="mdot num">${pend}</span>`:'')}
     ${row('store','Кофейни','team-open','loc',cnt(D.locations.length))}
+    ${row('chart','Обученность точек','home-go','skills')}
     ${row('cal','График и зарплата','sch-open','')}
     ${row('eye','Глазами сотрудника','pv-on','')}
   </div>`:''}
@@ -1158,8 +1221,10 @@ function vMe(){
     ${kv('send','Telegram',m.username?'@'+esc(m.username):'')}
         ${kv('store','Кофейня',loc?esc(loc.name)+(loc.address?', '+esc(loc.address):''):'')}
     ${kv('cal','Стаж',m.hired_at?`${tenure(m.hired_at)}, с ${fmtDateY(m.hired_at)}`:'')}
+    ${role()==='barista'&&rateOf(m)?kv('wallet','Ставка',money(rateOf(m))+' в час'):''}
   </div>
   <div class="cap" style="margin:0 4px">Данные профиля заполняет администратор.</div>
+  ${role()==='barista'&&D.skills?mySkills(m):''}
   ${role()==='barista'?`
   <div class="h2">Пройденные уроки</div>
   ${myDone.length?`<div class="group">${myDone.map(p=>{const x=D.materials.find(y=>y.id===p.material_id);return x?`<div class="row tap" ${tapAttrs('go',`data-v="lesson" data-id="${x.id}"`)}><span class="ib ok">${ic('check',18,2)}</span><div class="rt"><div class="r1">${esc(x.title)}</div><div class="r2">${esc(topicName(x.topic_id))} · ${fmtDate(p.completed_at)}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:''}).join('')}</div>`:empty('book','Пока нет пройденных уроков','Откройте раздел «Обучение» и начните с обязательных тем.')}
@@ -1787,29 +1852,113 @@ V.tresult=()=>{
 const tresultActions=()=>{const r=S.tqLast; if(!r)return ''; const ok=r.score_pct>=r.pass_pct;
   return ok?`<button class="btn btn-p" data-a="tq-done">Вернуться к теме</button>`:`<button class="btn btn-s glass" data-a="tq-done">К урокам</button><button class="btn btn-p" data-a="tq-start" data-id="${r.test.id}">${ic('refresh',18)}Ещё раз</button>`};
 
+/* ---------- обученность (supabase/partners.sql) ---------- */
+function skCard(k,tail){
+  if(!k)return `<div class="card"><b style="font-size:16px;font-weight:600">Аттестация навыков</b><div class="cap" style="margin:6px 0 0">Навыки ещё не проверялись. ${tail||''}</div></div>`;
+  const [c,l]=skLvl(k.pct), by=memberById(k.checked_by), due=skDue(k);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:16px;font-weight:600">Аттестация навыков</b><span class="badge ${c==='hi'?'ok':c==='md'?'mid':'bad'}">${k.pct}% · ${l}</span></div><div class="bar ${c}"><i style="width:${k.pct}%"></i></div><div class="cap" style="margin:8px 0 0">Проверено ${fmtDateY(k.checked_at)}${by?', '+esc(fullName(by))+(titleOf(by)?' ('+esc(titleOf(by).toLowerCase())+')':''):''}. ${due?'<b class="c-lo">Пора перепроверить.</b>':'Следующая проверка — '+MON_N[skNext(k).getMonth()].toLowerCase()+' '+skNext(k).getFullYear()+'.'}</div></div>`;
+}
+function skList(marks){
+  let cat=''; return `<div class="group">${SK.map(([key,c,name])=>{const v=marks?marks[key]:null;const h=c!==cat?(cat=c,`<div class="skc">${SK_CATS[c]}</div>`):'';return h+`<div class="skv"><div class="rt">${esc(name)}</div>${v==null?'<span class="badge">Не оценено</span>':`<span class="badge ${['bad','mid','ok'][v]}">${SK_L[v]}</span>`}</div>`}).join('')}</div>`;
+}
+function mySkills(m){
+  const k=skillOf(m.tg_id), n=k?SK.filter(x=>k.marks&&k.marks[x[0]]===2).length:0;
+  return `<div class="h2">Аттестация навыков</div>${skCard(k,'Управляющий или старший бариста отметит, что вы уже умеете.')}
+  ${k?`<div class="h2">Что умею <span class="cap num">${n} из ${SK.length}</span></div>${skList(k.marks)}<div class="cap" style="margin:0 4px">Хотите улучшить результат? Подойдите к управляющему или старшему бариста, они проверят навык заново. Перепроверка — раз в полгода.</div>`:''}`;
+}
+function locCard(id,i){
+  const l=D.locations.find(x=>x.id===id); if(!l)return '';
+  const s=locSkill(id), p=s.pct, [c,lt]=p==null?['','']:skLvl(p);
+  return `<div class="lk tap" ${tapAttrs('go',`data-v="loc" data-id="${l.id}"`)}><div class="lk-t"><span class="lk-i num">${i+1}</span><span class="lk-n">${esc(l.name)}</span>${p==null?'<span class="badge">Нет проверок</span>':`<span class="badge ${c==='hi'?'ok':c==='md'?'mid':'bad'}">${ic(s.delta>0?'up':s.delta<0?'down':'flat',12,2.4)}${lt}</span>`}</div>
+  <div class="lk-m"><span class="lk-i"></span><div class="bar ${c}"><i style="width:${p||0}%"></i></div><span class="lk-p c-${c||'lo'}">${p==null?'—':p+'%'}</span></div>
+  <div class="lk-u" style="padding-left:24px">${[s.n+' '+plural(s.n,'сотрудник','сотрудника','сотрудников'),s.last?'обновлено '+fmtDate(s.last):'',s.delta?(s.delta>0?'+':'')+s.delta+'% после перепроверки':''].filter(Boolean).join(' · ')}${s.due?` · <span class="lk-due">пора перепроверить: ${s.due}</span>`:''}</div></div>`;
+}
+V.skills=()=>{
+  const ids=myLocIds();
+  if(D.skills==null)return `<div class="view"><div class="lt">Обученность точек</div>${empty('chart','Обученность ещё не подключена',isAdmin()?'Выполните supabase/partners.sql в Supabase, затем обновите приложение.':'Администратор скоро подключит этот раздел.')}</div>`;
+  const list=ids.map(id=>({id,s:locSkill(id)})).sort((a,b)=>(b.s.pct??-1)-(a.s.pct??-1));
+  const rated=list.filter(x=>x.s.pct!=null), avg=rated.length?Math.round(rated.reduce((t,x)=>t+x.s.pct,0)/rated.length):null, due=list.reduce((t,x)=>t+x.s.due,0);
+  return `<div class="view"><div class="lt">Обученность точек</div>
+  <div class="stats"><div class="stat"><b>${avg==null?'—':avg+'%'}</b><span>в среднем${ids.length>1?' по точкам':''}</span></div><div class="stat"><b>${rated.filter(x=>x.s.pct>=90).length} из ${list.length}</b><span>с высоким уровнем</span></div><div class="stat"><b class="${due?'c-lo':''}">${due}</b><span>пора перепроверить</span></div></div>
+  <div class="h2">Рейтинг</div>
+  ${list.length?list.map((x,i)=>locCard(x.id,i)).join(''):empty('store','Точек нет','')}
+  <div class="cap" style="margin:0 4px">Обученность точки — среднее по бариста точки по их последней проверке: «Умеет» — 100%, «Частично» — 50%, «Не умеет» — 0. Каждого сотрудника перепроверяют раз в полгода.</div></div>`;
+};
+/* карточка сотрудника: навыки, ставка; оценивают администратор, управляющая команда, управляющий и старший бариста точки */
+V.mem=(id)=>{
+  const m=memberById(+id); if(!m)return `<div class="view">${empty('user','Сотрудник не найден','')}</div>`;
+  const k=skillOf(m.tg_id), loc=D.locations.find(l=>l.id===m.location_id), rate=canRate(m)&&D.skills!=null;
+  if(rate&&(!S.sk||S.sk.id!==m.tg_id))S.sk={id:m.tg_id,marks:{...(k&&k.marks||{})}};
+  const dn=D.progress.filter(p=>p.member_id===m.tg_id).length, at=Object.values(bestAttempts(m.tg_id));
+  let cat='';
+  const rows=SK.map(([key,c,name])=>{const v=rate?S.sk.marks[key]:k&&k.marks?k.marks[key]:null;const h=c!==cat?(cat=c,`<div class="skc">${SK_CATS[c]}</div>`):'';
+    return h+(rate?`<div class="skr"><div class="r1">${esc(name)}</div><div class="sk3">${[2,1,0].map(x=>`<button class="${SK_C[x]} ${v===x?'on':''}" data-a="sk-set" data-k="${key}" data-v="${x}" aria-pressed="${v===x}">${SK_L[x]}</button>`).join('')}</div></div>`
+      :`<div class="skv"><div class="rt">${esc(name)}</div>${v==null?'<span class="badge">Не оценено</span>':`<span class="badge ${['bad','mid','ok'][v]}">${SK_L[v]}</span>`}</div>`)}).join('');
+  const done=rate?SK.filter(x=>S.sk.marks[x[0]]!=null).length:0;
+  return `<div class="view">
+  <div class="phead">${avatar(m)}<div class="pname">${esc(fullName(m))}</div><div class="prole">${esc([titleOf(m),loc&&loc.name].filter(Boolean).join(' · '))}</div></div>
+  ${!rate&&!isAdmin()?`<div class="ro">${ic('eye',16)}Только просмотр: навыки оценивают управляющий и старший бариста точки</div>`:''}
+  <div class="stats"><div class="stat"><b class="${k?'c-'+skLvl(k.pct)[0]:''}">${k?k.pct+'%':'—'}</b><span>обученность</span></div>${seesRate(m)?`<div class="stat"><b>${rateOf(m)?money(rateOf(m)).replace(' ₸',''):'—'}</b><span>₸ в час${m.rate!=null&&m.rate!==''?', личная':''}</span></div>`:''}<div class="stat"><b>${dn}</b><span>${plural(dn,'урок пройден','урока пройдено','уроков пройдено')}</span></div>${seesRate(m)?'':`<div class="stat"><b>${at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length)+'%':'—'}</b><span>средний балл тестов</span></div>`}</div>
+  ${D.skills==null?`<div class="cap" style="margin:0 4px">Оценка навыков ещё не подключена: администратору нужно выполнить supabase/partners.sql.</div>`:`${skCard(k)}
+  <div class="h2">Критерии обученности ${rate?`<span class="cap num">${done} из ${SK.length}</span>`:''}</div>
+  <div class="group">${rows}</div>
+  ${rate?`<div class="cap" style="margin:0 4px">Отметьте все навыки и нажмите «Сохранить проверку». Дата проверки обновится, следующая — через полгода.</div>`:''}`}
+</div>`;
+};
+const memActions=id=>{const m=memberById(+id); if(!m)return ''; const r=canRate(m)&&D.skills!=null;
+  return `${isAdmin()&&!S.preview?`<button class="btn btn-s" ${r?'style="flex:0 0 auto;padding:0 18px"':''} data-a="person" data-id="${m.tg_id}">${ic('edit',18)}Профиль</button>`:''}${r?`<button class="btn btn-p" data-a="sk-save" data-id="${m.tg_id}" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Сохранить проверку'}</button>`:''}`};
+/* заявка: администратор или управляющий может поправить данные перед одобрением */
+V.req=()=>{
+  const f=S.form, m=memberById(f.tg_id), o=f.orig, ad=isAdmin();
+  if(!m)return `<div class="view">${empty('userPlus','Заявка не найдена','Возможно, её уже рассмотрели.')}</div>`;
+  const fl=(label,k,ph,type='text')=>{const ch=(f[k]||'').trim()!==(o[k]||'').trim();return `<label class="field${ch?' chg':''}"><span class="fl">${label}</span><input type="${type}" data-f="${k}" value="${esc(f[k]||'')}" placeholder="${esc(ph)}">${ch&&o[k]?`<span class="chg-was">В заявке было: ${esc(o[k])}</span>`:''}</label>`};
+  const titles=ad?TITLES:HEAD_TITLES, lo=D.locations.find(l=>l.id===o.location_id);
+  return `<div class="view">
+  <div class="phead">${avatar(m)}<div class="pname">${esc(fullName(m))}</div><div class="prole">${m.username?'@'+esc(m.username):'Telegram ID '+esc(m.tg_id)}</div><span class="badge mid" style="margin-top:4px">Заявка · ${fmtDate(m.registered_at||m.created_at)}</span></div>
+  <div class="h2">Анкета</div>
+  ${fl('Имя','first','Имя')}${fl('Фамилия','last','Фамилия')}${ad?fl('Телефон','phone','+7 …','tel'):''}
+  <div class="h3">Должность${f.title!==o.title&&o.title?` <span class="badge mid" style="height:20px">в заявке: ${esc(o.title)}</span>`:''}</div>
+  <div class="group">${titles.map(t=>{const on=f.title===t;return `<div class="row tap" data-a="f-set" data-f="title" data-v="${esc(t)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(t==='Администратор'?'key':t==='Партнёр'?'handshake':t==='Управляющая команда'?'building':t.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(t)}</div></div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
+  ${ad?titleExtras(f):''}
+  ${ad&&!['Партнёр','Управляющая команда','Администратор'].includes(f.title)?`<div class="h3">Точка${f.location_id!==o.location_id&&lo?` <span class="badge mid" style="height:20px">в заявке: ${esc(lo.name)}</span>`:''}</div>${locPickRow(f.location_id)}`:!ad?`<div class="h3">Точка</div><div class="group"><div class="row"><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(lo?lo.name:'—')}</div></div></div></div>`:''}
+  <div class="cap" style="margin:0 4px">Изменённые поля подсвечены. Сотрудник увидит исправленные данные в своём профиле.</div>
+</div>`;
+};
+/* для партнёра — его точки, для управляющей команды — право добавлять материалы */
+function titleExtras(f){
+  if(f.title==='Партнёр')return `<div class="h3">Точки партнёра <span class="cap num">${f.plocs.length}</span></div><div class="group">${D.locations.map(l=>{const on=f.plocs.includes(l.id);return `<div class="row tap" ${tapAttrs('pl-tog',`data-v="${l.id}" aria-pressed="${on}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div>${l.address?`<div class="r2">${esc(l.address)}</div>`:''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div><div class="cap" style="margin:0 4px">Партнёр видит команду, обученность, график и зарплаты только этих точек.</div>`;
+  if(f.title==='Управляющая команда')return `<div class="group">${tglRow('book','Добавлять материалы','Уроки, тесты, тех карты, вопросы игры','can_edit')}</div><div class="cap" style="margin:0 4px">Без этого права сотрудник управляющей команды только смотрит информацию по всем точкам.</div>`;
+  return '';
+}
+async function savePlocs(id,list){
+  await db.remove('partner_locations',{member_id:id});
+  for(const l of list)await db.insert('partner_locations',{member_id:id,location_id:l});
+}
+
 /* team (admin) */
 V.team=()=>{
   const req=pendingReq(), noForm=pendingNoForm();
-  const ad=isAdmin(), hd=!ad&&isHead();
-  if(!ad&&!(hd&&S.teamSeg==='req'))S.teamSeg='loc';
+  const ad=isAdmin(), hd=!ad&&isHead(), of=isOffice();
+  if(!ad&&!(hd&&S.teamSeg==='req')&&!(of&&S.teamSeg==='people'))S.teamSeg='loc';
   const segBtn=(v,t)=>`<button class="${S.teamSeg===v?'on':''}" data-a="team-seg" data-v="${v}">${t}</button>`;
   const seg=ad?`<div class="seg">${segBtn('req','Заявки'+(req.length?' · '+req.length:''))}${segBtn('people','Сотрудники')}${segBtn('loc','Кофейни')}</div>`
-    :hd?`<div class="seg">${segBtn('req','Заявки'+(req.length?' · '+req.length:''))}${segBtn('loc','Кофейни')}</div>`:'';
+    :hd?`<div class="seg">${segBtn('req','Заявки'+(req.length?' · '+req.length:''))}${segBtn('loc','Кофейни')}</div>`:of?`<div class="seg">${segBtn('people','Сотрудники')}${segBtn('loc','Кофейни')}</div>`:'';
   let body='';
   if(S.teamSeg==='req'){
-    body=req.length?`<div class="group">${req.map(m=>`<div class="row" style="flex-wrap:wrap">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[posNorm(m.position),(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><div style="display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:48px"><div class="cap" style="width:100%">Одобрить как:</div>${(ad?TITLES:HEAD_TITLES).map(t=>`<button class="btn ${posNorm(m.position)===t?'btn-p':'btn-s'} xs" data-a="approve" data-id="${m.tg_id}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div></div>`).join('')}</div>`
+    body=req.length?`<div class="group">${req.map(m=>`<div class="row tap" ${tapAttrs('req-open',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[posNorm(m.position),(D.locations.find(l=>l.id===m.location_id)||{}).name,m.username?'@'+m.username:'ID '+m.tg_id,fmtDate(m.registered_at||m.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div><span class="badge mid">Новая</span><span class="chev">${ic('chevR',18)}</span></div>`).join('')}</div><div class="cap" style="margin:0 4px">Откройте заявку: проверьте и при необходимости поправьте анкету, затем одобрите или отклоните.</div>`
       :empty('userPlus','Новых заявок нет',ad?'Отправьте сотрудникам ссылку на бота. Заявка появится здесь, когда сотрудник заполнит анкету.':'Здесь появятся заявки сотрудников, которые выбрали вашу точку. Бот пришлёт уведомление.');
-    if(hd)body=`<div class="cap" style="margin:0 4px">Заявки на точку «${esc((D.locations.find(l=>l.id===viewMe().location_id)||{}).name||'')}». Менеджера, бариста и джуниора одобряете вы, остальных — администратор.</div>`+body;
+    if(hd)body=`<div class="cap" style="margin:0 4px">Заявки на точку «${esc((D.locations.find(l=>l.id===viewMe().location_id)||{}).name||'')}». Менеджера, старшего бариста, бариста и джуниора одобряете вы, остальных — администратор.</div>`+body;
     if(ad&&noForm.length)body+=`<div class="h2">Не заполнили анкету <span class="cap num">${noForm.length}</span></div><div class="cap" style="margin:-6px 4px 0">Открыли приложение, но анкету не отправили. Заявка появится выше, когда они заполнят все поля.</div><div class="group">${noForm.map(m=>`<div class="row">${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${esc(m.username?'@'+m.username:'ID '+m.tg_id)} · ${fmtDate(m.created_at)}</div></div><button class="btn btn-danger xs" data-a="reject" data-id="${m.tg_id}">Отклонить</button></div>`).join('')}</div>`;
   }else if(S.teamSeg==='people'){
     const staff=staffMembers(), groups=TITLES.map(t=>[m=>titleOf(m)===t,t]).concat([[m=>m.role==='blocked','Доступ закрыт']]);
     const has=staff.length||D.members.some(m=>m.role==='blocked');
-    body=has?groups.map(([f,l])=>{const list=D.members.filter(m=>(m.role==='blocked')===(l==='Доступ закрыт')&&f(m));return list.length?`<div class="h2">${l} <span class="cap num">${list.length}</span></div><div class="group">${list.map(m=>{const loc=D.locations.find(x=>x.id===m.location_id);return `<div class="row tap" ${tapAttrs('person',`data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${[loc&&loc.name].filter(Boolean).map(esc).join(' · ')||(m.username?'@'+esc(m.username):'Профиль не заполнен')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}).join(''):empty('users','Сотрудников пока нет','');
+    body=has?groups.map(([f,l])=>{const list=D.members.filter(m=>(m.role==='blocked')===(l==='Доступ закрыт')&&f(m));return list.length?`<div class="h2">${l} <span class="cap num">${list.length}</span></div><div class="group">${list.map(m=>{const loc=D.locations.find(x=>x.id===m.location_id);const k=skillOf(m.tg_id);return `<div class="row tap" ${ad?tapAttrs('person',`data-id="${m.tg_id}"`):tapAttrs('go',`data-v="mem" data-id="${m.tg_id}"`)}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}</div><div class="r2">${m.role==='partner'?esc((D.plocs||[]).filter(p=>p.member_id===m.tg_id).map(p=>(D.locations.find(l=>l.id===p.location_id)||{}).name).filter(Boolean).join(', ')||'Точки не назначены'):[loc&&loc.name].filter(Boolean).map(esc).join(' · ')||(m.username?'@'+esc(m.username):'Профиль не заполнен')}</div></div>${k&&m.role==='barista'?`<span class="num c-${skLvl(k.pct)[0]}" style="font-weight:600;font-size:14px">${k.pct}%</span>`:''}<span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}).join(''):empty('users','Сотрудников пока нет','');
   }else{
     body=(ad?`<button class="btn btn-p full" data-a="loc-new">${ic('plus',20)}Добавить кофейню</button>`:'')+(D.locations.length?`<div class="group">${(ad?D.locations:D.locations.slice().sort((a,b)=>(b.id===viewMe().location_id)-(a.id===viewMe().location_id))).map(l=>{const n=staffMembers().filter(m=>m.location_id===l.id).length;return `<div class="row tap" ${tapAttrs('go',`data-v="loc" data-id="${l.id}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div><div class="r2">${!ad&&l.id===viewMe().location_id?'Ваша точка · ':''}${l.address?esc(l.address)+' · ':''}${n} ${plural(n,'сотрудник','сотрудника','сотрудников')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('store','Кофеен пока нет','Добавьте точки сети, чтобы указывать их в профилях сотрудников.'));
   }
   return `<div class="view"><div class="lt">Команда</div>${seg}${body}</div>`;
 };
+const TITLE_SUB={'Администратор':'Редактирует обучение, тех карты, команду и кофейни','Партнёр':'Владелец точек: видит свои точки, обученность и зарплаты','Управляющая команда':'Видит все точки, обученность, график и зарплаты','Старший бариста':'Оценивает навыки сотрудников своей точки'};
 V.person=()=>{
   const f=S.form, m=memberById(f.tg_id);
   const dn=D.progress.filter(p=>p.member_id===f.tg_id).length, at=Object.values(bestAttempts(f.tg_id));
@@ -1819,12 +1968,15 @@ V.person=()=>{
   <div class="stats"><div class="stat"><b>${dn}</b><span>уроков пройдено</span></div><div class="stat"><b>${at.length}</b><span>тестов сдавал</span></div><div class="stat"><b>${at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length)+'%':'—'}</b><span>средний балл</span></div></div>
   ${f.hasReal?field('Имя','real_first','Имя')+field('Фамилия','real_last','Фамилия'):''}
   <div class="h3">Должность</div>
-  <div class="group">${TITLES.map(t=>{const on=!f.blocked&&f.title===t;return `<div class="row tap" data-a="f-set" data-f="title" data-v="${esc(t)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(t==='Администратор'?'key':t.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(t)}</div>${t==='Администратор'?'<div class="r2">Редактирует обучение, тех карты, команду и кофейни</div>':''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
+  <div class="group">${TITLES.map(t=>{const on=!f.blocked&&f.title===t, sub=TITLE_SUB[t];return `<div class="row tap" data-a="f-set" data-f="title" data-v="${esc(t)}" tabindex="0" role="button" aria-pressed="${on}"><span class="ib">${ic(t==='Администратор'?'key':t==='Партнёр'?'handshake':t==='Управляющая команда'?'building':t.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(t)}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><span class="radio ${on?'on':''}">${ic('check',15,2.4)}</span></div>`}).join('')}</div>
+  ${f.blocked?'':titleExtras(f)}
   <div class="group">${tglRow('lock','Доступ закрыт','Сотрудник не сможет войти в приложение','blocked')}</div>
   ${field('Телефон','phone','+7 …','tel')}
   <div class="group">${dateRow('cal','Дата начала работы','hired_at')}</div>
-  <div class="h3">Кофейня</div>
-  ${D.locations.length?locPickRow(f.location_id):`<div class="cap" style="margin:0 4px">Сначала добавьте кофейни во вкладке «Кофейни».</div>`}
+  ${['Партнёр','Управляющая команда'].includes(f.title)?'':`<div class="h3">Кофейня</div>
+  ${D.locations.length?locPickRow(f.location_id):`<div class="cap" style="margin:0 4px">Сначала добавьте кофейни во вкладке «Кофейни».</div>`}`}
+  ${POSITIONS.includes(f.title)?`<div class="h3">Ставка</div><label class="field"><span class="fl">Личная ставка, ₸ в час</span><input type="number" inputmode="numeric" min="0" step="50" data-f="rate" value="${esc(f.rate)}" placeholder="По должности: ${esc(((D.rates||[]).find(x=>x.position===f.title)||{}).rate||'не задана')}"></label><div class="cap" style="margin:0 4px">Оставьте пустым, чтобы считать по ставке должности.</div>
+  ${m&&m.role==='barista'?`<div class="group"><div class="row tap" ${tapAttrs('go',`data-v="mem" data-id="${m.tg_id}"`)}><span class="ib">${ic('chart',18)}</span><div class="rt"><div class="r1">Навыки и обученность</div><div class="r2">${skillOf(m.tg_id)?skillOf(m.tg_id).pct+'% · проверено '+fmtDate(skillOf(m.tg_id).checked_at):'Ещё не проверялись'}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}`:''}
 </div>`;
 };
 /* кофейня: информация, оборудование, сотрудники (видят все, меняет администратор) */
@@ -1835,7 +1987,7 @@ const locEq=l=>(Array.isArray(l&&l.equipment)?l.equipment:[]).filter(x=>x&&(x.mo
 V.loc=(id)=>{
   const l=D.locations.find(x=>x.id===id); if(!l)return `<div class="view">${empty('store','Кофейня не найдена','Возможно, её удалили.')}</div>`;
   const staff=staffMembers().filter(m=>m.location_id===l.id).sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
-  const eq=locEq(l), ids=new Set(staff.map(m=>m.tg_id)), ad=isAdmin();
+  const eq=locEq(l), ids=new Set(staff.map(m=>m.tg_id)), ad=isAdmin(), see=seesLoc(l.id)||ownLoc(l.id), sk=see&&D.skills?locSkill(l.id):null;
   const best=Object.values(D.attempts.filter(a=>ids.has(a.member_id)).reduce((o,a)=>{const k=a.member_id+'_'+a.test_id;if(!o[k]||a.score_pct>o[k].score_pct)o[k]=a;return o},{}));
   const avg=best.length?Math.round(best.reduce((s,a)=>s+a.score_pct,0)/best.length)+'%':'—';
   const info=[['clock','Часы работы',l.hours],['phone','Телефон точки',l.phone]].filter(x=>(x[2]||'').trim());
@@ -1843,12 +1995,13 @@ V.loc=(id)=>{
 <div class="view">
   <div class="lt">${esc(l.name)}</div>
   ${l.address?`<div class="ploc" style="justify-content:flex-start;margin:-8px 4px 0">${ic('pin',15)}${esc(l.address)}</div>`:''}
-  <div class="stats"${ad?'':' style="grid-template-columns:repeat(2,1fr)"'}><div class="stat"><b>${staff.length}</b><span>${plural(staff.length,'сотрудник','сотрудника','сотрудников')}</span></div><div class="stat"><b>${eq.length}</b><span>оборудование</span></div>${ad?`<div class="stat"><b>${avg}</b><span>средний балл тестов</span></div>`:''}</div>
+  <div class="stats"${ad||sk?'':' style="grid-template-columns:repeat(2,1fr)"'}><div class="stat"><b>${staff.length}</b><span>${plural(staff.length,'сотрудник','сотрудника','сотрудников')}</span></div><div class="stat"><b>${eq.length}</b><span>оборудование</span></div>${sk?`<div class="stat"><b class="${sk.pct==null?'':'c-'+skLvl(sk.pct)[0]}">${sk.pct==null?'—':sk.pct+'%'}</b><span>обученность${sk.due?` · <span class="c-lo">${sk.due} на перепроверку</span>`:''}</span></div>`:ad?`<div class="stat"><b>${avg}</b><span>средний балл тестов</span></div>`:''}</div>
+  ${seesLoc(l.id)&&!S.preview?`<div class="group" style="margin-top:2px"><div class="row tap" ${tapAttrs('sch-open',`data-v="${l.id}"`)}><span class="ib">${ic('cal',18)}</span><div class="rt"><div class="r1">График и зарплата</div><div class="r2">${ad?'Смены и ФОТ точки':'Только просмотр'}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
   ${info.length?`<div class="h2">О точке</div><div class="group">${info.map(([i,t,v])=>`<div class="row"><span class="ib">${ic(i,18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${t}</div><div class="r1">${esc(v)}</div></div></div>`).join('')}</div>`:''}
   <div class="h2">Оборудование ${eq.length?`<span class="cap num">${eq.length}</span>`:''}</div>
   ${eq.length?`<div class="group">${eq.map(e=>`<div class="row"><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено.${ad?' Нажмите «Изменить» внизу.':''}</div>`}
   <div class="h2">Сотрудники ${staff.length?`<span class="cap num">${staff.length}</span>`:''}</div>
-  ${staff.length?`<div class="group">${staff.map(m=>`<div class="row${ad?' tap" '+tapAttrs('person',`data-id="${m.tg_id}"`):'"'}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}${m.tg_id===S.me.tg_id?' <span class="cap">· вы</span>':''}</div><div class="r2">${esc(titleOf(m))}</div></div>${ad?`<span class="chev">${ic('chevR',18)}</span>`:''}</div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">На этой точке пока никого нет.${ad?' Точку назначают в карточке сотрудника.':''}</div>`}
+  ${staff.length?`<div class="group">${staff.map(m=>{const op=see&&m.tg_id!==myId(), k=sk&&m.role==='barista'?skillOf(m.tg_id):null;return `<div class="row${op?' tap" '+tapAttrs('go',`data-v="mem" data-id="${m.tg_id}"`):'"'}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}${m.tg_id===S.me.tg_id?' <span class="cap">· вы</span>':''}</div><div class="r2">${esc(titleOf(m))}${seesRate(m)&&op&&rateOf(m)?' · '+money(rateOf(m))+'/ч':''}${sk&&m.role==='barista'&&skDue(k)?' · <span class="c-lo">пора перепроверить</span>':''}</div></div>${k?`<span class="num c-${skLvl(k.pct)[0]}" style="font-weight:600;font-size:14px">${k.pct}%</span>`:''}${op?`<span class="chev">${ic('chevR',18)}</span>`:''}</div>`}).join('')}</div>`:`<div class="cap" style="margin:0 4px">На этой точке пока никого нет.${ad?' Точку назначают в карточке сотрудника.':''}</div>`}
 </div>`;
 };
 V.locEdit=()=>{const f=S.form; return `
@@ -1862,12 +2015,13 @@ V.locEdit=()=>{const f=S.form; return `
   ${f.equipment.map((x,i)=>`<div class="ingrow"><div class="top"><select class="eqsel" data-f="equipment.${i}.type" data-rr="1" aria-label="Вид оборудования">${EQ_TYPES.map(([t])=>t).concat(EQ_TYPES.some(e=>e[0]===x.type)?[]:[x.type]).map(t=>`<option ${x.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select><button class="x" data-a="eq-rm" data-v="${i}" aria-label="Удалить оборудование">${ic('x',15)}</button></div><input data-f="equipment.${i}.model" value="${esc(x.model)}" placeholder="Модель, например «La Marzocco Linea PB»"><input data-f="equipment.${i}.note" value="${esc(x.note)}" placeholder="Заметка: обслуживание, серийный номер (необязательно)"></div>`).join('')}
   <button class="btn btn-s full" data-a="eq-add">${ic('plus',18)}Оборудование</button>
 </div>`};
+const reqActions=()=>{const f=S.form; if(!f)return ''; return `<button class="btn btn-danger" style="flex:0 0 38%" data-a="reject" data-id="${f.tg_id}">Отклонить</button><button class="btn btn-p" data-a="req-approve" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Одобрить'}</button>`};
 const saveCancel=(save,del,delId)=>`${del?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="${del}" ${delId!=null?`data-id="${delId}"`:''} aria-label="Удалить">${ic('trash',20)}</button>`:''}<button class="btn btn-p" data-a="${save}" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Сохранить'}</button>`;
 
 /* ---------- график и зарплата (supabase/schedule.sql) ---------- */
 const SH_K=['am','mid','pm'];
 const SH_T={am:{n:'Утро',s:8,e:15},mid:{n:'Мидл',s:11,e:19},pm:{n:'Вечер',s:15,e:22}};
-const RATE_POS=['Управляющий','Менеджер','Бариста','Джуниор бариста'];
+const RATE_POS=['Управляющий','Менеджер','Старший бариста','Бариста','Джуниор бариста'];
 const MON_N=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MON_G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const WD_S=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], WD_F=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
@@ -1898,10 +2052,11 @@ function schState(){
   return S.sch;
 }
 const schPlan=()=>isAdmin()||isHead();
-const schLoc=()=>{const s=schState();if(isAdmin())return s.loc||S.me.location_id||(D.locations[0]&&D.locations[0].id)||null;return viewMe().location_id||null};
+const schLoc=()=>{const s=schState();if(isAdmin())return s.loc||S.me.location_id||(D.locations[0]&&D.locations[0].id)||null;if(isViewer()){const ids=myLocIds();return ids.includes(s.loc)?s.loc:ids[0]||null}return viewMe().location_id||null};
+const schSwitch=()=>!S.preview&&(isAdmin()||(isViewer()&&myLocIds().length>1));
 const schMe=()=>viewMe().tg_id;
-const schStaff=loc=>staffMembers().filter(m=>m.location_id===loc&&m.role!=='admin').sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
-const schRate=m=>{const r=(S.sch.rates||[]).find(x=>x.position===titleOf(m));return r?+r.rate:0};
+const schStaff=loc=>staffMembers().filter(m=>m.location_id===loc&&['barista','trainer'].includes(m.role)).sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
+const schRate=m=>{if(m&&m.rate!=null&&m.rate!=='')return +m.rate;const r=(S.sch.rates||D.rates||[]).find(x=>x.position===titleOf(m));return r?+r.rate:0};
 const schDay=v=>(S.sch.rows||[]).filter(r=>r.day===v).sort((a,b)=>SH_K.indexOf(a.kind)-SH_K.indexOf(b.kind)||hnum(a.starts)-hnum(b.starts));
 const schNoDb=e=>/schedule_|wish_|wishes_|pay_rates|function|schema|relation/i.test(String(e&&e.message))?new Error('Администратору нужно обновить базу (supabase/schedule.sql)'):e;
 const schRO=()=>{if(S.preview){toast('Просмотр: изменения не сохраняются');return true}return false};
@@ -1951,12 +2106,12 @@ function schCal(){
 }
 V.sched=()=>{
   const s=schState(), loc=D.locations.find(l=>l.id===schLoc()), plan=schPlan();
-  if(!loc)return `<div class="view"><div class="lt">График</div>${empty('cal','Точка не указана',isAdmin()?'Сначала добавьте кофейню.':'Попросите администратора указать вашу точку в профиле.')}</div>`;
+  if(!loc)return `<div class="view"><div class="lt">График</div>${empty('cal','Точка не указана',isAdmin()?'Сначала добавьте кофейню.':isPartner()?'Попросите администратора отметить ваши точки в профиле.':'Попросите администратора указать вашу точку в профиле.')}</div>`;
   const drafts=plan&&(s.rows||[]).some(r=>!r.published);
   return `<div class="view sch">
   <div class="sch-head"><div class="sch-top"><div class="lt" id="sch-ttl">${MON_N[day0().getMonth()]}</div>
-    <div class="sch-pill glass"><button data-a="sch-mode" aria-label="${s.mode===1?'Подробный вид':'Вид полосками'}" title="${s.mode===1?'Подробный вид':'Вид полосками'}">${ic(s.mode===1?'calBlocks':'calBars',22)}</button><button data-a="sch-mine" class="${s.mine?'on':''}" aria-pressed="${s.mine}" aria-label="Мои смены" title="Мои смены">${ic('user',21)}</button><span class="sch-tipw"><button data-a="sch-plus" id="sch-plus" aria-label="${plan?'Составить график':'Пожелания по графику'}">${ic('plus',22)}</button><span class="sch-tip" id="sch-tip" aria-hidden="true">${plan?'Составить график':'Пожелания по графику'}</span></span></div></div>
-  <div class="sch-sub">${isAdmin()&&!S.preview?`<button class="sch-loc" data-a="sch-loc">${ic('store',15)}${esc(loc.name)}${ic('chevD',14)}</button>`:`<span>${ic('store',15)}${esc(loc.name)}</span>`}${s.rows===null?'<span>· загружаем…</span>':''}${drafts?'<span class="sch-dr">· есть черновик</span>':''}</div>
+    <div class="sch-pill glass"><button data-a="sch-mode" aria-label="${s.mode===1?'Подробный вид':'Вид полосками'}" title="${s.mode===1?'Подробный вид':'Вид полосками'}">${ic(s.mode===1?'calBlocks':'calBars',22)}</button><button data-a="sch-mine" class="${s.mine?'on':''}" aria-pressed="${s.mine}" aria-label="Мои смены" title="Мои смены">${ic('user',21)}</button>${isViewer()?'':`<span class="sch-tipw"><button data-a="sch-plus" id="sch-plus" aria-label="${plan?'Составить график':'Пожелания по графику'}">${ic('plus',22)}</button><span class="sch-tip" id="sch-tip" aria-hidden="true">${plan?'Составить график':'Пожелания по графику'}</span></span>`}</div></div>
+  <div class="sch-sub">${schSwitch()?`<button class="sch-loc" data-a="sch-loc">${ic('store',15)}${esc(loc.name)}${ic('chevD',14)}</button>`:`<span>${ic('store',15)}${esc(loc.name)}</span>`}${s.rows===null?'<span>· загружаем…</span>':''}${drafts?'<span class="sch-dr">· есть черновик</span>':''}</div>
   ${s.err?`<div class="sch-err">${esc(s.err)}</div>`:''}
   <div class="sch-wd">${['п','в','с','ч','п','с','в'].map((x,i)=>`<span${i>=5?' class="we"':''}>${x}</span>`).join('')}</div></div>
   <div class="sch-box"><div class="sch-cal m${s.mode}${s.mine?' mine':''}">${schCal()}</div></div>
@@ -2102,7 +2257,7 @@ function schPayOf(m,mi){
 }
 V.pay=()=>{
   const s=schState(), loc=schLoc(), plan=schPlan(), ad=isAdmin();
-  if(ad)s.payTab='team'; else if(!plan)s.payTab='me';
+  if(ad||isViewer())s.payTab='team'; else if(!plan)s.payTab='me';
   const t=day0(), months=[-1,0].map(i=>new Date(t.getFullYear(),t.getMonth()+i,1));
   const mseg=`<div class="seg">${months.map((m,i)=>`<button class="${s.payM===i-1?'on':''}" data-a="sch-pm" data-v="${i-1}">${MON_N[m.getMonth()]}</button>`).join('')}</div>`;
   const tseg=plan&&!ad?`<div class="seg">${[['me','Моя'],['team','Команда']].map(([k,l])=>`<button class="${s.payTab===k?'on':''}" data-a="sch-pt" data-v="${k}">${l}</button>`).join('')}</div>`:'';
@@ -2112,8 +2267,9 @@ V.pay=()=>{
   else if(s.payTab==='team'){
     const list=schStaff(loc).map(m=>({m,...schPayOf(m,s.payM)})), sum=list.reduce((x,r)=>x+r.sum,0), fore=list.reduce((x,r)=>x+r.fore,0);
     body=`<div class="sch-pay"><div class="cap">ФОТ за ${mname.toLowerCase()}, начислено</div><div class="sch-big num">${money(sum)}</div><div class="cap">${s.payM===0?'Прогноз на месяц — '+money(fore):'Итог месяца'}</div></div>
-    <div class="h2">Сотрудники</div><div class="group">${list.map(r=>`<div class="row tap" ${tapAttrs('sch-who',`data-m="${r.m.tg_id}"`)}>${avatar(r.m,'s')}<div class="rt"><div class="r1">${esc(fullName(r.m))}</div><div class="r2">${hrs(r.dh)} ч · ${r.rate?money(r.rate)+'/ч':'ставка не задана'}</div></div><span class="num">${money(r.sum)}</span><span class="chev">${ic('chevR',18)}</span></div>`).join('')||'<div class="row"><div class="rt"><div class="r2">На точке пока никого нет</div></div></div>'}</div>
-    <div class="cap" style="margin:0 4px">Нажмите на сотрудника, чтобы поправить часы смены.</div>
+    <div class="h2">Сотрудники</div><div class="group">${list.map(r=>`<div class="row${plan?' tap" '+tapAttrs('sch-who',`data-m="${r.m.tg_id}"`):'"'}>${avatar(r.m,'s')}<div class="rt"><div class="r1">${esc(fullName(r.m))}</div><div class="r2">${hrs(r.dh)} ч · ${r.rate?money(r.rate)+'/ч':'ставка не задана'}${r.m.rate!=null&&r.m.rate!==''?' · личная':''}</div></div><span class="num">${money(r.sum)}</span>${plan?`<span class="chev">${ic('chevR',18)}</span>`:''}</div>`).join('')||'<div class="row"><div class="rt"><div class="r2">На точке пока никого нет</div></div></div>'}</div>
+    ${plan?'<div class="cap" style="margin:0 4px">Нажмите на сотрудника, чтобы поправить часы смены.</div>':''}
+    ${isViewer()?`<div class="h2">Ставки за час</div><div class="group">${RATE_POS.map(p=>{const r=(s.rates||[]).find(x=>x.position===p);return `<div class="row"><div class="rt"><div class="r1">${esc(p)}</div><div class="r2">ставка по должности</div></div><span class="cap num">${r?money(r.rate):'—'}</span></div>`}).join('')}</div><div class="cap" style="margin:0 4px">Ставки задаёт администратор. Личная ставка сотрудника отмечена в списке.</div>`:''}
     ${ad?`<div class="h2">Ставки за час</div><div class="group">${RATE_POS.map(p=>{const r=(s.rates||[]).find(x=>x.position===p);return `<div class="row tap" ${tapAttrs('sch-rate',`data-v="${esc(p)}"`)}><div class="rt"><div class="r1">${esc(p)}</div></div><span class="cap num">${r?money(r.rate):'—'}</span><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:''}`;
   }else{
     const me=viewMe(), p=schPayOf(me,s.payM), pct=p.all?Math.round(p.dh/p.all*100):0, t0=ymd(day0());
@@ -2124,7 +2280,8 @@ V.pay=()=>{
     ${Object.keys(weeks).sort().reverse().map(k=>`<div class="h3">${weekText(k)}</div><div class="group">${weeks[k].slice().reverse().map(r=>{const d=pday(r.day),adj=+r.adj_hours||0;return `<div class="row"><span class="sch-bar ${r.kind}"></span><div class="rt"><div class="r1">${WD_S[wdi(d)]}, ${d.getDate()} · ${SH_T[r.kind].n.toLowerCase()}${adj?` <span class="sch-adj${adj<0?' m':''}">${adj>0?'+':''}${hrs(adj)} ч</span>`:''}</div><div class="r2">${r.adj_note?esc(r.adj_note)+' · ':''}<span class="${shOdd(r)?'sch-odd':''}">${shSpan(r)}</span> · ${hrs(shHours(r))} ч</div></div><span class="cap num">${r.day===t0?'сегодня':money(shHours(r)*p.rate)}</span></div>`}).join('')}</div>`).join('')||`<div class="cap" style="margin:0 4px">В этом месяце пока нет отработанных смен.</div>`}
     <div class="cap" style="margin:4px 4px 0">Расчёт по опубликованному графику и поправкам управляющего. Итог считает бухгалтерия.</div>`;
   }
-  return `<div class="view"><div class="lt">Зарплата</div>${tseg}${mseg}${body}</div>`;
+  const lo=D.locations.find(l=>l.id===loc);
+  return `<div class="view"><div class="lt">Зарплата</div>${(ad||isViewer())&&lo?`<div class="sch-sub" style="margin:-6px 4px 2px">${schSwitch()?`<button class="sch-loc" data-a="sch-loc">${ic('store',15)}${esc(lo.name)}${ic('chevD',14)}</button>`:`<span>${ic('store',15)}${esc(lo.name)}</span>`}</div>`:''}${tseg}${mseg}${body}</div>`;
 };
 function schWhoSheet(id){
   const s=S.sch, m=memberById(id), p=schPayOf(m,s.payM), t0=ymd(day0()), list=p.sh.filter(r=>r.day<=t0).slice().reverse().slice(0,10);
@@ -2137,7 +2294,7 @@ function schWhoSheet(id){
 async function schAct(a,d){
   const s=schState();
   switch(a){
-    case 'sch-open': s.jump=true; s.rows=null; s.wishes={}; S.stack.push({name:'sched'}); navFlag=true; render();
+    case 'sch-open': if(d.v)s.loc=d.v; s.jump=true; s.rows=null; s.wishes={}; S.stack.push({name:'sched'}); navFlag=true; render();
       await schLoad(); if(cur().name==='sched'){const sc=document.getElementById('scroll'),keep=Math.abs(sc.scrollTop-(s.jumpTop||0))<4;render();if(keep)schJump(false)} return;
     case 'sch-mode': case 'sch-mine': { /* сохранить видимую неделю на месте */
       const h=document.querySelector('.sch-head'), lim=h?h.getBoundingClientRect().bottom:0, wk=[...document.querySelectorAll('.sch-wk')].find(w=>w.getBoundingClientRect().bottom>lim+20), c=wk&&wk.querySelector('.sch-c:not(.none)'), v=c&&c.dataset.v, off=wk?wk.getBoundingClientRect().top-lim:0;
@@ -2145,7 +2302,7 @@ async function schAct(a,d){
       const n=v&&document.querySelector(`.sch-c[data-v="${v}"]`); if(n){const sc=document.getElementById('scroll'),h2=document.querySelector('.sch-head');sc.scrollTop+=n.closest('.sch-wk').getBoundingClientRect().top-h2.getBoundingClientRect().bottom-off}
       return; }
     case 'sch-today': schJump(true); return;
-    case 'sch-loc': sheet(`<h3>Точка</h3><div class="group">${D.locations.map(l=>`<div class="row tap" ${tapAttrs('sch-locset',`data-v="${esc(l.id)}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div></div>${l.id===schLoc()?`<span class="ib ok" style="width:28px;height:28px">${ic('check',15,2.4)}</span>`:''}</div>`).join('')}</div><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
+    case 'sch-loc': sheet(`<h3>Точка</h3><div class="group">${D.locations.filter(l=>isAdmin()||myLocIds().includes(l.id)).map(l=>`<div class="row tap" ${tapAttrs('sch-locset',`data-v="${esc(l.id)}"`)}><span class="ib">${ic('store',18)}</span><div class="rt"><div class="r1">${esc(l.name)}</div></div>${l.id===schLoc()?`<span class="ib ok" style="width:28px;height:28px">${ic('check',15,2.4)}</span>`:''}</div>`).join('')}</div><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
     case 'sch-locset': s.loc=d.v; s.rows=null; s.wishes={}; s.jump=true; sheet(''); render(); await schLoad(); schRedraw(); schJump(false); return;
     case 'sch-day': haptic('sel'); return schDaySheet(d.v);
     case 'sch-tog': { if(schRO())return;
@@ -2194,7 +2351,7 @@ const TABS=()=>{
   const t=[['news','news','Новости'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['tests','exam',isTrainer()?'Тесты':'Аттестация'],['profile','home','Главная']];
   return t;
 };
-const NO_TABS=['me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit','sched','pay'];
+const NO_TABS=['mem','skills','req','me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit','sched','pay'];
 function render(){
   {const vp=document.getElementById('vplayer'); if(vp&&!vp.hidden){vp.hidden=true; vp.innerHTML=''}}
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
@@ -2245,6 +2402,7 @@ function renderActions(){
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
     sched:schActions,
+    mem:()=>memActions(v.p), req:reqActions,
     person:()=>saveCancel('person-save'), locEdit:()=>saveCancel('loc-save',S.form&&S.form.id?'loc-del':null)
   };
   const h=acts[v.name]?acts[v.name]():''; ab.hidden=!h; ab.innerHTML=h;
@@ -2865,17 +3023,51 @@ async function act(a,d){
     case 'rej-chip': {const t=document.getElementById('rej-reason'); if(t){t.value=d.v; t.focus()} return}
     case 'reject-yes': {const t=document.getElementById('rej-reason'), reason=(t&&t.value||'').trim().slice(0,300)||null; sheet('');
       return run(async()=>{
+        if(cur().name==='req'){S.form=null;S.stack.pop();navFlag=true}
         if(!isAdmin()){await headDecide(+d.id,null,reason); notify('rejected',+d.id,reason); await loadAll(); return}
         try{await db.update('members',{tg_id:+d.id},{role:'blocked',reject_reason:reason})}
         catch(e){ if(!/reject_reason/.test(String(e&&e.message)))throw e; await db.update('members',{tg_id:+d.id},{role:'blocked'}) } /* reject.sql ещё не выполнен */
         notify('rejected',+d.id,reason); await loadAll()},'Заявка отклонена')}
-    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,title:titleOf(m)||(POSITIONS.includes(posNorm(m.position))?posNorm(m.position):'Бариста'),blocked:m.role==='blocked',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,hasReal:'real_first' in m,real_first:m.real_first||m.first_name||'',real_last:(m.real_first?m.real_last:m.last_name)||'',wasPending:m.role==='pending'}); break}
+    case 'req-open': {const m=memberById(+d.id); if(!m)return; const t=posNorm(m.position), title=(isAdmin()?TITLES:HEAD_TITLES).includes(t)?t:'Бариста';
+      const o={first:m.real_first||m.first_name||'',last:(m.real_first?m.real_last:m.last_name)||'',phone:m.phone||'',title:t||'',location_id:m.location_id||null};
+      openForm('req',{tg_id:m.tg_id,first:o.first,last:o.last,phone:o.phone,title,location_id:o.location_id,plocs:o.location_id?[o.location_id]:[],can_edit:false,orig:o}); break}
+    case 'pl-tog': {const i=f.plocs.indexOf(d.v); i<0?f.plocs.push(d.v):f.plocs.splice(i,1); break}
+    case 'req-approve': {if(S.preview){toast('Просмотр: заявка не одобрена');return}
+      const first=f.first.trim(), last=f.last.trim(); if(first.length<2||last.length<2){toast('Укажите имя и фамилию',true);return}
+      if(isAdmin()&&f.title==='Партнёр'&&!f.plocs.length){toast('Отметьте точки партнёра',true);return}
+      return run(async()=>{
+        try{
+          if(isAdmin()){
+            const vw=['Партнёр','Управляющая команда'].includes(f.title), row={real_first:first,real_last:last,phone:f.phone.trim()||null,role:roleFor(f.title),position:f.title,location_id:vw?null:f.location_id,approved_at:new Date().toISOString()};
+            if(f.title==='Управляющая команда')row.can_edit=!!f.can_edit;
+            await db.update('members',{tg_id:f.tg_id},row);
+            if(f.title==='Партнёр')await savePlocs(f.tg_id,f.plocs);
+          }else{
+            try{await db.rpc('head_approve',{p_member:f.tg_id,p_position:f.title,p_first:first,p_last:last})}
+            catch(e){if(/head_approve|function|schema/i.test(String(e&&e.message)))throw new Error('Администратору нужно обновить базу (supabase/partners.sql)');throw e}
+          }
+        }catch(e){throw needPartners(e)}
+        notify('approved',f.tg_id); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Доступ открыт: '+f.title.toLowerCase())}
+    case 'sk-set': {if(!S.sk)return; S.sk.marks[d.k]=+d.v; haptic('sel'); render(); return}
+    case 'sk-save': {const m=memberById(+d.id); if(!m||!S.sk||S.sk.id!==m.tg_id)return;
+      const miss=SK.filter(x=>S.sk.marks[x[0]]==null).length; if(miss){toast(`Отметьте все навыки: осталось ${miss}`,true);return}
+      const marks={}; SK.forEach(x=>marks[x[0]]=S.sk.marks[x[0]]);
+      return run(async()=>{try{await db.rpc('skill_save',{p_member:m.tg_id,p_marks:marks})}catch(e){if(/skill_save|function|schema/i.test(String(e&&e.message)))throw new Error('Администратору нужно обновить базу (supabase/partners.sql)');throw e}
+        await loadAll(); S.sk=null},'Проверка сохранена. Следующая — через полгода')}
+    case 'person': {const m=memberById(+d.id); openForm('person',{tg_id:m.tg_id,plocs:(D.plocs||[]).filter(p=>p.member_id===m.tg_id).map(p=>p.location_id),can_edit:!!m.can_edit,rate:m.rate==null?'':String(m.rate),hasRate:'rate' in m,title:titleOf(m)||(POSITIONS.includes(posNorm(m.position))?posNorm(m.position):'Бариста'),blocked:m.role==='blocked',phone:m.phone||'',hired_at:m.hired_at||'',location_id:m.location_id||null,hasReal:'real_first' in m,real_first:m.real_first||m.first_name||'',real_last:(m.real_first?m.real_last:m.last_name)||'',wasPending:m.role==='pending'}); break}
     case 'person-save': {
       if(f.tg_id===myId()&&(f.blocked||f.title!=='Администратор')){toast('Нельзя снять роль администратора с себя',true);return}
-      const row={role:f.blocked?'blocked':roleFor(f.title),position:f.title,phone:f.phone.trim()||null,hired_at:f.hired_at||null,location_id:f.location_id||null};
+      const vw=['Партнёр','Управляющая команда'].includes(f.title);
+      if(f.title==='Партнёр'&&!f.blocked&&!f.plocs.length){toast('Отметьте точки партнёра',true);return}
+      const rv=String(f.rate==null?'':f.rate).trim(); if(rv&&!(+rv>=0&&+rv<=100000)){toast('Укажите ставку числом',true);return}
+      const row={role:f.blocked?'blocked':roleFor(f.title),position:f.title,phone:f.phone.trim()||null,hired_at:f.hired_at||null,location_id:vw?null:(f.location_id||null)};
+      if(f.hasRate||rv)row.rate=POSITIONS.includes(f.title)&&rv?Math.round(+rv):null;
+      if(f.title==='Управляющая команда'||f.can_edit)row.can_edit=f.title==='Управляющая команда'&&!!f.can_edit;
+      const hadP=(D.plocs||[]).some(p=>p.member_id===f.tg_id);
       if(f.hasReal){row.real_first=f.real_first.trim()||null;row.real_last=f.real_last.trim()||null}
       if(f.wasPending&&!f.blocked)row.approved_at=new Date().toISOString();
-      return run(async()=>{await db.update('members',{tg_id:f.tg_id},row); if(row.approved_at)notify('approved',f.tg_id); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
+      return run(async()=>{try{await db.update('members',{tg_id:f.tg_id},row); if(f.title==='Партнёр'||hadP)await savePlocs(f.tg_id,f.title==='Партнёр'&&!f.blocked?f.plocs:[])}catch(e){throw needPartners(e)}
+        if(row.approved_at)notify('approved',f.tg_id); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
     }
     case 'loc-new': openForm('locEdit',{id:null,name:'',address:'',hours:'',phone:'',equipment:[],hasInfo:D.locations.some(l=>'equipment' in l)}); break;
     case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); if(!l)return; openForm('locEdit',{id:l.id,name:l.name,address:l.address||'',hours:l.hours||'',phone:l.phone||'',equipment:(Array.isArray(l.equipment)?l.equipment:[]).map(e=>({type:e.type||'Другое',model:e.model||'',note:e.note||''})),hasInfo:'equipment' in l}); break}
