@@ -1529,10 +1529,23 @@ function refreshGame(){
     if(!S.gate&&!S.form&&!S.busy&&cur().name==='game')render();
   });
 }
+/* вопросы из тестов, которых ещё нет в игре: 2–4 варианта и известный правильный ответ */
+const gqNorm=t=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+function gqFromTests(){
+  const have=new Set((D.gq||[]).map(q=>gqNorm(q.q))), out=[]; let skip=0;
+  (D.tests||[]).forEach(t=>{const k=(D.keys||[]).find(x=>x.test_id===t.id); (t.questions||[]).forEach((q,i)=>{
+    const opts=(q.options||[]).map(o=>String(o||'').trim()), a=k&&k.answers?k.answers[i]:null, n=gqNorm(q.q);
+    if(!n||have.has(n))return;
+    if(a==null||!opts[a]||opts.length<2||opts.length>4||opts.some(o=>!o)){skip++;return}
+    have.add(n); out.push({q:String(q.q).trim(),options:opts,answer:a,explanation:((k.explanations||[])[i]||'').trim()||null});
+  })});
+  return {list:out,skip};
+}
 V.gameQs=()=>`
 <div class="view">
   <div class="lt md">Вопросы игры</div>
   <button class="btn btn-p full" data-a="gq-new">${ic('plus',20)}Добавить вопрос</button>
+  ${(()=>{const n=gqFromTests().list.length;return n?`<button class="btn btn-s full" data-a="gq-import">${ic('exam',20)}Взять из тестов: ${n} ${plural(n,'вопрос','вопроса','вопросов')}</button>`:''})()}
   <div class="cap" style="margin:0 4px">Каждый день игра берёт ${D.game?D.game.per_day:5} случайных вопросов из включённых, одинаковых для всех. Чем больше вопросов, тем реже повторы.</div>
   ${D.gq.length?`<div class="group">${D.gq.map(q=>{const n=(q.options||[]).length;return `<div class="row tap" ${tapAttrs('gq-edit',`data-id="${q.id}"`)}><span class="ib ${q.active?'':'mute'}">${ic('text',18)}</span><div class="rt"><div class="r1">${esc(q.q)}</div><div class="r2">${n} ${plural(n,'вариант','варианта','вариантов')}${q.active?'':' · выключен'}</div></div><span class="chev">${ic('chevR',18)}</span></div>`}).join('')}</div>`:empty('text','Вопросов пока нет','Добавьте первые вопросы: текст, 2–4 варианта, правильный ответ и короткое объяснение.')}
 </div>`;
@@ -2673,6 +2686,22 @@ async function act(a,d){
         await db.upsert('game_keys',{question_id:id,answer:ci,explanation:f.explanation.trim()||null},'question_id');
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
       },f.id?'Вопрос сохранён':'Вопрос добавлен');
+    }
+    case 'gq-import': {
+      const {list,skip}=gqFromTests(); if(!list.length){toast('Новых вопросов в тестах нет');return}
+      sheet(`<h3>Добавить ${list.length} ${plural(list.length,'вопрос','вопроса','вопросов')} из тестов?</h3><p>Вопросы попадут в игру с правильными ответами и объяснениями из тестов. Повторы пропускаются, сами тесты не меняются.${skip?` ${skip} ${plural(skip,'вопрос не подходит','вопроса не подходят','вопросов не подходят')}: в них больше четырёх вариантов или не отмечен правильный ответ.`:''}</p><button class="btn btn-p full" data-a="gq-import-yes">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); return;
+    }
+    case 'gq-import-yes': {
+      sheet(''); const {list}=gqFromTests();
+      return run(async()=>{
+        try{
+          for(const x of list){
+            const r=await db.insert('game_questions',{q:x.q,options:x.options,active:true,created_by:myId()});
+            try{await db.upsert('game_keys',{question_id:r.id,answer:x.answer,explanation:x.explanation},'question_id')}
+            catch(e){await db.remove('game_questions',{id:r.id}).catch(()=>{}); throw e}
+          }
+        }finally{await loadAll()}
+      },`Добавлено ${list.length} ${plural(list.length,'вопрос','вопроса','вопросов')}`);
     }
     case 'gq-del': confirmSheet('Удалить вопрос?','Вопрос пропадёт из игры. Уже засчитанные ответы и рейтинг не изменятся.','gq-del-yes',d.id); return;
     case 'gq-del-yes': sheet(''); return run(async()=>{await db.remove('game_questions',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Вопрос удалён');
