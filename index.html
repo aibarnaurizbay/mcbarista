@@ -1615,7 +1615,7 @@ V.newsEdit=()=>{
   ${f.image_path?`<div class="media" style="aspect-ratio:16/9"><img data-img="${esc(f.image_path)}" alt=""><button class="x glass" style="position:absolute;right:12px;top:12px;color:var(--ink)" data-a="img-rm" aria-label="Убрать обложку">${ic('x',16)}</button></div>`
     :f.imgUploading?`<div class="drop"><div class="spin"></div><span>Загрузка…</span></div>`
     :`<label class="drop" for="img-in">${ic('image',26)}<b>Выбрать изображение</b><span>Необязательно, до 50 МБ</span></label>`}
-  <div class="group">${tglRow('pinT','Закрепить сверху','Новость будет первой в ленте','pinned')}</div>
+  <div class="group">${tglRow('pinT','Закрепить сверху','Новость будет первой в ленте','pinned')}${f.id?'':tglRow('send','Уведомить в Telegram','Бот пришлёт заголовок и начало текста всем сотрудникам','notify')}</div>
 </div>`;
 };
 
@@ -2735,7 +2735,7 @@ async function act(a,d){
 
     /* news */
     case 'ack': if(S.preview){S.preview.reads.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{try{await db.insert('news_reads',{member_id:myId(),news_id:d.id})}catch(e){if(!String(e.code||'').includes('23505'))throw e} await loadAll()},'Отметка отправлена');
-    case 'news-new': openForm('newsEdit',{id:null,title:'',category:NEWS_CATS[0],body:'',image_path:null,pinned:false}); break;
+    case 'news-new': openForm('newsEdit',{id:null,title:'',category:NEWS_CATS[0],body:'',image_path:null,pinned:false,notify:true}); break;
     case 'news-edit': {const n=D.news.find(x=>x.id===d.id); openForm('newsEdit',{...n,body:n.body||'',category:n.category||NEWS_CATS[0],origImage:n.image_path}); break}
     case 'img-rm': if(f.image_path&&f.image_path!==f.origImage)db.removeFiles([f.image_path]).catch(()=>{}); f.image_path=null; break;
     case 'news-save': {
@@ -2744,10 +2744,10 @@ async function act(a,d){
       const row={title:f.title.trim(),category:f.category,body:f.body.trim()||null,image_path:f.image_path||null,pinned:!!f.pinned};
       const old=f.id&&D.news.find(x=>x.id===f.id);
       return run(async()=>{
-        if(f.id)await db.update('news',{id:f.id},row); else await db.insert('news',{...row,created_by:myId()});
+        if(f.id)await db.update('news',{id:f.id},row); else{const n=await db.insert('news',{...row,created_by:myId()}); if(f.notify&&n&&n.id)notify('news',null,null,{news:n.id})}
         if(old&&old.image_path&&old.image_path!==row.image_path)await db.removeFiles([old.image_path]).catch(()=>{});
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
-      },f.id?'Новость сохранена':'Новость опубликована');
+      },f.id?'Новость сохранена':f.notify?'Новость опубликована, команда получит уведомление':'Новость опубликована');
     }
     case 'news-del': confirmSheet('Удалить новость?','Новость исчезнет из ленты у всех сотрудников.','news-del-yes',d.id); return;
     case 'news-del-yes': {sheet(''); const n=D.news.find(x=>x.id===d.id); return run(async()=>{await db.remove('news',{id:d.id}); if(n&&n.image_path)await db.removeFiles([n.image_path]).catch(()=>{}); await loadAll(); S.stack=[]; navFlag=true},'Новость удалена')}
