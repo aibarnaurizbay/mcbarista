@@ -1173,12 +1173,12 @@ V.profile=()=>{
   </div>
   ${isViewer()?`<div class="group">
     ${row('chart','Обученность точек','home-go','skills')}
-    ${row('cal','График','sch-open','')}
+    ${SCHED_ON?row('cal','График','sch-open',''):''}
     ${row('store','Кофейни','team-open','loc')}
     ${isOffice()?row('users','Сотрудники','team-open','people'):''}
   </div>`:''}
   ${!isAdmin()&&!isViewer()?`<div class="group">
-    ${row('cal','График','sch-open','')}
+    ${SCHED_ON?row('cal','График','sch-open',''):''}
     ${row('users','Команда','team-open',isHead()?'req':'loc',isHead()&&pend?`<span class="mdot num">${pend}</span>`:'')}
   </div>`:''}
   ${isAdmin()?`<div class="h2">Администратор</div>
@@ -1186,11 +1186,13 @@ V.profile=()=>{
     ${row('users','Команда','team-open','req',pend?`<span class="mdot num">${pend}</span>`:'')}
     ${row('store','Кофейни','team-open','loc')}
     ${row('chart','Обученность точек','home-go','skills')}
-    ${row('cal','График','sch-open','')}
+    ${SCHED_ON?row('cal','График','sch-open',''):''}
     ${row('eye','Глазами сотрудника','pv-on','')}
   </div>`:''}
 </div>`;
 };
+// График и зарплата временно скрыты. Чтобы вернуть — поставить true.
+const SCHED_ON=false;
 V.me=()=>vMe();
 V.cards=()=>vCards().replace('<div class="view">','<div class="view"><div class="lt">Тех карта</div>');
 V.sups=()=>vSups().replace('<div class="view">','<div class="view"><div class="lt">Поставщики</div>');
@@ -1996,7 +1998,7 @@ V.loc=(id)=>{
   <div class="lt">${esc(l.name)}</div>
   ${l.address?`<div class="ploc" style="justify-content:flex-start;margin:-8px 4px 0">${ic('pin',15)}${esc(l.address)}</div>`:''}
   <div class="stats"${ad||sk?'':' style="grid-template-columns:repeat(2,1fr)"'}><div class="stat"><b>${staff.length}</b><span>${plural(staff.length,'сотрудник','сотрудника','сотрудников')}</span></div><div class="stat"><b>${eq.length}</b><span>оборудование</span></div>${sk?`<div class="stat"><b class="${sk.pct==null?'':'c-'+skLvl(sk.pct)[0]}">${sk.pct==null?'—':sk.pct+'%'}</b><span>обученность${sk.due?` · <span class="c-lo">${sk.due} на перепроверку</span>`:''}</span></div>`:ad?`<div class="stat"><b>${avg}</b><span>средний балл тестов</span></div>`:''}</div>
-  ${seesLoc(l.id)&&!S.preview?`<div class="group" style="margin-top:2px"><div class="row tap" ${tapAttrs('sch-open',`data-v="${l.id}"`)}><span class="ib">${ic('cal',18)}</span><div class="rt"><div class="r1">График</div><div class="r2">${ad?'Смены и ФОТ точки':'Только просмотр'}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
+  ${SCHED_ON&&seesLoc(l.id)&&!S.preview?`<div class="group" style="margin-top:2px"><div class="row tap" ${tapAttrs('sch-open',`data-v="${l.id}"`)}><span class="ib">${ic('cal',18)}</span><div class="rt"><div class="r1">График</div><div class="r2">${ad?'Смены и ФОТ точки':'Только просмотр'}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
   ${info.length?`<div class="h2">О точке</div><div class="group">${info.map(([i,t,v])=>`<div class="row"><span class="ib">${ic(i,18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${t}</div><div class="r1">${esc(v)}</div></div></div>`).join('')}</div>`:''}
   <div class="h2">Оборудование ${eq.length?`<span class="cap num">${eq.length}</span>`:''}</div>
   ${eq.length?`<div class="group">${eq.map(e=>`<div class="row"><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено.${ad?' Нажмите «Изменить» внизу.':''}</div>`}
