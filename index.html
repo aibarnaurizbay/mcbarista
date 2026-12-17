@@ -220,6 +220,17 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .tc{background:var(--surface);border-radius:24px;padding:16px;display:flex;gap:14px;align-items:center;width:100%;text-align:left;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .tc:active{transform:scale(.97)}
 .tc .ib{width:46px;height:46px;border-radius:15px}
+.ib.tpc-blue{background:var(--blue-soft);color:var(--blue)}.ib.tpc-sky{background:#E3F2FA;color:#2A87B8}.ib.tpc-teal{background:#E0F3F1;color:#22867A}.ib.tpc-green{background:#E3F3EA;color:#2C8F62}
+.ib.tpc-amber{background:#FBF1DE;color:#B07A1C}.ib.tpc-brown{background:#F3EBE4;color:#8A5A3C}.ib.tpc-rose{background:#FBEAEC;color:#C04A5C}.ib.tpc-violet{background:#EEEBFA;color:#6A55C8}
+.tpk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 4px}
+.tpk-grid button{aspect-ratio:1;border-radius:14px;background:var(--bg);color:var(--ink-2);display:grid;place-items:center;border:2px solid transparent}
+.tpk-grid button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.tpk-cols{display:flex;justify-content:space-between;gap:6px;margin:8px 2px 6px}
+.tpk-cols button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.tpk-cols button.on{box-shadow:0 0 0 2.5px var(--blue)}
+.tpk-prev{display:flex;align-items:center;gap:12px;margin:2px 4px 6px;font-weight:600}
+.tpk-prev .ib{width:46px;height:46px;border-radius:15px}
+.tvh .ib.tap{cursor:pointer}
 .tcm{flex:1;min-width:0}
 .tcm b{display:block;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .tcm span{display:block;font-size:13px;color:var(--ink-2);margin-top:3px}
@@ -649,6 +660,18 @@ const I={
   copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'
 };
+const TP_I={"drip": "<path d=\"M5 4h14l-5 7.5h-4z\"/><path d=\"M12 13.5v1.2\"/><path d=\"M7 16.5h10v1.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18z\"/>", "pour": "<path d=\"M4.5 6.5h15L14 14.5h-4z\"/><path d=\"M9.5 14.5v2.5h5v-2.5\"/><path d=\"M6.5 20h11\"/><path d=\"M10 2.8v1.8M14 2.8v1.8\"/>", "chemex": "<path d=\"M7 3.5h10l-4 7.5 4 9.5H7l4-9.5z\"/><path d=\"M10.4 9.5h3.2l-.5 3h-2.2z\"/><path d=\"M8.6 17h6.8\"/>", "press": "<rect x=\"5.5\" y=\"7\" width=\"10\" height=\"13.5\" rx=\"1.8\"/><path d=\"M15.5 9.5h1.5a1.8 1.8 0 0 1 1.8 1.8v4.4a1.8 1.8 0 0 1-1.8 1.8h-1.5\"/><path d=\"M10.5 7V3.5M8.5 3.5h4\"/><path d=\"M6 11.5h9\"/>", "kettle": "<path d=\"M8.5 9h7.5l1 11.5H7.5z\"/><path d=\"M8.8 12 5 8.2 3.5 6.5\"/><path d=\"M16.4 11h1.4a2 2 0 0 1 2 2v2.6a2 2 0 0 1-2 2h-1.1\"/><path d=\"M10.5 9V7h3.5v2\"/>", "pour2": "<path d=\"M10 3v2.5M14 3v2.5M10 8v1.5M14 8v1.5\"/><path d=\"M6 12h12v1.5a4.5 4.5 0 0 1-4.5 4.5h-3A4.5 4.5 0 0 1 6 13.5z\"/><path d=\"M4.5 20.5h15\"/>", "holder": "<path d=\"M3.5 9h11v2.5A3.5 3.5 0 0 1 11 15H7a3.5 3.5 0 0 1-3.5-3.5z\"/><path d=\"M14.5 10.2h6.5\"/><path d=\"M7.5 15v3M10.5 15v3\"/><path d=\"M6.5 21h5\"/>", "tamper": "<circle cx=\"12\" cy=\"5.5\" r=\"2.5\"/><path d=\"M11 8v5M13 8v5\"/><path d=\"M6 13h12v3.5H6z\"/><path d=\"M7.5 20h9\"/>", "art": "<circle cx=\"11\" cy=\"12\" r=\"7.5\"/><path d=\"M18.4 10.5h1.4a1.5 1.5 0 0 1 0 3h-1.4\"/><path d=\"M11 15.6s-3.3-1.9-3.3-4.2A1.7 1.7 0 0 1 11 10.5a1.7 1.7 0 0 1 3.3.9c0 2.3-3.3 4.2-3.3 4.2z\"/>", "pitcher": "<path d=\"M6.5 6h10l-.8 14.5H8.2z\"/><path d=\"M6.5 6 4 4.5\"/><path d=\"M16.3 9h1.4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2\"/><path d=\"M7 11.5h9.2\"/>", "carton": "<path d=\"M8 3.5h8v3l2 3.5v10.5H6V10l2-3.5z\"/><path d=\"M6 10h12M8 6.5h8\"/><path d=\"M12 12.8c1.2 1.5 2 2.6 2 3.5a2 2 0 0 1-4 0c0-.9.8-2 2-3.5z\"/>", "bean": "<ellipse cx=\"12\" cy=\"12\" rx=\"6\" ry=\"8.8\" transform=\"rotate(32 12 12)\"/><path d=\"M15.6 5.3c-1.8 1.4-2.3 3.3-2.6 5.2-.4 2.4-1.2 4.6-4.4 6.9\"/>", "machine": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"5.5\" rx=\"1.8\"/><path d=\"M5.5 9v11.5h13V9\"/><path d=\"M8.5 11.5h7M12 11.5v2.2\"/><path d=\"M10 16.5h4v2.2h-4z\"/>", "grinder": "<path d=\"M7 3.5h10l-1.5 5h-7z\"/><rect x=\"6\" y=\"8.5\" width=\"12\" height=\"8\" rx=\"2\"/><path d=\"M9 16.5 8 20.5h8l-1-4\"/><circle cx=\"12\" cy=\"12.5\" r=\"1.6\"/>", "list": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2.5\"/><path d=\"M9 4.5V3h6v1.5\"/><path d=\"M8.5 10.2l1.3 1.3 2.4-2.6M13.8 10.5h1.8M8.5 15.2l1.3 1.3 2.4-2.6M13.8 15.5h1.8\"/>", "water": "<path d=\"M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z\"/><path d=\"M9.3 14.2a2.8 2.8 0 0 0 2.4 2.6\"/>", "thermo": "<path d=\"M10 4.5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z\"/><path d=\"M12 10v6\"/><circle cx=\"12\" cy=\"16.8\" r=\"1.3\"/>", "guest": "<circle cx=\"12\" cy=\"8\" r=\"3.8\"/><path d=\"M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6\"/>", "star": "<path d=\"m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z\"/>", "leaf": "<path d=\"M5 19c0-8 5-13.5 14-14 0 9-5.5 14-14 14z\"/><path d=\"M5 19c3-4 6-6.5 9.5-8.5\"/>", "cake": "<path d=\"M4.5 12h15v8h-15z\"/><path d=\"M4.5 15.5c2.5 1.2 5 1.2 7.5 0s5-1.2 7.5 0\"/><path d=\"M12 12V8.5\"/><path d=\"M12 3.8c.8 1 .8 1.7 0 2.4-.8-.7-.8-1.4 0-2.4z\"/>", "shield": "<path d=\"M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z\"/><path d=\"m8.8 12 2.2 2.2 4.2-4.4\"/>", "cash": "<rect x=\"3.5\" y=\"6.5\" width=\"17\" height=\"11\" rx=\"2.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\"/><path d=\"M6.5 9.5v5M17.5 9.5v5\"/>", "time": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>"};
+Object.keys(TP_I).forEach(k=>{I['tp_'+k]=TP_I[k]});
+/* иконка и цвет темы: выбранные администратором или подобранные по названию */
+const TP_C=['blue','sky','teal','green','amber','brown','rose','violet'];
+const TP_RULES=[[/альтернатив|заварив|пуровер|фильтр|воронк/,'drip','sky'],[/рутин|чек.?лист|открыт|закрыт/,'list','teal'],[/эспрессо/,'pour2','blue'],[/молок|латте|капучин/,'art','amber'],[/оборудован|машин|уход|кофемол/,'machine','violet'],[/сервис|гост|продаж/,'guest','rose'],[/гигиен|санитар|безопас|чистот/,'shield','teal'],[/чай|матча/,'leaf','green'],[/десерт|выпечк/,'cake','rose'],[/касс|деньг/,'cash','green'],[/вод[аы]/,'water','sky'],[/знакомств|зерн|кофе|обжар/,'bean','brown']];
+function topicLook(t){
+  const n=String((t&&t.name)||'').toLowerCase().replace(/ё/g,'е'), r=TP_RULES.find(x=>x[0].test(n));
+  const i=t&&t.icon&&TP_I[t.icon]?t.icon:r?r[1]:null;
+  const c=t&&TP_C.includes(t.color)?t.color:r?r[2]:'blue';
+  return {i,c};
+}
+const topicIb=(t,s,attrs='')=>{const L=topicLook(t);return `<span class="ib tpc-${L.c}${attrs?' tap':''}" ${attrs}>${ic(L.i?'tp_'+L.i:'layers',s,1.6)}</span>`};
 const ic=(n,s=22,w=1.7)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1306,7 +1329,7 @@ function topicCard(t){
   const st=topicStat(t.id), secs=topicSecs(t.id).filter(x=>x.name).length, bar=!isTrainer(), req=topicReq(t.id);
   const parts=[secs?`${secs} ${plural(secs,'раздел','раздела','разделов')}`:'', bar?`${st.d} из ${st.n} пройдено`:`${st.n} ${plural(st.n,'урок','урока','уроков')}`, !bar&&st.ts.length?'есть тест':''].filter(Boolean).join(' · ');
   const tag=bar&&st.full?'<span class="tag ok">Пройдено</span>':bar&&st.lessonsDone&&st.ts.length?'<span class="tag">Остался тест</span>':req?'<span class="tag">Обязательно</span>':'';
-  return `<button class="tc" data-a="topic-open" data-id="${t.id}"><span class="ib">${ic('layers',22)}</span><div class="tcm"><b>${esc(t.name)}</b><span>${parts}${tag}</span>${bar?`<div class="bar ${st.full?'ok':''}"><i style="width:${st.steps?Math.round(st.doneSteps/st.steps*100):0}%"></i></div>`:''}</div><span class="chev">${ic('chevR',18)}</span></button>`;
+  return `<button class="tc" data-a="topic-open" data-id="${t.id}">${topicIb(t,24)}<div class="tcm"><b>${esc(t.name)}</b><span>${parts}${tag}</span>${bar?`<div class="bar ${st.full?'ok':''}"><i style="width:${st.steps?Math.round(st.doneSteps/st.steps*100):0}%"></i></div>`:''}</div><span class="chev">${ic('chevR',18)}</span></button>`;
 }
 V.topic=(id)=>{
   const t=id==='none'?{id:'none',name:'Без темы'}:D.topics.find(x=>x.id===id);
@@ -1316,7 +1339,7 @@ V.topic=(id)=>{
   const tstate=!st.ts.length?(topicReq(id)?'Обязательная тема':`${st.n} ${plural(st.n,'урок','урока','уроков')}`):st.tp===st.ts.length?'Тест сдан':!st.lessonsDone?'Тест откроется после всех уроков':'Остался тест по теме';
   const prog=tr
     ?`<div class="stats"><div class="stat"><b>${st.n}</b><span>${plural(st.n,'урок','урока','уроков')}</span></div><div class="stat"><b>${secs.filter(x=>x.name).length}</b><span>${plural(secs.filter(x=>x.name).length,'раздел','раздела','разделов')}</span></div><div class="stat"><b>${st.ts.length}</b><span>${plural(st.ts.length,'тест','теста','тестов')}</span></div></div>
-      ${id!=='none'?`<div class="group">${tglRowRaw('lock','Обязательная тема','Все уроки темы станут обязательными для бариста',topicReq(id),'topic-req')}</div>`:''}
+      ${id!=='none'?`<div class="group">${tglRowRaw('lock','Обязательная тема','Все уроки темы станут обязательными для бариста',topicReq(id),'topic-req')}<div class="row tap" ${tapAttrs('tp-pick',`data-id="${id}"`)}><span class="ib">${ic('image',18)}</span><div class="rt"><div class="r1">Иконка и цвет</div><div class="r2">Как тема выглядит в списке</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
       <div class="two"><button class="btn btn-s sm" data-a="mat-new" data-id="${id}">${ic('plus',18)}Урок</button>${id!=='none'?`<button class="btn btn-s sm" data-a="test-new" data-id="${id}">${ic('exam',18)}Тест темы</button>`:''}</div>`
     :`<div class="tvp"><div class="rg">${miniRing(p)}<b>${Math.round(p*100)}%</b></div><div><div class="t1">${st.d} из ${st.n} ${plural(st.n,'урока','уроков','уроков')} пройдено</div><div class="t2">${tstate}</div></div></div>`;
   const chips=(named&&secs.length>1)||st.ts.length?`<div class="tvchips">${named?secs.map((s,i)=>`<button class="chip ${i===0?'on':''}" data-a="sec-go" data-v="sec${i}">${esc(secTitle(s,secs))}</button>`).join(''):''}${st.ts.length?`<button class="chip" data-a="sec-go" data-v="tests">${ic('exam',15)}Тест</button>`:''}</div>`:'';
@@ -1343,7 +1366,7 @@ V.topic=(id)=>{
   }).join('');
   return `
 <div class="view">
-  <div class="tvh"><span class="ib">${ic('layers',28)}</span><h1>${esc(t.name)}</h1></div>
+  <div class="tvh">${topicIb(t,30,tr&&id!=='none'?`data-a="tp-pick" data-id="${t.id}" role="button" tabindex="0" aria-label="Сменить иконку темы" title="Сменить иконку"`:'')}<h1>${esc(t.name)}</h1></div>
   ${prog}
   ${chips}
   ${secHtml}
@@ -2454,6 +2477,14 @@ function toast(msg,err){
   clearTimeout(toastId); toastId=setTimeout(()=>t.classList.remove('show'),err?4200:2400);
 }
 function sheet(html){const s=document.getElementById('sheet'); s.innerHTML=html?`<div class="sheet glass">${html}</div>`:''; s.hidden=!html}
+const TP_HEX={blue:'#3A7BDA',sky:'#2A87B8',teal:'#22867A',green:'#2C8F62',amber:'#B07A1C',brown:'#8A5A3C',rose:'#C04A5C',violet:'#6A55C8'};
+function tpSheet(){
+  const k=S.tpk, t=D.topics.find(x=>x.id===k.id);
+  sheet(`<h3>Иконка темы</h3><div class="tpk-prev"><span class="ib tpc-${k.c}">${ic('tp_'+k.i,24,1.6)}</span><span>${esc(t?t.name:'')}</span></div>
+  <div class="tpk-grid">${Object.keys(TP_I).map(n=>`<button class="${k.i===n?'on':''}" data-a="tp-i" data-v="${n}" aria-label="Иконка ${n}" aria-pressed="${k.i===n}">${ic('tp_'+n,22,1.6)}</button>`).join('')}</div>
+  <div class="tpk-cols">${TP_C.map(c=>`<button class="${k.c===c?'on':''}" data-a="tp-c" data-v="${c}" style="background:${TP_HEX[c]}" aria-label="Цвет" aria-pressed="${k.c===c}"></button>`).join('')}</div>
+  <button class="btn btn-p full" data-a="tp-save" ${S.busy?'disabled':''}>Сохранить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`);
+}
 const confirmSheet=(title,text,yesAct,id,yesLabel='Удалить')=>sheet(`<h3>${title}</h3><p>${text}</p><button class="btn btn-danger full" data-a="${yesAct}" ${id!=null?`data-id="${id}"`:''}>${yesLabel}</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`);
 
 /* ---------- forms ---------- */
@@ -2640,6 +2671,17 @@ async function act(a,d){
     case 'complete': if(S.preview){S.preview.done.add(d.id);toast('Просмотр: отметка не сохранена');break} return run(async()=>{await db.insert('progress',{member_id:myId(),material_id:d.id});await loadAll()},'Урок отмечен как пройденный');
     case 'mat-new': {const tp=d.id&&d.id!=='none'?d.id:(D.topics[0]?D.topics[0].id:null); openForm('matEdit',{id:null,title:'',topic_id:tp,section:'',format:'video',description:'',video_url:'',blocks:[{t:'text',v:''}],files:[],required:!!tp&&topicReq(tp),due_date:''}); break}
     case 'mat-edit': {const m=D.materials.find(x=>x.id===d.id); const all=(m.files||[]).map(x=>({...x})), blocks=toBlocks(m.body,all), inBl=new Set(blocks.map(b=>b.file)); openForm('matEdit',{...m,section:m.section||'',files:all.filter(x=>!inBl.has(x)),blocks:blocks.length?blocks:[{t:'text',v:''}],description:m.description||'',video_url:m.video_url||'',due_date:m.due_date||'',removed:[]}); break}
+    case 'tp-pick': {const t=D.topics.find(x=>x.id===d.id); if(!t)return; const L=topicLook(t); S.tpk={id:t.id,i:L.i||'bean',c:L.c}; tpSheet(); return}
+    case 'tp-i': if(S.tpk){S.tpk.i=d.v; tpSheet()} return;
+    case 'tp-c': if(S.tpk){S.tpk.c=d.v; tpSheet()} return;
+    case 'tp-save': {
+      const k=S.tpk; if(!k)return; sheet('');
+      return run(async()=>{
+        try{await db.update('topics',{id:k.id},{icon:k.i,color:k.c})}
+        catch(e){if(/icon|color|column|schema/i.test(String(e&&e.message||e)))throw new Error('Администратору нужно обновить базу (supabase/topic_icons.sql)');throw e}
+        S.tpk=null; await loadAll();
+      },'Иконка темы сохранена');
+    }
     case 'topic-new': sheet(`<h3>Новая тема</h3><label class="field"><span class="fl">Название темы</span><input id="topic-in" placeholder="Например, «Эспрессо»"></label><button class="btn btn-p full" data-a="topic-add">Добавить</button><button class="btn btn-s full" data-a="sheetclose">Отмена</button>`); setTimeout(()=>{const i=document.getElementById('topic-in');i&&i.focus()},50); return;
     case 'topic-add': {
       const name=(document.getElementById('topic-in').value||'').trim(); if(!name){toast('Введите название темы',true);return}
