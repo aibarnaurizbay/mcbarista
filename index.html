@@ -138,6 +138,11 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .badge.bad{background:var(--bad-soft);color:var(--bad)}
 .badge.mid{background:#FBF1DE;color:#9A6A12}
 .bar.hi i{background:var(--ok)}.bar.md i{background:#C08A2A}.bar.lo i{background:var(--bad)}
+.ordk{background:var(--surface);border-radius:22px;padding:16px}
+.ordk .k{font-size:13px;color:var(--ink-2)}.ordk .v{font-size:16px;font-weight:600;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.ordk .bs{display:flex;gap:8px;margin-top:12px}.ordk .bs .btn{flex:1;padding:0 10px;text-decoration:none}.ordk .cap{margin-top:10px}
+.gpr{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.gpr.no{font-size:13px;font-weight:400;color:var(--ink-3)}
+.r2.warn{color:#9A6A12;font-weight:500}
 .lk{display:block;background:var(--surface);border-radius:22px;padding:14px 16px;margin-bottom:10px}
 .lk-t{display:flex;align-items:center;gap:10px}.lk-i{font-size:13px;color:var(--ink-3);font-weight:600;min-width:14px}
 .lk-n{flex:1;font-weight:600;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -630,6 +635,12 @@ const I={
   chevL:'<path d="m15 18-6-6 6-6"/>',
   home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',
   cup:'<path d="M5 8h12v5a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5v2M11 2.5v2M14 2.5v2"/>',
+  milk:'<path d="M9 3h6v3l2 4v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l2-4z"/><path d="M9 6h6M7 12.5h10"/>',
+  leaf:'<path d="M5 19C4 10 9 4.5 20 4c.5 10-5 16-13 13"/><path d="M5 20c1.5-5 4.5-8 9-10"/>',
+  cart:'<path d="M3 4h2.5l2.3 11h10l2-8H6.3"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  bowl:'<path d="M4 11h16l-1.6 7a2.5 2.5 0 0 1-2.4 2H8a2.5 2.5 0 0 1-2.4-2z"/><path d="M8 11a4 4 0 0 1 8 0"/>',
+  funnel:'<path d="M4 5h16l-5.5 9v5h-5v-5z"/>',
+  chat:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
   truck:'<path d="M3 6.5h11v9H3z"/><path d="M14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   chevD:'<path d="m6 9 6 6 6-6"/>',
   arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -924,7 +935,7 @@ function topicStat(id){
 const miniRing=p=>{const r=22,c=2*Math.PI*r;return `<svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="26" cy="26" r="${r}" fill="none" stroke="${p>=1?'var(--ok)':'var(--blue)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg>`};
 const topicIdOf=m=>tid(m);
 /* нет нового поля в базе: подсказать, какой файл запустить */
-const needSql=e=>{const t=String((e&&(e.message||e.details))||'');return /section|topic_id|explanations|topic_answer|topic_runs|tech_cards|suppliers/.test(t)&&/column|function|schema|not find|does not exist/i.test(t)?new Error(/tech_cards|suppliers/.test(t)?'Обновите базу: выполните supabase/home.sql в Supabase':'Обновите базу: выполните supabase/topics.sql в Supabase'):e};
+const needSql=e=>{const t=String((e&&(e.message||e.details))||'');return /section|topic_id|explanations|topic_answer|topic_runs|tech_cards|suppliers/.test(t)&&/column|function|schema|not find|does not exist/i.test(t)?new Error(/wa_group|wa_link|goods|alias/.test(t)?'Обновите базу: выполните supabase/suppliers_import.sql в Supabase':/tech_cards|suppliers/.test(t)?'Обновите базу: выполните supabase/home.sql в Supabase':'Обновите базу: выполните supabase/topics.sql в Supabase'):e};
 const tglRow=(icon,title,sub,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div>${sub?`<div class="r2">${sub}</div>`:''}</div><button class="tgl ${getPath(S.form,path)?'on':''}" data-a="f-tgl" data-f="${path}" role="switch" aria-checked="${!!getPath(S.form,path)}" aria-label="${esc(title)}"></button></div>`;
 const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18)}</span><div class="rt"><div class="r1">${title}</div></div><input class="date-in" type="date" data-f="${path}" value="${esc(getPath(S.form,path)||'')}">${getPath(S.form,path)?`<button class="x" data-a="f-clear" data-f="${path}" aria-label="Очистить дату">${ic('x',15)}</button>`:''}</div>`;
 const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
@@ -1339,28 +1350,64 @@ V.cardEdit=()=>{
 };
 
 /* поставщики */
-const telUrl=p=>'tel:'+String(p||'').replace(/[^\d+]/g,'');
-const tgUrl=t=>{const u=String(t||'').trim().replace(/^@/,'').replace(/^https?:\/\/t\.me\//i,'');return u?'https://t.me/'+encodeURIComponent(u):''};
+const phDigits=p=>{const d=String(p||'').replace(/\D/g,'');return d.length===11&&d[0]==='8'?'7'+d.slice(1):d};
+const telUrl=p=>'tel:+'+phDigits(p);
+const tgName=t=>String(t||'').trim().replace(/^@/,'').replace(/^https?:\/\/t\.me\//i,'');
+const tgUrl=t=>{const u=tgName(t);return u?'https://t.me/'+encodeURIComponent(u):''};
+const waLinkOk=u=>/^https:\/\/chat\.whatsapp\.com\/[\w-]+/i.test(u||'');
+const goodsOf=x=>Array.isArray(x.goods)?x.goods.filter(g=>g&&g.name):[];
+const supExt=()=>!(D.sups||[]).length||D.sups.some(x=>'goods' in x); /* выполнен ли suppliers_import.sql */
+/* способ заказа: бот → группа WhatsApp → личный номер → Telegram */
+const supHow=x=>/bot$/i.test(tgName(x.telegram))?'bot':x.wa_group||waLinkOk(x.wa_link)?'grp':phDigits(x.phone)?'wa':tgName(x.telegram)?'tg':'';
+const HOW_L={bot:'Заказ в Telegram-боте',grp:'Заказ в группе WhatsApp',wa:'Заказ в WhatsApp',tg:'Заказ в Telegram','':'Контакт не указан'};
+const supIcon=x=>{const t=String(x.supplies||'').toLowerCase();return /кофе|зерн/.test(t)&&!/фильтр.*батч/.test(t)?'cup':/полуфабр|пудр|выпеч/.test(t)?'bowl':/фрукт|бакале|овощ/.test(t)?'cart':/молок|сливк/.test(t)?'milk':/чай|матч/.test(t)?'leaf':/фильтр/.test(t)?'funnel':'truck'};
+const goodPrice=g=>g.price==null?'<span class="gpr no">нет цены</span>':`<span class="gpr">${money(g.price)}</span>`;
+const supRow=x=>{const h=supHow(x);return `<div class="row tap" ${tapAttrs('go',`data-v="sup" data-id="${x.id}"`)}><span class="ib">${ic(supIcon(x),18)}</span><div class="rt"><div class="r1">${esc(x.name)}</div>${x.supplies?`<div class="r2">${esc(x.supplies)}</div>`:''}<div class="r2 ${h?'':'warn'}">${HOW_L[h]}</div></div><span class="chev">${ic('chevR',18)}</span></div>`};
+const supList=()=>(D.sups||[]).slice().sort((a,b)=>goodsOf(b).length-goodsOf(a).length||a.name.localeCompare(b.name,'ru'));
+function filterSups(){
+  const box=document.getElementById('ssearch'), br=document.getElementById('sbrowse'); if(!box||!br)return;
+  const qs=fold(S.supQ); br.hidden=!!qs.length; box.hidden=!qs.length; if(!qs.length){box.innerHTML='';return}
+  const hit=t=>{const w=fold(t);return qs.every(q=>tokHit(q,w))};
+  const l=supList(), sup=l.filter(x=>hit([x.name,x.alias,x.supplies,x.contact_name].filter(Boolean).join(' ')));
+  const gs=l.flatMap(x=>goodsOf(x).filter(g=>hit(g.name+' '+(g.group||''))).map(g=>[x,g]));
+  box.innerHTML=!sup.length&&!gs.length?empty('search','Ничего не нашлось','Попробуйте короче: «молоко», «сироп», «матча».')
+    :(gs.length?`<div class="h2">Товары <span class="cap num">${gs.length}</span></div><div class="group">${gs.map(([x,g])=>`<div class="row tap" ${tapAttrs('go',`data-v="sup" data-id="${x.id}"`)}><div class="rt"><div class="r1">${esc(g.name)}</div><div class="r2">${esc([g.pack,x.name].filter(Boolean).join(' · '))}</div></div>${goodPrice(g)}<span class="chev">${ic('chevR',18)}</span></div>`).join('')}</div>`:'')
+    +(sup.length?`<div class="h2">Поставщики <span class="cap num">${sup.length}</span></div><div class="group">${sup.map(supRow).join('')}</div>`:'');
+}
 function vSups(){
-  const ad=isAdmin(), list=(D.sups||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const ad=isAdmin(), list=supList();
   const add=ad?`<button class="btn btn-p full" data-a="sup-new">${ic('plus',20)}Добавить поставщика</button>`:'';
   if(D.sups==null)return `<div class="view">${empty('truck','Поставщики ещё не подключены',ad?'Выполните supabase/home.sql в Supabase, затем обновите приложение.':'Скоро здесь появятся контакты поставщиков.')}</div>`;
   if(!list.length)return `<div class="view">${add}${empty('truck','Поставщиков пока нет',ad?'Добавьте первого: что поставляет, контакт, телефон и Telegram.':'Администратор скоро добавит контакты поставщиков.')}</div>`;
-  return `<div class="view">${add}<div class="group">${list.map(x=>`<div class="row tap" ${tapAttrs('go',`data-v="sup" data-id="${x.id}"`)}><span class="ib">${ic('truck',18)}</span><div class="rt"><div class="r1">${esc(x.name)}</div><div class="r2">${esc([x.supplies,x.contact_name].filter(Boolean).join(' · ')||'Поставщик')}</div></div><span class="chev">${ic('chevR',18)}</span></div>`).join('')}</div></div>`;
+  return `<div class="view">${add}
+  <label class="search">${ic('search',18)}<input id="sq" type="search" placeholder="Товар или поставщик" value="${esc(S.supQ||'')}" aria-label="Поиск по товарам и поставщикам" autocomplete="off"></label>
+  <div id="ssearch" hidden></div>
+  <div id="sbrowse"><div class="group">${list.map(supRow).join('')}</div></div></div>`;
+}
+function supOrder(x){
+  const h=supHow(x), tg=tgName(x.telegram), url=(u,icn,t,c='btn-p')=>`<button class="btn ${c}" data-a="open-url" data-url="${esc(u)}">${ic(icn,19)}${t}</button>`;
+  const box=(v,b,c)=>`<div class="ordk"><div class="k">Как заказать</div><div class="v">${v}</div>${b?`<div class="bs">${b}</div>`:''}${c?`<div class="cap">${c}</div>`:''}</div>`;
+  if(h==='bot')return box(`В Telegram-боте @${esc(tg)}`,url(tgUrl(tg),'send','Открыть бота'));
+  if(h==='grp')return box(x.wa_group?`В группе WhatsApp «${esc(x.wa_group)}»`:'В группе WhatsApp',waLinkOk(x.wa_link)?url(x.wa_link.trim(),'chat','Открыть группу'):`<button class="btn btn-p" data-a="copy" data-t="${esc(x.wa_group)}">${ic('copy',19)}Скопировать название</button>`,waLinkOk(x.wa_link)?'':'Найдите группу в WhatsApp по названию.');
+  if(h==='wa')return box('Написать или позвонить'+(x.contact_name?', '+esc(x.contact_name):''),url('https://wa.me/'+phDigits(x.phone),'chat','WhatsApp')+`<a class="btn btn-s" href="${esc(telUrl(x.phone))}">${ic('phone',19)}Позвонить</a>`);
+  if(h==='tg')return box(`В Telegram @${esc(tg)}`,url(tgUrl(tg),'send','Написать'));
+  return box('Контакт пока не указан','',isAdmin()?'Нажмите «Изменить», чтобы добавить бота, телефон или группу.':'Уточните у управляющего.');
 }
 V.sup=(id)=>{
   const x=(D.sups||[]).find(y=>y.id===id); if(!x)return empty('alert','Поставщик не найден','Возможно, его удалили.');
-  const tg=tgUrl(x.telegram);
+  const h=supHow(x), tg=tgName(x.telegram), ad=isAdmin(), all=goodsOf(x), cats=[...new Set(all.map(g=>g.group||''))];
+  const rows=(x.contact_name&&h!=='wa'&&!phDigits(x.phone)?kv('user','Контактное лицо',esc(x.contact_name)):'')
+    +(phDigits(x.phone)?`<a class="row tap" href="${esc(telUrl(x.phone))}" style="color:inherit;text-decoration:none"><span class="ib">${ic('phone',18)}</span><div class="rt"><div class="r2 top">${esc(x.contact_name||'Телефон')}</div><div class="r1">${esc(x.phone)}</div></div><span class="chev">${ic('chevR',18)}</span></a>`:'')
+    +(tg&&h!=='bot'&&h!=='tg'?`<div class="row tap" ${tapAttrs('open-url',`data-url="${esc(tgUrl(tg))}"`)}><span class="ib">${ic('send',18)}</span><div class="rt"><div class="r2 top">Telegram</div><div class="r1">@${esc(tg)}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:'');
   return `
 <div class="view">
-  <div class="tvh"><span class="ib">${ic('truck',28)}</span><h1>${esc(x.name)}</h1></div>
+  <div class="tvh"><span class="ib">${ic(supIcon(x),28)}</span><h1>${esc(x.name)}</h1></div>
   ${x.supplies?`<div class="prose"><p>${esc(x.supplies)}</p></div>`:''}
-  <div class="group">
-    ${kv('user','Контактное лицо',esc(x.contact_name))}
-    ${x.phone?`<a class="row tap" href="${esc(telUrl(x.phone))}" style="color:inherit;text-decoration:none"><span class="ib">${ic('phone',18)}</span><div class="rt"><div class="r2">Телефон</div><div class="r1">${esc(x.phone)}</div></div><span class="chev">${ic('chevR',18)}</span></a>`:kv('phone','Телефон','')}
-    ${tg?`<div class="row tap" ${tapAttrs('open-url',`data-url="${esc(tg)}"`)}><span class="ib">${ic('send',18)}</span><div class="rt"><div class="r2">Telegram</div><div class="r1">@${esc(String(x.telegram).trim().replace(/^@/,'').replace(/^https?:\/\/t\.me\//i,''))}</div></div><span class="chev">${ic('chevR',18)}</span></div>`:kv('send','Telegram','')}
-  </div>
+  ${supOrder(x)}
+  ${rows?`<div class="group">${rows}</div>`:''}
   ${x.notes?`<div class="h2">Заметки</div><div class="card prose" style="margin:0"><p>${esc(x.notes)}</p></div>`:''}
+  ${cats.map(c=>{const l=all.filter(g=>(g.group||'')===c);return `<div class="h2">${esc(c||'Товары')} <span class="cap num">${l.length}</span></div><div class="group">${l.map(g=>`<div class="row ${ad?'tap':''}" ${ad?tapAttrs('good-edit',`data-id="${x.id}" data-i="${x.goods.indexOf(g)}"`):''}><div class="rt"><div class="r1">${esc(g.name)}</div>${g.pack?`<div class="r2">${esc(g.pack)}</div>`:''}</div>${goodPrice(g)}${ad?`<span class="chev">${ic('chevR',18)}</span>`:''}</div>`).join('')}</div>`}).join('')}
+  ${ad&&supExt()?`<button class="btn btn-s full" data-a="good-new" data-id="${x.id}">${ic('plus',20)}Добавить товар</button>`:''}
 </div>`;
 };
 const supActions=id=>isAdmin()?`<button class="btn btn-danger" style="flex:0 0 52px;padding:0" data-a="sup-del" data-id="${id}" aria-label="Удалить">${ic('trash',20)}</button><button class="btn btn-p" data-a="sup-edit" data-id="${id}">${ic('edit',18)}Изменить</button>`:'';
@@ -1370,10 +1417,28 @@ V.supEdit=()=>`
   ${field('Название','name','Например, «Кофейная компания»')}
   ${area('Что поставляет','supplies','Зерно, молоко, сиропы, стаканы…')}
   ${field('Контактное лицо','contact_name','Имя менеджера')}
-  ${field('Телефон','phone','+7 …','tel')}
-  ${field('Telegram','telegram','@username')}
+  ${field('Телефон (он же WhatsApp)','phone','+7 …','tel')}
+  ${field('Telegram или бот','telegram','@username')}
+  ${supExt()?field('Группа WhatsApp','wa_group','Название группы')+field('Ссылка на группу','wa_link','https://chat.whatsapp.com/…','url'):''}
   ${area('Заметки','notes','Дни поставки, минимальный заказ, условия (необязательно)')}
 </div>`;
+V.goodEdit=()=>{
+  const x=(D.sups||[]).find(y=>y.id===S.form.sup), cats=x?[...new Set(goodsOf(x).map(g=>g.group).filter(Boolean))]:[];
+  return `
+<div class="view">
+  <div class="lt md">${S.form.i!=null?'Изменить товар':'Новый товар'}</div>
+  ${field('Название','name','Например, «Молоко 3,2%»')}
+  ${field('Фасовка','pack','1 кг, 1 л, 100 шт')}
+  <label class="field"><span class="fl">Цена, ₸</span><input type="text" inputmode="numeric" data-f="price" value="${esc(S.form.price)}" placeholder="Не указана"></label>
+  <label class="field"><span class="fl">Группа</span><input type="text" data-f="group" list="gcats" value="${esc(S.form.group)}" placeholder="Например, «Молоко»"></label>
+  <datalist id="gcats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+</div>`;
+};
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+  let ok=false; try{ok=document.execCommand('copy')}catch(e){} a.remove(); return ok;
+}
 
 /* learn */
 V.learn=()=>{
@@ -2353,7 +2418,7 @@ const TABS=()=>{
   const t=[['news','news','Новости'],['learn','book','Обучение'],...(D.game||isAdmin()?[['game','bolt','Игра']]:[]),['tests','exam',isTrainer()?'Тесты':'Аттестация'],['profile','home','Главная']];
   return t;
 };
-const NO_TABS=['mem','skills','req','me','cards','sups','card','cardEdit','sup','supEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit','sched','pay'];
+const NO_TABS=['mem','skills','req','me','cards','sups','card','cardEdit','sup','supEdit','goodEdit','topic','tquiz','tresult','team','gamePlay','gameResult','gameRating','gameQs','gqEdit','lesson','matEdit','newsItem','newsEdit','quiz','result','testEdit','testResults','person','loc','locEdit','sched','pay'];
 function render(){
   {const vp=document.getElementById('vplayer'); if(vp&&!vp.hidden){vp.hidden=true; vp.innerHTML=''}}
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
@@ -2399,7 +2464,7 @@ function renderActions(){
   const v=cur();
   const acts={
     gamePlay:gamePlayActions, gameResult:gameResultActions, gqEdit:()=>saveCancel('gq-save',S.form&&S.form.id?'gq-del':null,S.form&&S.form.id),
-    loc:()=>isAdmin()?`<button class="btn btn-p" data-a="loc-edit" data-id="${v.p}">${ic('edit',18)}Изменить</button>`:'', card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'),
+    loc:()=>isAdmin()?`<button class="btn btn-p" data-a="loc-edit" data-id="${v.p}">${ic('edit',18)}Изменить</button>`:'', card:()=>cardActions(v.p), sup:()=>supActions(v.p), cardEdit:()=>saveCancel('card-save'), supEdit:()=>saveCancel('sup-save'), goodEdit:()=>saveCancel('good-save',S.form&&S.form.i!=null?'good-del':null),
     lesson:()=>lessonActions(v.p), topic:()=>topicActions(v.p), tquiz:tquizActions, tresult:tresultActions, newsItem:()=>newsActions(v.p), quiz:quizActions, result:resultActions,
     testResults:()=>testResultsActions(v.p),
     matEdit:()=>saveCancel('mat-save'), newsEdit:()=>saveCancel('news-save'), testEdit:()=>saveCancel('test-save'),
@@ -2412,6 +2477,7 @@ function renderActions(){
 function bindAfter(name){
   if(name==='topic')bindTopicChips();
   if(name==='sched')bindSched();
+  if(name==='sups'){const q=document.getElementById('sq'); if(q){q.addEventListener('input',()=>{S.supQ=q.value;filterSups()});filterSups()}}
   if(name==='cards'){const q=document.getElementById('cq'); if(q){q.addEventListener('input',()=>{S.cardQ=q.value;filterCards()});filterCards()} bindCardPager()}
   if(name==='learn'){const q=document.getElementById('q'); if(q){q.addEventListener('input',()=>{S.q=q.value;filterList()});filterList()}}
 }
@@ -2784,13 +2850,33 @@ async function act(a,d){
     }
     case 'card-del': confirmSheet('Удалить тех карту?','Тех карта пропадёт у всех сотрудников.','card-del-yes',d.id); return;
     case 'card-del-yes': {sheet(''); const c=D.cards.find(x=>x.id===d.id); return run(async()=>{await db.remove('tech_cards',{id:d.id}); if(c&&c.photo_path)await db.removeFiles([c.photo_path]).catch(()=>{}); await loadAll(); S.stack.pop(); navFlag=true},'Тех карта удалена')}
-    case 'sup-new': openForm('supEdit',{id:null,name:'',supplies:'',contact_name:'',phone:'',telegram:'',notes:''}); break;
-    case 'sup-edit': {const x=D.sups.find(y=>y.id===d.id); if(!x)return; openForm('supEdit',{id:x.id,name:x.name,supplies:x.supplies||'',contact_name:x.contact_name||'',phone:x.phone||'',telegram:x.telegram||'',notes:x.notes||''}); break}
+    case 'sup-new': openForm('supEdit',{id:null,name:'',supplies:'',contact_name:'',phone:'',telegram:'',wa_group:'',wa_link:'',notes:''}); break;
+    case 'sup-edit': {const x=D.sups.find(y=>y.id===d.id); if(!x)return; openForm('supEdit',{id:x.id,name:x.name,supplies:x.supplies||'',contact_name:x.contact_name||'',phone:x.phone||'',telegram:x.telegram||'',wa_group:x.wa_group||'',wa_link:x.wa_link||'',notes:x.notes||''}); break}
     case 'sup-save': {
       if(!f.name.trim()){toast('Введите название поставщика',true);return}
-      const row={name:f.name.trim(),supplies:f.supplies.trim()||null,contact_name:f.contact_name.trim()||null,phone:f.phone.trim()||null,telegram:f.telegram.trim()||null,notes:f.notes.trim()||null};
+      const wl=(f.wa_link||'').trim(); if(wl&&!waLinkOk(wl)){toast('Ссылка на группу начинается с https://chat.whatsapp.com/',true);return}
+      const row={...(supExt()&&(f.id||wl||f.wa_group.trim())?{wa_group:f.wa_group.trim()||null,wa_link:wl||null}:{}),name:f.name.trim(),supplies:f.supplies.trim()||null,contact_name:f.contact_name.trim()||null,phone:f.phone.trim()||null,telegram:f.telegram.trim()||null,notes:f.notes.trim()||null};
       return run(async()=>{ try{ if(f.id)await db.update('suppliers',{id:f.id},row); else await db.insert('suppliers',row) }catch(e){throw needSql(e)} await loadAll(); S.form=null; S.stack.pop(); navFlag=true },f.id?'Поставщик сохранён':'Поставщик добавлен');
     }
+    case 'good-new': openForm('goodEdit',{sup:d.id,i:null,name:'',pack:'',price:'',group:''}); break;
+    case 'good-edit': {const x=D.sups.find(y=>y.id===d.id), g=x&&x.goods&&x.goods[+d.i]; if(!g)return; openForm('goodEdit',{sup:x.id,i:+d.i,name:g.name,pack:g.pack||'',price:g.price==null?'':String(g.price),group:g.group||'',was:JSON.stringify(g)}); break}
+    case 'good-save': case 'good-del-yes': {
+      const del=a==='good-del-yes'; if(del)sheet('');
+      const pr=String(f.price).replace(/[\s₸]/g,'').replace(',','.');
+      if(!del&&!f.name.trim()){toast('Введите название товара',true);return}
+      if(!del&&pr&&!/^\d+(\.\d+)?$/.test(pr)){toast('Цена — только цифры',true);return}
+      const row={group:f.group.trim()||null,name:f.name.trim(),pack:f.pack.trim()||null,price:pr?+pr:null};
+      return run(async()=>{
+        /* берём свежий список: его мог изменить другой администратор */
+        const x=(await db.list('suppliers',['name',true])).find(y=>y.id===f.sup); if(!x)throw new Error('Поставщик удалён');
+        const l=(x.goods||[]).slice();
+        if(f.i==null)l.push(row); else{const i=l.findIndex(g=>JSON.stringify(g)===f.was); if(i<0)throw new Error('Товар уже изменили. Откройте поставщика заново'); if(del)l.splice(i,1); else l[i]=row}
+        try{await db.update('suppliers',{id:f.sup},{goods:l})}catch(e){throw needSql(e)}
+        await loadAll(); S.form=null; S.stack.pop(); navFlag=true;
+      },del?'Товар удалён':f.i==null?'Товар добавлен':'Товар сохранён');
+    }
+    case 'good-del': confirmSheet('Удалить товар?','Он пропадёт из списка у всех сотрудников.','good-del-yes'); return;
+    case 'copy': copyText(d.t).then(ok=>toast(ok?'Название скопировано':'Не удалось скопировать',!ok)); return;
     case 'sup-del': confirmSheet('Удалить поставщика?','Контакт пропадёт у всех сотрудников.','sup-del-yes',d.id); return;
     case 'sup-del-yes': sheet(''); return run(async()=>{await db.remove('suppliers',{id:d.id}); await loadAll(); S.stack.pop(); navFlag=true},'Поставщик удалён');
     case 'open-url': openUrl(d.url); return;
