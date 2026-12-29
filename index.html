@@ -465,6 +465,7 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .media.playing{background:#000;aspect-ratio:16/9!important}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .media .vx,.vplayer .vx{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(17,26,43,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.eqv{display:inline-flex;align-items:center;gap:5px;flex:none;font-size:13px;font-weight:600;color:var(--blue-ink);white-space:nowrap}
 .vplayer{position:absolute;inset:0;z-index:72;background:rgba(10,14,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(var(--top) + 52px) 16px calc(var(--bottom) + 24px)}
 .vplayer[hidden]{display:none}
 .vplayer iframe{width:min(100%,calc((100vh - var(--top) - var(--bottom) - 120px)*9/16));aspect-ratio:9/16;border:0;border-radius:22px;background:#000}
@@ -1003,6 +1004,7 @@ async function loadAll(){
     tr?db.list('game_questions',['created_at',false]).catch(()=>[]):[], tr?db.list('game_keys').catch(()=>[]):[]
   ]);
   const hm=Promise.all([db.list('tech_cards',['title',true]).catch(()=>null),db.list('suppliers',['name',true]).catch(()=>null)]);
+  const ev=db.list('equipment_videos').catch(()=>null);
   const r=await Promise.all([
     db.list('members',['created_at',false]), db.list('locations',['name',true]), db.list('topics',['name',true]),
     db.list('materials',['created_at',false]), db.list('progress'), db.list('news',['created_at',false]),
@@ -1015,13 +1017,13 @@ async function loadAll(){
     const have=new Set(D.members.map(m=>m.tg_id)); D.members=D.members.concat((dir||[]).filter(m=>!have.has(m.tg_id)));
   }
   [D.game,D.board,D.gq,D.gk]=await gm; D.board=D.board||[];
-  [D.cards,D.sups]=await hm;
+  [D.cards,D.sups]=await hm; D.eqv=await ev;
   [D.plocs,D.skills,D.rates]=await ex; D.plocs=D.plocs||[]; D.rates=D.rates||[];
   const me=D.members.find(m=>m.tg_id===S.me.tg_id); if(me)S.me=me;
   saveCache();
 }
 /* последние данные хранятся на устройстве: приложение открывается сразу, свежие данные приходят следом */
-const CACHE_KEY='mcb-cache-v1', DKEYS=['plocs','skills','rates','members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk','cards','sups'];
+const CACHE_KEY='mcb-cache-v1', DKEYS=['plocs','skills','rates','members','locations','topics','materials','progress','news','reads','tests','keys','attempts','game','board','gq','gk','cards','sups','eqv'];
 const STAFF=['barista','trainer','admin','partner','office'];
 function saveCache(){
   try{
@@ -2051,6 +2053,9 @@ const EQ_TYPES=[['Кофемашина','coffee'],['Кофемолка для э
 const eqIcon=t=>t==='Кофемолка'?'grinder':(EQ_TYPES.find(x=>x[0]===t)||EQ_TYPES[EQ_TYPES.length-1])[1];
 const eqRank=t=>{const i=EQ_TYPES.findIndex(x=>x[0]===t);return i<0?(t==='Кофемолка'?1:99):i};
 const locEq=l=>(Array.isArray(l&&l.equipment)?l.equipment:[]).filter(x=>x&&(x.model||'').trim()).map((x,i)=>[x,i]).sort((a,b)=>eqRank(a[0].type)-eqRank(b[0].type)||a[1]-b[1]).map(a=>a[0]);
+/* видео по чистке привязано к модели: одно на все точки (supabase/equipment_videos.sql) */
+const eqKey=m=>String(m||'').trim().replace(/\s+/g,' ').toLowerCase();
+const eqVid=m=>(D.eqv||[]).find(v=>eqKey(v.model)===eqKey(m)&&videoInfo(v.video_url));
 V.loc=(id)=>{
   const l=D.locations.find(x=>x.id===id); if(!l)return `<div class="view">${empty('store','Кофейня не найдена','Возможно, её удалили.')}</div>`;
   const staff=staffMembers().filter(m=>m.location_id===l.id).sort((a,b)=>TITLES.indexOf(titleOf(a))-TITLES.indexOf(titleOf(b))||fullName(a).localeCompare(fullName(b),'ru'));
@@ -2066,7 +2071,7 @@ V.loc=(id)=>{
   ${SCHED_ON&&seesLoc(l.id)&&!S.preview?`<div class="group" style="margin-top:2px"><div class="row tap" ${tapAttrs('sch-open',`data-v="${l.id}"`)}><span class="ib">${ic('cal',18)}</span><div class="rt"><div class="r1">График</div><div class="r2">${ad?'Смены и ФОТ точки':'Только просмотр'}</div></div><span class="chev">${ic('chevR',18)}</span></div></div>`:''}
   ${info.length?`<div class="h2">О точке</div><div class="group">${info.map(([i,t,v])=>`<div class="row"><span class="ib">${ic(i,18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${t}</div><div class="r1">${esc(v)}</div></div></div>`).join('')}</div>`:''}
   <div class="h2">Оборудование ${eq.length?`<span class="cap num">${eq.length}</span>`:''}</div>
-  ${eq.length?`<div class="group">${eq.map(e=>`<div class="row"><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено.${ad?' Нажмите «Изменить» внизу.':''}</div>`}
+  ${eq.length?`<div class="group">${eq.map(e=>{const v=eqVid(e.model);return `<div class="row${v?' tap" '+tapAttrs('eq-video',`data-m="${esc(e.model)}" aria-label="${esc(e.model)}: видео, как чистить"`):'"'}><span class="ib">${ic(eqIcon(e.type),18)}</span><div class="rt"><div class="r2" style="margin:0 0 1px">${esc(e.type||'Другое')}</div><div class="r1">${esc(e.model)}</div>${(e.note||'').trim()?`<div class="r2">${esc(e.note)}</div>`:''}</div>${v?`<span class="eqv">${ic('play',13)}Как чистить</span>`:''}</div>`}).join('')}</div>`:`<div class="cap" style="margin:0 4px">Оборудование ещё не добавлено.${ad?' Нажмите «Изменить» внизу.':''}</div>`}
   <div class="h2">Сотрудники ${staff.length?`<span class="cap num">${staff.length}</span>`:''}</div>
   ${staff.length?`<div class="group">${staff.map(m=>{const op=see&&m.tg_id!==myId(), k=sk&&m.role==='barista'?skillOf(m.tg_id):null;return `<div class="row${op?' tap" '+tapAttrs('go',`data-v="mem" data-id="${m.tg_id}"`):'"'}>${avatar(m,'s')}<div class="rt"><div class="r1">${esc(fullName(m))}${m.tg_id===S.me.tg_id?' <span class="cap">· вы</span>':''}</div><div class="r2">${esc(titleOf(m))}${seesRate(m)&&op&&rateOf(m)?' · '+money(rateOf(m))+'/ч':''}${sk&&m.role==='barista'&&skDue(k)?' · <span class="c-lo">пора перепроверить</span>':''}</div></div>${k?`<span class="num c-${skLvl(k.pct)[0]}" style="font-weight:600;font-size:14px">${k.pct}%</span>`:''}${op?`<span class="chev">${ic('chevR',18)}</span>`:''}</div>`}).join('')}</div>`:`<div class="cap" style="margin:0 4px">На этой точке пока никого нет.${ad?' Точку назначают в карточке сотрудника.':''}</div>`}
 </div>`;
@@ -2079,7 +2084,8 @@ V.locEdit=()=>{const f=S.form; return `
   ${field('Часы работы','hours','Например, ежедневно 8:00–22:00')}
   ${field('Телефон точки','phone','+7 …','tel')}
   <div class="h2">Оборудование <span class="cap num">${f.equipment.length}</span></div>
-  ${f.equipment.map((x,i)=>`<div class="ingrow"><div class="top"><select class="eqsel" data-f="equipment.${i}.type" data-rr="1" aria-label="Вид оборудования">${EQ_TYPES.map(([t])=>t).concat(EQ_TYPES.some(e=>e[0]===x.type)?[]:[x.type]).map(t=>`<option ${x.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select><button class="x" data-a="eq-rm" data-v="${i}" aria-label="Удалить оборудование">${ic('x',15)}</button></div><input data-f="equipment.${i}.model" value="${esc(x.model)}" placeholder="Модель, например «La Marzocco Linea PB»"><input data-f="equipment.${i}.note" value="${esc(x.note)}" placeholder="Заметка: обслуживание, серийный номер (необязательно)"></div>`).join('')}
+  ${f.equipment.map((x,i)=>`<div class="ingrow"><div class="top"><select class="eqsel" data-f="equipment.${i}.type" data-rr="1" aria-label="Вид оборудования">${EQ_TYPES.map(([t])=>t).concat(EQ_TYPES.some(e=>e[0]===x.type)?[]:[x.type]).map(t=>`<option ${x.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select><button class="x" data-a="eq-rm" data-v="${i}" aria-label="Удалить оборудование">${ic('x',15)}</button></div><input data-f="equipment.${i}.model" value="${esc(x.model)}" placeholder="Модель, например «La Marzocco Linea PB»"><input data-f="equipment.${i}.note" value="${esc(x.note)}" placeholder="Заметка: обслуживание, серийный номер (необязательно)">${D.eqv?`<input type="url" data-f="equipment.${i}.video" value="${esc(x.video||'')}" placeholder="Видео чистки: ссылка на YouTube (необязательно)" autocomplete="off">`:''}</div>`).join('')}
+  ${D.eqv&&f.equipment.length?'<div class="cap" style="margin:0 4px">Видео чистки общее: оно появится на всех точках с этой моделью.</div>':''}
   <button class="btn btn-s full" data-a="eq-add">${ic('plus',18)}Оборудование</button>
 </div>`};
 const reqActions=()=>{const f=S.form; if(!f)return ''; return `<button class="btn btn-danger" style="flex:0 0 38%" data-a="reject" data-id="${f.tg_id}">Отклонить</button><button class="btn btn-p" data-a="req-approve" ${S.busy?'disabled':''}>${S.busy?'Сохраняем…':'Одобрить'}</button>`};
@@ -2995,6 +3001,7 @@ async function act(a,d){
     case 'gq-del-yes': sheet(''); return run(async()=>{await db.remove('game_questions',{id:d.id}); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Вопрос удалён');
     case 'zoom': zoom(d.path); return;
     case 'card-video': {const c=(D.cards||[]).find(x=>x.id===d.id); playCardVideo(c,document.querySelector(`.media[data-a="card-video"][data-id="${d.id}"]`)); return}
+    case 'eq-video': {const v=eqVid(d.m); if(v)playCardVideo({title:v.model+': как чистить',video_url:v.video_url},null); return}
     case 'video-close': closeVideo(); return;
     case 'zoom-x': zoom(''); return;
     case 'blk-text': f.blocks.push({t:'text',v:''}); f.at=null; render(); {const t=[...document.querySelectorAll('textarea[data-blk]')].pop(); t&&t.focus()} return;
@@ -3158,18 +3165,23 @@ async function act(a,d){
         if(row.approved_at)notify('approved',f.tg_id); await loadAll(); S.form=null; S.stack.pop(); navFlag=true},'Профиль сохранён');
     }
     case 'loc-new': openForm('locEdit',{id:null,name:'',address:'',hours:'',phone:'',equipment:[],hasInfo:D.locations.some(l=>'equipment' in l)}); break;
-    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); if(!l)return; openForm('locEdit',{id:l.id,name:l.name,address:l.address||'',hours:l.hours||'',phone:l.phone||'',equipment:(Array.isArray(l.equipment)?l.equipment:[]).map(e=>({type:e.type||'Другое',model:e.model||'',note:e.note||''})),hasInfo:'equipment' in l}); break}
-    case 'eq-add': f.equipment.push({type:'Кофемашина',model:'',note:''}); render(); {const t=[...document.querySelectorAll('input[data-f$=".model"]')].pop(); t&&t.focus()} return;
+    case 'loc-edit': {const l=D.locations.find(x=>x.id===d.id); if(!l)return; openForm('locEdit',{id:l.id,name:l.name,address:l.address||'',hours:l.hours||'',phone:l.phone||'',equipment:(Array.isArray(l.equipment)?l.equipment:[]).map(e=>({type:e.type||'Другое',model:e.model||'',note:e.note||'',...(u=>({video:u,video0:u}))((eqVid(e.model)||{}).video_url||'')})),hasInfo:'equipment' in l}); break}
+    case 'eq-add': f.equipment.push({type:'Кофемашина',model:'',note:'',video:'',video0:''}); render(); {const t=[...document.querySelectorAll('input[data-f$=".model"]')].pop(); t&&t.focus()} return;
     case 'eq-rm': f.equipment.splice(+d.v,1); break;
     case 'loc-save': {
       if(!f.name.trim()){toast('Введите название',true);return}
       const row={name:f.name.trim(),address:f.address.trim()||null};
       const more={hours:f.hours.trim()||null,phone:f.phone.trim()||null,equipment:f.equipment.map(e=>({type:e.type,model:e.model.trim(),note:e.note.trim()})).filter(e=>e.model)};
+      const vids=f.equipment.filter(e=>e.model.trim()&&(e.video||'').trim()!==(e.video0||'')).map(e=>({model:e.model.trim().replace(/\s+/g,' '),url:e.video.trim()}));
+      if(vids.some(v=>v.url&&!videoInfo(v.url))){toast('Ссылка на видео должна начинаться с https://',true);return}
       const extra=f.hasInfo||more.hours||more.phone||more.equipment.length;
       return run(async()=>{
         const save=r=>f.id?db.update('locations',{id:f.id},r):db.insert('locations',r);
         try{await save(extra?{...row,...more}:row)}
         catch(e){ if(!/hours|equipment|phone|column/.test(String(e&&e.message)))throw e; throw new Error('Чтобы сохранять оборудование, администратору нужно обновить базу (supabase/roles.sql)') }
+        for(const v of vids){const old=(D.eqv||[]).find(x=>eqKey(x.model)===eqKey(v.model));
+          if(old){if(v.url)await db.update('equipment_videos',{model:old.model},{video_url:v.url}); else await db.remove('equipment_videos',{model:old.model})}
+          else if(v.url){await db.insert('equipment_videos',{model:v.model,video_url:v.url}); D.eqv.push({model:v.model,video_url:v.url})}}
         await loadAll(); S.form=null; S.stack.pop(); navFlag=true },'Кофейня сохранена');
     }
     case 'loc-del': confirmSheet('Удалить кофейню?','У сотрудников этой кофейни поле «Кофейня» станет пустым.','loc-del-yes',f.id); return;
