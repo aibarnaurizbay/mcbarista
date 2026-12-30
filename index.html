@@ -431,7 +431,8 @@ html.tgm .device{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:
 .toast.err .ic{color:var(--bad)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .sheet-wrap{position:absolute;inset:0;z-index:50;background:rgba(22,32,46,.22);display:flex;align-items:flex-end;padding:10px 10px calc(10px + var(--bottom))}
-.sheet{width:100%;border-radius:34px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.92)}
+.sheet{width:100%;max-height:calc(100% - var(--top) - 8px);overflow-y:auto;scrollbar-width:none;border-radius:34px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.92)}
+.sheet>*{flex-shrink:0}
 .sheet h3{margin:0 4px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .sheet p{margin:0 4px 10px;font-size:14.5px;color:var(--ink-2);line-height:1.45}
 .sheet .field{background:var(--bg);margin-bottom:6px}
@@ -853,12 +854,16 @@ const imgCache={};
 
 /* ---------- helpers ---------- */
 const realRole=()=>S.me&&S.me.role;
-const canPreview=()=>realRole()==='admin';
+const canPreview=()=>realRole()==='admin'||realRole()==='office';
 /* режим «Глазами сотрудника» (должность и точка на выбор): меняет только вид, в базу ничего не пишет */
-const role=()=>S.preview?'barista':realRole();
-/* «я» с учётом просмотра: администратор видит приложение с выбранной должностью и точкой */
-const viewMe=()=>S.preview&&S.me?{...S.me,role:'barista',position:S.preview.pos,location_id:S.preview.loc}:S.me;
-const PV_TITLES=['Управляющий','Менеджер','Старший бариста','Бариста','Джуниор бариста'];
+const PV_ROLE={'Управляющая команда':'office','Партнёр':'partner'};
+const role=()=>S.preview?PV_ROLE[S.preview.pos]||'barista':realRole();
+/* «я» с учётом просмотра: видно приложение с выбранной должностью и точкой */
+const viewMe=()=>S.preview&&S.me?{...S.me,can_edit:false,...(PV_ROLE[S.preview.pos]?{role:role(),position:null,location_id:null}:{role:'barista',position:S.preview.pos,location_id:S.preview.loc})}:S.me;
+/* администратор может смотреть глазами всех, управляющая команда — глазами сотрудников точек */
+const pvTitles=()=>[...(realRole()==='admin'?Object.keys(PV_ROLE):[]),'Управляющий','Менеджер','Старший бариста','Бариста','Джуниор бариста'];
+/* глазами партнёра: все точки владельца выбранной кофейни, а если владельца нет — только она */
+const pvPartnerLocs=()=>{const l=S.preview.loc, o=(D.plocs||[]).find(p=>p.location_id===l); return o?D.plocs.filter(p=>p.member_id===o.member_id).map(p=>p.location_id):l?[l]:[]};
 /* редактировать обучение: администратор и управляющая команда с правом «Добавлять материалы» */
 const canEditLearn=()=>realRole()==='admin'||(realRole()==='office'&&!!(S.me&&S.me.can_edit));
 const isTrainer=()=>!S.preview&&canEditLearn();
@@ -869,7 +874,7 @@ const HEAD_TITLES=['Менеджер','Старший бариста','Бари�
 /* партнёр (владелец точек), управляющая команда, старший бариста — supabase/partners.sql */
 const isPartner=()=>role()==='partner', isOffice=()=>role()==='office', isViewer=()=>isPartner()||isOffice();
 const isSenior=()=>{const m=viewMe(); return role()==='barista'&&!!m&&posNorm(m.position)==='Старший бариста'&&!!m.location_id};
-const myLocIds=()=>isAdmin()||isOffice()?D.locations.map(l=>l.id):isPartner()?(D.plocs||[]).filter(p=>p.member_id===myId()).map(p=>p.location_id).filter(id=>D.locations.some(l=>l.id===id)):(viewMe()&&viewMe().location_id?[viewMe().location_id]:[]);
+const myLocIds=()=>isAdmin()||isOffice()?D.locations.map(l=>l.id):isPartner()?(S.preview?pvPartnerLocs():(D.plocs||[]).filter(p=>p.member_id===myId()).map(p=>p.location_id)).filter(id=>D.locations.some(l=>l.id===id)):(viewMe()&&viewMe().location_id?[viewMe().location_id]:[]);
 const seesLoc=id=>!!id&&(isAdmin()||isOffice()||(isPartner()&&myLocIds().includes(id)));
 const ownLoc=id=>!!id&&(isHead()||isSenior())&&id===viewMe().location_id;
 const seesMember=m=>!!m&&((m.tg_id===myId()&&!S.preview)||seesLoc(m.location_id)||ownLoc(m.location_id));
@@ -947,7 +952,6 @@ const dateRow=(icon,title,path)=>`<div class="row"><span class="ib">${ic(icon,18
 const scoreBadge=(v,pass=80)=>`<span class="badge ${v>=pass?'ok':'bad'} num">${v}%</span>`;
 const done=(mid,uid=myId())=>S.preview&&uid===myId()?S.preview.done.has(mid):D.progress.some(p=>p.material_id===mid&&p.member_id===uid);
 const newsRead=id=>S.preview?S.preview.reads.has(id):D.reads.some(r=>r.news_id===id&&r.member_id===myId());
-const pvBtn=()=>canPreview()&&!S.preview?`<button class="btn btn-s full" data-a="pv-on">${ic('eye',20)}Глазами сотрудника</button>`:'';
 const myAttempts=()=>S.preview?S.preview.attempts:D.attempts.filter(a=>a.member_id===myId());
 function bestAttempts(uid){
   const best={};
@@ -1187,13 +1191,14 @@ V.profile=()=>{
     ${row('user','Профиль','home-go','me')}
     ${row('cup','Тех карта','home-go','cards')}
     ${row('truck','Поставщики','home-go','sups')}
-    ${row('send','Отправить данные конкурентам','prank','')}
+    ${isPartner()?'':row('send','Отправить данные конкурентам','prank','')}
   </div>
   ${isViewer()?`<div class="group">
     ${row('chart','Обученность точек','home-go','skills')}
     ${SCHED_ON?row('cal','График','sch-open',''):''}
     ${row('store','Кофейни','team-open','loc')}
     ${isOffice()?row('users','Сотрудники','team-open','people'):''}
+    ${canPreview()&&!S.preview?row('eye','Глазами сотрудника','pv-on',''):''}
   </div>`:''}
   ${!isAdmin()&&!isViewer()?`<div class="group">
     ${SCHED_ON?row('cal','График','sch-open',''):''}
@@ -1457,7 +1462,6 @@ V.learn=()=>{
 <div class="view">
   <div class="lt">Обучение</div>
   ${addBtn}
-  ${pvBtn()}
   <label class="search">${ic('search',18)}<input id="q" type="search" placeholder="Поиск по материалам" value="${esc(S.q)}" aria-label="Поиск по материалам"></label>
   <div id="mwrap" data-search="1"><div class="h2">Найдено <span class="cap num" id="mcount"></span></div><div class="group" id="mlist">${sortMats(D.materials).map(matRow).join('')}</div><div id="mnone" hidden>${empty('search','Ничего не найдено','Попробуйте другое слово.')}</div></div>
   <div id="tsec"><div class="h2">Темы <span class="cap num">${tps.length}</span></div>
@@ -1510,7 +1514,6 @@ V.topic=(id)=>{
   ${chips}
   ${secHtml}
   ${tests?`<div id="tests" style="display:flex;flex-direction:column;gap:12px">${tests}</div>`:''}
-  ${pvBtn()}
 </div>`;
 };
 function topicActions(id){
@@ -1557,7 +1560,6 @@ V.lesson=(id)=>{
   ${blocks.length?`<div class="h2">Материал урока</div><div class="card prose" style="margin:0">${blocks.map(b=>b.t==='img'?picTag(b.file.path):b.v.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('')).join('')}</div>`:''}
   ${files.length?`<div class="h2">Файлы</div><div class="group">${files.map(f=>`<div class="row tap" ${tapAttrs('open-file',`data-path="${esc(f.path)}"`)}><span class="ib">${ic(/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name)?'image':'file',18)}</span><div class="rt"><div class="r1">${esc(f.name)}</div><div class="r2">${fmtSize(f.size||0)}</div></div><span class="chev">${ic('download',18)}</span></div>`).join('')}</div>`:''}
   ${pn}
-  ${pvBtn()}
   ${isTrainer()?`<div class="h2">Прошли урок <span class="cap num">${doneBy.length} из ${total}</span></div>${doneBy.length?`<div class="group">${doneBy.map(p=>`<div class="row">${avatar(p,'s')}<div class="rt"><div class="r1">${esc(fullName(p))}</div></div></div>`).join('')}</div>`:`<div class="cap" style="margin:0 4px">Пока никто не отметил урок пройденным.</div>`}`:''}
 </div>`;
 };
@@ -1971,7 +1973,7 @@ V.mem=(id)=>{
   const done=rate?SK.filter(x=>S.sk.marks[x[0]]!=null).length:0;
   return `<div class="view">
   <div class="phead">${avatar(m)}<div class="pname">${esc(fullName(m))}</div><div class="prole">${esc([titleOf(m),loc&&loc.name].filter(Boolean).join(' · '))}</div></div>
-  ${!rate&&!isAdmin()?`<div class="ro">${ic('eye',16)}Только просмотр: навыки оценивают управляющий и старший бариста точки</div>`:''}
+  ${!rate&&!isAdmin()?`<div class="ro">${ic('eye',16)}${S.preview?'Просмотр: здесь оценки изменить нельзя':'Только просмотр: навыки оценивают управляющий и старший бариста точки'}</div>`:''}
   <div class="stats"><div class="stat"><b class="${k?'c-'+skLvl(k.pct)[0]:''}">${k?k.pct+'%':'—'}</b><span>обученность</span></div>${seesRate(m)?`<div class="stat"><b>${rateOf(m)?money(rateOf(m)).replace(' ₸',''):'—'}</b><span>₸ в час${m.rate!=null&&m.rate!==''?', личная':''}</span></div>`:''}<div class="stat"><b>${dn}</b><span>${plural(dn,'урок пройден','урока пройдено','уроков пройдено')}</span></div>${seesRate(m)?'':`<div class="stat"><b>${at.length?Math.round(at.reduce((s,a)=>s+a.score_pct,0)/at.length)+'%':'—'}</b><span>средний балл тестов</span></div>`}</div>
   ${D.skills==null?`<div class="cap" style="margin:0 4px">Оценка навыков ещё не подключена: администратору нужно выполнить supabase/partners.sql.</div>`:`${skCard(k)}
   <div class="h2">Критерии обученности ${rate?`<span class="cap num">${done} из ${SK.length}</span>`:''}</div>
@@ -2435,7 +2437,7 @@ function render(){
   const sc=document.getElementById('scroll'), tb=document.getElementById('tabbar'), ab=document.getElementById('actionbar');
   const pb=document.getElementById('pvbar'); pb.hidden=!S.preview||!!S.gate;
   document.getElementById('device').classList.toggle('pv',!pb.hidden);
-  if(!pb.hidden){const pl=D.locations.find(l=>l.id===S.preview.loc); pb.innerHTML=`${ic('eye',18)}<span class="tap" data-a="pv-on" role="button" tabindex="0" style="cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Глазами: ${esc(S.preview.pos)}${pl?' · '+esc(pl.name):''}</span><button class="btn btn-p xs" data-a="pv-off">Выйти</button>`}
+  if(!pb.hidden){const pl=role()==='office'?null:role()==='partner'&&myLocIds().length!==1?{name:myLocIds().length+' '+plural(myLocIds().length,'точка','точки','точек')}:D.locations.find(l=>l.id===(role()==='partner'?myLocIds()[0]:S.preview.loc)); pb.innerHTML=`${ic('eye',18)}<span class="tap" data-a="pv-on" role="button" tabindex="0" style="cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Глазами: ${esc(S.preview.pos)}${pl?' · '+esc(pl.name):''}</span><button class="btn btn-p xs" data-a="pv-off">Выйти</button>`}
   const v=cur(), noNav=!!S.gate||v.name==='quiz'||v.name==='tquiz';
   document.getElementById('device').classList.toggle('nonav',noNav);
   sc.classList.toggle('narrow',!S.gate&&(NO_TABS.includes(v.name)||['profile','game'].includes(v.name)));
@@ -2662,6 +2664,8 @@ function startTopicTest(id){
   navFlag=true;
 }
 /* в просмотре «глазами бариста» ответы проверяются на устройстве, ничего не сохраняется */
+/* правильные ответы есть только у тех, кто правит обучение: остальным тест в просмотре не проверить */
+const pvNoKey=id=>{if(!S.preview||(D.keys||[]).some(k=>k.test_id===id))return false; sheet(''); toast('В просмотре тест недоступен. Выйдите из просмотра, чтобы пройти его'); return true};
 function previewAnswer(z){
   const k=D.keys.find(x=>x.test_id===z.test.id)||{answers:[],explanations:[]}, i=z.i, ans=k.answers[i];
   const r={correct:ans!=null&&z.sel===ans,answer:ans??null,explanation:(k.explanations||[])[i]||null,done:i===z.test.questions.length-1};
@@ -2671,7 +2675,7 @@ function previewAnswer(z){
 
 /* ---------- quiz ---------- */
 function startQuiz(id){
-  const t=D.tests.find(x=>x.id===id); if(!t)return;
+  const t=D.tests.find(x=>x.id===id); if(!t||pvNoKey(id))return;
   if(!(t.questions||[]).length){toast('В тесте пока нет вопросов',true);return}
   stopTimer(); sheet('');
   S.quiz={test:t,i:0,sel:null,answers:[],start:Date.now(),limit:t.time_limit_min*60};
@@ -2799,7 +2803,7 @@ async function act(a,d){
       if(S.preview){S.preview.done.add(d.id);step();toast(msg+'. Просмотр: отметка не сохранена');break}
       return run(async()=>{if(!done(d.id))await db.insert('progress',{member_id:myId(),material_id:d.id}); await loadAll(); step()},msg);
     }
-    case 'tq-start': startTopicTest(d.id); afterRender=()=>slideIn(1); break;
+    case 'tq-start': if(pvNoKey(d.id))return; startTopicTest(d.id); afterRender=()=>slideIn(1); break;
     case 'tq-pick': if(S.tq&&!S.tq.fb)S.tq.sel=+d.v; break;
     case 'tq-check': {
       const z=S.tq; if(!z||z.sel==null||z.fb||S.busy)return;
@@ -2905,21 +2909,21 @@ async function act(a,d){
     case 'pv-on': { /* выбрать, чьими глазами смотреть */
       if(!canPreview())return;
       const cp=S.preview, loc0=(cp&&cp.loc)||S.me.location_id||(D.locations[0]&&D.locations[0].id)||'';
-      sheet(`<h3>Посмотреть глазами</h3><p>Приложение покажется так, как его видит сотрудник с этой должностью. Отметки, результаты и решения по заявкам не сохраняются.</p>
-        <div class="group">${PV_TITLES.map(t=>`<div class="row tap" data-a="pv-set" data-v="${esc(t)}" role="button" tabindex="0"><span class="ib">${ic(t.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(t)}</div></div>${cp&&cp.pos===t?`<span class="ib ok" style="width:28px;height:28px">${ic('check',15,2.4)}</span>`:`<span class="chev">${ic('chevR',18)}</span>`}</div>`).join('')}</div>
-        ${D.locations.length?`<label class="field"><span class="fl">Точка</span><select id="pv-loc" style="border:0;background:none;font:inherit;width:100%;padding:2px 0;outline:none">${D.locations.map(l=>`<option value="${esc(l.id)}" ${l.id===loc0?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>`:''}
+      sheet(`<h3>Посмотреть глазами</h3><p>Приложение покажется так, как его видит сотрудник с этой должностью. В просмотре ничего не сохраняется.</p>
+        <div class="group">${pvTitles().map(t=>`<div class="row tap" data-a="pv-set" data-v="${esc(t)}" role="button" tabindex="0"><span class="ib">${ic(PV_ROLE[t]==='office'?'users':PV_ROLE[t]?'store':t.includes('ариста')?'cup':'badge',18)}</span><div class="rt"><div class="r1">${esc(t)}</div></div>${cp&&cp.pos===t?`<span class="ib ok" style="width:28px;height:28px">${ic('check',15,2.4)}</span>`:`<span class="chev">${ic('chevR',18)}</span>`}</div>`).join('')}</div>
+        ${D.locations.length?`<label class="field"><span class="fl">Точка</span><select id="pv-loc" style="border:0;background:none;font:inherit;width:100%;padding:2px 0;outline:none">${D.locations.map(l=>`<option value="${esc(l.id)}" ${l.id===loc0?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>${realRole()==='admin'?'<div class="cap" style="margin:-4px 4px 0">Партнёр увидит все точки владельца этой кофейни, управляющая команда — все точки сети.</div>':''}`:''}
         <button class="btn btn-s full" data-a="sheetclose">Отмена</button>`);
       return;
     }
     case 'pv-set': {
-      if(!canPreview()||!PV_TITLES.includes(d.v))return;
+      if(!canPreview()||!pvTitles().includes(d.v))return;
       const sel=document.getElementById('pv-loc'), loc=sel?sel.value||null:null, was=S.preview;
       sheet('');
       S.preview=was?{...was,pos:d.v,loc}:{done:new Set(),reads:new Set(),attempts:[],pos:d.v,loc};
       S.topic=null; S.q='';
       if(!was){const c=cur(); if(!['lesson','topic'].includes(c.name)){S.tab='profile';S.stack=[]}}
-      else if(['team','loc','person','locEdit'].includes(cur().name)){S.tab='profile';S.stack=[]}
-      navFlag=true; toast(was?'Теперь глазами: '+d.v.toLowerCase():'Просмотр: отметки и результаты не сохраняются'); break;
+      else if(['team','loc','person','locEdit','mem','skills'].includes(cur().name)){S.tab='profile';S.stack=[]}
+      navFlag=true; toast(was?'Теперь глазами: '+d.v.toLowerCase():'Просмотр: ничего не сохраняется'); break;
     }
     case 'pv-off':
       stopTimer(); S.quiz=null; S.preview=null; sheet('');
@@ -2949,7 +2953,7 @@ async function act(a,d){
     }
     case 'f-rm-file': {const [x]=f.files.splice(+d.v,1); if(x&&x.path)(f.removed=f.removed||[]).push(x.path); break}
     /* game */
-    case 'g-start': return run(async()=>{D.game=await db.rpc('game_start',{}); if(D.game.done||!D.game.current)return; S.gp={q:D.game.current,sel:null,fb:null,total:D.game.total}; S.tab='game'; S.stack=[{name:'gamePlay'}]; navFlag=true});
+    case 'g-start': if(S.preview){toast('Просмотр: игра засчиталась бы вам, поэтому здесь она не запускается');return} return run(async()=>{D.game=await db.rpc('game_start',{}); if(D.game.done||!D.game.current)return; S.gp={q:D.game.current,sel:null,fb:null,total:D.game.total}; S.tab='game'; S.stack=[{name:'gamePlay'}]; navFlag=true});
     case 'g-pick': if(S.gp&&!S.gp.fb)S.gp.sel=+d.v; break;
     case 'g-check': {
       const z=S.gp; if(!z||z.sel==null||z.fb)return;
